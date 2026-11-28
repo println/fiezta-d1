@@ -14,6 +14,7 @@ import proto.media.fiezta.features.domain.car.app.CarScreenLauncher
 import proto.media.fiezta.features.domain.car.settings.showCarToast
 import proto.media.fiezta.features.domain.core.bookmarks.SiteColorStore
 import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
+import proto.media.fiezta.features.domain.core.media.PlaybackAdvanceWatch
 import proto.media.fiezta.features.domain.core.media.PreviousAction
 import proto.media.fiezta.features.domain.core.media.QueueResolution
 import proto.media.fiezta.features.domain.core.media.RecentlyPlayed
@@ -76,6 +77,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         fun onShowKeyboardFromJS(oldText: String)
         fun onHideKeyboardFromJS()
         fun onVideoElementDiscovered()
+        fun onMediaAdvancing()
         fun onFullScreenUnavailable()
         fun onPageLoadingChanged(loading: Boolean)
         fun onUnhandledKeyEvent(event: KeyEvent)
@@ -86,6 +88,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onShowKeyboardFromJS(oldText: String) = Unit
         override fun onHideKeyboardFromJS() = Unit
         override fun onVideoElementDiscovered() = Unit
+        override fun onMediaAdvancing() = Unit
         override fun onFullScreenUnavailable() = Unit
         override fun onPageLoadingChanged(loading: Boolean) = Unit
         override fun onUnhandledKeyEvent(event: KeyEvent) = Unit
@@ -123,6 +126,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
     private var ui: UiCallbacks = NullUiCallbacks
     private var wasPlayingTrack = false
+    private val playbackAdvance = PlaybackAdvanceWatch()
     private var pauseAwaitingVerdict: Boolean? = null
     private var commandAdmittedWithOrigin: MediaCommandDto? = null
     private var searchEngines: SearchEngineSelector? = null
@@ -543,6 +547,9 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         }
         if (leavingMedia) publishQueue()
         mediaSession.report(RendererEventDto.Read(reading))
+        if (playbackAdvance.advanced(reading.trackIdentity, reading.playing, (reading.positionSeconds * 1000).toLong())) {
+            ui.onMediaAdvancing()
+        }
         wasPlayingTrack = playingTrack
         when {
             leavingMedia -> onLeftMedia()

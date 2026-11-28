@@ -230,3 +230,21 @@ test('the core starts once per document', () => {
   assert.equal(page.events.pageChanged.length, before);
   page.close();
 });
+
+test('the core injected before the page has an html element starts once it does', () => {
+  const page = startPage({ cores: [] });
+  const { document } = page;
+  const pageChanges = [];
+  page.bus.on('youtube:pageChanged', (detail) => pageChanges.push(detail));
+  const html = document.documentElement;
+  document.removeChild(html);
+
+  MOBILE_CORES.forEach((core) => page.load(...core));
+  assert.equal(page.window.__fieztaYoutubeSpyStarted, undefined);
+
+  document.appendChild(html);
+  document.dispatchEvent(new page.window.Event('readystatechange'));
+
+  assert.equal(page.window.__fieztaYoutubeSpyStarted, true);
+  assert.ok(pageChanges.length > 0);
+});

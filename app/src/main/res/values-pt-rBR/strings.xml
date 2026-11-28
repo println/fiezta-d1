@@ -138,8 +138,10 @@
     <string name="settings_site_storage_summary">Cookies e armazenamento local salvos por cada site</string>
     <string name="storage_cookies_count">%d cookies</string>
     <string name="storage_no_data">sem dados</string>
+    <string name="storage_web_storage">armazenamento web</string>
+    <string name="storage_no_preferences">Nenhuma preferência salva</string>
     <string name="storage_delete_title">Excluir dados do site?</string>
-    <string name="storage_delete_message">Os cookies e o armazenamento local de %1$s serão removidos. Você sairá da sua conta neste site.</string>
+    <string name="storage_delete_message">Os cookies, o armazenamento local e as preferências de %1$s serão removidos. Você sairá da sua conta neste site.</string>
     <string name="storage_delete_confirm">Excluir</string>
     <string name="storage_delete_all">Excluir tudo</string>
     <string name="storage_search_hint">Buscar sites</string>

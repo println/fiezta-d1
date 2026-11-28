@@ -192,6 +192,62 @@ the wheel is taken to be on the left, which is exactly the layout from before th
 
 **Built, not yet confirmed.** Waiting for the user's check on the DHU; not tried in the car.
 
+## CR-26 — Automatic full screen for media
+
+> **As a** driver
+> **I want** to turn on automatic full screen for media
+> **So that** media stays in full screen by itself, and the screen tells me with "auto
+> fullscreen".
+
+> **Given** automatic full screen is on for the site open and the car screen is open
+> **When** media plays there and its position really moves forward
+> **Then** it goes full screen by itself
+> **and** the screen says "auto fullscreen".
+> **And** the same happens when the car screen is opened with media already playing.
+
+> **Given** automatic full screen is on for YouTube and was never turned on for Twitch
+> **Then** YouTube goes full screen by itself and Twitch behaves as it does today.
+> **When** I put a Twitch video in full screen and turn the option on there
+> **Then** from then on Twitch goes full screen by itself too, with no plugin for Twitch.
+> **And** a site is the whole domain: `www.youtube.com` and `m.youtube.com` share the choice.
+
+> **And** once on for a site, it applies to any media that plays there: a YouTube short goes
+> full screen like any other video. Telling kinds of media apart is left for later.
+
+> **Given** automatic full screen is on and media is playing
+> **When** the page leaves full screen by itself
+> **Then** it goes back to full screen as soon as the media moves forward again, and says so
+> again.
+
+> **Given** automatic full screen is on
+> **When** I leave full screen myself, with Exit or from the settings panel
+> **Then** it stays out for that page, until it is reloaded or another page or video is opened.
+
+> **Given** automatic full screen is on and the video is in full screen
+> **When** the media ends
+> **Then** full screen is left as it is today, and is not put back
+> **and** it comes back only when media plays again, such as the next video.
+
+> **Given** the media on the page cannot go full screen, such as audio with no video
+> **Then** nothing changes and there is no notice.
+
+> **Given** the video is in full screen and its controls are showing (CR-19, CR-20)
+> **Then** they carry a button that turns automatic full screen on and off for the site open, and
+> shows whether it is on there.
+> **When** I turn it off there
+> **Then** the video stays in full screen until I leave it, and is no longer put back.
+
+> **And** that button is the only place to turn it on or off: neither the car's settings panel
+> nor the phone has it.
+> **And** deleting the site's data on the phone (PH-14) forgets it.
+
+**Built, not yet confirmed.** Seen on the DHU with YouTube: it waits about 3 s of steady
+playback, so a video paused sooner never goes full screen, then enters with the notice, comes back
+when the page leaves full screen while playing, stays out while paused, and the button turns it
+off. After Exit it stays out while the video plays and comes back by itself after a reload
+or on the next video. Not tried in the
+car. The button reuses the full-screen icon.
+
 ## CR-22 — The settings panel closes by itself
 
 > **As a** driver

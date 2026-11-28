@@ -151,6 +151,13 @@
             android:drawableTop="@drawable/ic_exit_fullscreen"
             android:text="@string/car_fullscreen_exit" />
 
+        <CheckBox
+            android:id="@+id/auto_fullscreen_button"
+            style="@style/CarFullscreenMenuOption"
+            android:layout_marginStart="10dp"
+            android:drawableTop="@drawable/ic_car_fullscreen"
+            android:text="@string/car_fullscreen_auto" />
+
         <RadioGroup
             android:id="@+id/aspect_ratio_group"
             android:layout_width="wrap_content"

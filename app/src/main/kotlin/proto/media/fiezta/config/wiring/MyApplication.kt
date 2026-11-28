@@ -8,6 +8,7 @@ import io.realm.Realm
 import io.realm.RealmConfiguration
 import proto.media.fiezta.features.domain.car.media.AndroidAutoBrowseTree
 import proto.media.fiezta.features.domain.car.player.CarSessionStore
+import proto.media.fiezta.features.domain.core.settings.SiteDataStore
 import proto.media.fiezta.features.domain.mediaserver.PlaybackBrowserService
 import proto.media.fiezta.support.media.server.MediaServer
 import proto.media.fiezta.shared.media.AndroidMediaLog
@@ -16,6 +17,7 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        SiteDataStore.migrateLegacyFiles(this)
         mediaServer = createMediaServer()
         PlaybackBrowserService.browseTree = AndroidAutoBrowseTree(this, mediaServer)
         Realm.init(this)

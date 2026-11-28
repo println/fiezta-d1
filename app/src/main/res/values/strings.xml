@@ -27,6 +27,8 @@
     <string name="aspect_ratio_cover">Cover</string>
     <string name="car_fullscreen_exit">Exit</string>
     <string name="car_fullscreen_drag_handle">Drag the controls</string>
+    <string name="car_fullscreen_auto">Auto</string>
+    <string name="car_fullscreen_auto_entered">auto fullscreen</string>
     <string name="add_bookmark">Add current site</string>
     <string name="remove_bookmark">Remove current site</string>
     <string name="version">Version </string>
@@ -149,8 +151,10 @@
     <string name="settings_site_storage_summary">Cookies and local storage saved by each site</string>
     <string name="storage_cookies_count">%d cookies</string>
     <string name="storage_no_data">no data</string>
+    <string name="storage_web_storage">web storage</string>
+    <string name="storage_no_preferences">No preferences saved</string>
     <string name="storage_delete_title">Delete site data?</string>
-    <string name="storage_delete_message">Cookies and local storage for %1$s will be removed. You will be signed out of this site.</string>
+    <string name="storage_delete_message">Cookies, local storage and preferences for %1$s will be removed. You will be signed out of this site.</string>
     <string name="storage_delete_confirm">Delete</string>
     <string name="storage_delete_all">Delete all</string>
     <string name="storage_search_hint">Search sites</string>

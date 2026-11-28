@@ -21,10 +21,23 @@ default; the per-host choice overrides it either way, and the car reads the same
 > **I want** a screen that manages what sites stored on the device
 > **So that** I can see and remove it.
 
-**Today.** The screen is reachable from the site panel and from Settings → privacy. It lists
-every host, with how many cookies it holds and whether it kept web storage, ordered by how much
-it stored; it can be filtered by host, and it deletes one site or all of them, each behind a
-confirmation.
+> **Given** the site data screen
+> **Then** each row says how many cookies the site holds and whether it kept web storage.
+> **When** I tap a row
+> **Then** a detail of that site opens, with its cookies, its web storage and every preference
+> of use kept for it, each shown as its name and its value.
+
+> **Given** the site data screen
+> **When** I delete a site, or all of them
+> **Then** the preferences of use kept for that site go too: tracker/ad blocking (PH-5), desktop
+> mode and automatic full screen (CR-26).
+> **And** those preferences belong to the whole site, so deleting `www.youtube.com` also clears
+> them for `m.youtube.com`.
+
+**Built, not yet confirmed.** The screen is reachable from the site panel and from Settings →
+privacy. It lists every host, ordered by how much it stored, can be filtered by host, and deletes
+one site or all of them, each behind a confirmation. The detail is a dialog. Not looked at on
+the phone yet.
 
 ## PH-15 — Manage the privacy options
 

@@ -17,6 +17,14 @@
 
   function start(layout) {
     if (window.__fieztaYoutubeSpyStarted) { return; }
+    if (!document.documentElement) {
+      document.addEventListener('readystatechange', function startOnceTheDocumentExists() {
+        if (!document.documentElement) { return; }
+        document.removeEventListener('readystatechange', startOnceTheDocumentExists);
+        start(layout);
+      });
+      return;
+    }
     window.__fieztaYoutubeSpyStarted = true;
     var scheduled = false;
     var recomputedAt = 0;

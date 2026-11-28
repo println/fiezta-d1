@@ -1,4 +1,5 @@
 package proto.media.fiezta.features.domain.phone.browser
+
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Menu
@@ -13,10 +14,12 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import proto.media.fiezta.R
+import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
 import proto.media.fiezta.features.domain.core.browser.CookieUtils
+import proto.media.fiezta.features.domain.core.settings.SettingsStorage
+import proto.media.fiezta.features.domain.core.settings.SiteDataStore
 import java.net.URI
 import java.net.URISyntaxException
-import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
 
 class SiteStorageActivity : AppCompatActivity() {
 
@@ -38,6 +41,7 @@ class SiteStorageActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
         adapter = SiteStorageAdapter()
         adapter.setDeleteCallback { entry -> confirmDeleteSite(entry) }
+        adapter.setOpenCallback { entry -> showSiteDetail(entry) }
         recyclerView.adapter = adapter
 
         emptyView = findViewById(R.id.site_storage_empty)
@@ -62,7 +66,7 @@ class SiteStorageActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                onBackPressed()
+                onBackPressedDispatcher.onBackPressed()
                 true
             }
             MENU_DELETE_ALL -> {
@@ -130,6 +134,22 @@ class SiteStorageActivity : AppCompatActivity() {
         }
     }
 
+    private fun showSiteDetail(entry: SiteStorageAdapter.SiteEntry) {
+        val storage = listOfNotNull(
+            getString(R.string.storage_cookies_count, entry.cookieCount),
+            getString(R.string.storage_web_storage).takeIf { entry.hasWebStorage }
+        )
+        val preferences = SettingsStorage.domainKey(entry.host)
+            ?.let { SiteDataStore.entries(this, it) }.orEmpty()
+            .map { (name, value) -> "$name = $value" }
+            .ifEmpty { listOf(getString(R.string.storage_no_preferences)) }
+        AlertDialog.Builder(this)
+            .setTitle(entry.host)
+            .setMessage((storage + "" + preferences).joinToString("\n"))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun confirmDeleteSite(entry: SiteStorageAdapter.SiteEntry) {
         AlertDialog.Builder(this)
             .setTitle(R.string.storage_delete_title)
@@ -144,6 +164,7 @@ class SiteStorageActivity : AppCompatActivity() {
             WebStorage.getInstance().deleteOrigin(origin)
         }
         BrowserStorageUtils.forgetHost(this, entry.host)
+        SettingsStorage.domainKey(entry.host)?.let { SiteDataStore.forget(this, it) }
         BrowserStorageUtils.clearCookiesForHost(entry.host, Runnable {
             if (!isFinishing) {
                 loadSites()
@@ -164,6 +185,7 @@ class SiteStorageActivity : AppCompatActivity() {
     private fun deleteAll() {
         WebStorage.getInstance().deleteAllData()
         BrowserStorageUtils.forgetAllHosts(this)
+        SiteDataStore.forgetAll(this)
         val cm = CookieManager.getInstance()
         cm.removeAllCookies {
             CookieUtils.flush()

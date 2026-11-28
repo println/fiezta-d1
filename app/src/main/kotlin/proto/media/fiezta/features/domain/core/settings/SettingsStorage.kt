@@ -6,28 +6,24 @@ import okhttp3.HttpUrl
 
 object SettingsStorage {
 
-    private const val PREFS = "site_settings"
-    private const val KEY_DESKTOP_PREFIX = "desktop_"
-    private const val KEY_AD_BLOCK_PREFIX = "adblock_"
-
     @JvmStatic
     fun getDesktopOverride(context: Context?, host: String?): Boolean? {
-        return get(context, KEY_DESKTOP_PREFIX, host)
+        return get(context, SiteKey.DESKTOP, host)
     }
 
     @JvmStatic
     fun setDesktopOverride(context: Context, host: String?, enabled: Boolean) {
-        set(context, KEY_DESKTOP_PREFIX, host, enabled)
+        set(context, SiteKey.DESKTOP, host, enabled)
     }
 
     @JvmStatic
     fun getAdBlockOverride(context: Context?, host: String?): Boolean? {
-        return get(context, KEY_AD_BLOCK_PREFIX, host)
+        return get(context, SiteKey.AD_BLOCK, host)
     }
 
     @JvmStatic
     fun setAdBlockOverride(context: Context, host: String?, enabled: Boolean) {
-        set(context, KEY_AD_BLOCK_PREFIX, host, enabled)
+        set(context, SiteKey.AD_BLOCK, host, enabled)
     }
 
     @JvmStatic
@@ -40,37 +36,34 @@ object SettingsStorage {
         return getAdBlockOverride(context, host) ?: SettingsUtils.isAdBlockEnabled(context)
     }
 
+    fun isAutoFullscreenEnabledForHost(context: Context, host: String?): Boolean {
+        return get(context, SiteKey.AUTO_FULLSCREEN, host) ?: false
+    }
+
+    fun setAutoFullscreenEnabled(context: Context, host: String?, enabled: Boolean) {
+        val domain = domainKey(host) ?: return
+        if (enabled) SiteDataStore.putBoolean(context, domain, SiteKey.AUTO_FULLSCREEN, true)
+        else SiteDataStore.remove(context, domain, SiteKey.AUTO_FULLSCREEN)
+    }
+
     @JvmStatic
     fun registerChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
-        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+        SiteDataStore.registerChangeListener(context, listener)
     }
 
     @JvmStatic
     fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
-        prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+        SiteDataStore.unregisterChangeListener(context, listener)
     }
 
-    private fun get(context: Context?, prefix: String, host: String?): Boolean? {
-        val key = keyFor(prefix, host) ?: return null
-        if (context == null) {
-            return null
-        }
-        val prefs = prefs(context)
-        return if (prefs.contains(key)) prefs.getBoolean(key, false) else null
-    }
-
-    private fun set(context: Context, prefix: String, host: String?, enabled: Boolean) {
-        val key = keyFor(prefix, host) ?: return
-        prefs(context).edit().putBoolean(key, enabled).apply()
-    }
-
-    private fun prefs(context: Context): SharedPreferences {
-        return context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    }
-
-    internal fun keyFor(prefix: String, host: String?): String? {
+    private fun get(context: Context?, key: SiteKey, host: String?): Boolean? {
         val domain = domainKey(host) ?: return null
-        return prefix + domain
+        return context?.let { SiteDataStore.getBoolean(it, domain, key) }
+    }
+
+    private fun set(context: Context, key: SiteKey, host: String?, enabled: Boolean) {
+        val domain = domainKey(host) ?: return
+        SiteDataStore.putBoolean(context, domain, key, enabled)
     }
 
     internal fun domainKey(host: String?): String? {

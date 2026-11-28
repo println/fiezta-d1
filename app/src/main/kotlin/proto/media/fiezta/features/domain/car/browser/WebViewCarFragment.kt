@@ -37,6 +37,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -48,6 +49,8 @@ import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
 import proto.media.fiezta.config.wiring.MyApplication
+import proto.media.fiezta.features.domain.core.media.AutoFullscreenFailures
+import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.features.domain.core.settings.CarToolbarAutoHide
 import proto.media.fiezta.features.domain.core.settings.CarMenuBubblePlacement
@@ -75,6 +78,7 @@ import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.fiezta.support.media.contract.ClientHandle
 import proto.media.fiezta.support.media.contract.MediaClient
 import proto.media.fiezta.support.media.dto.MediaEventDto
+import proto.media.fiezta.support.webviewex.navigation.HostName
 import proto.media.fiezta.support.webviewex.WebViewExChromeClient
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.support.system.DrmDiagnostics
@@ -112,6 +116,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private lateinit var cornerControls: View
     private val cornerControlsHideRunnable = Runnable { hideCornerControls(true) }
     private lateinit var cornerControlsHandle: View
+    private lateinit var autoFullscreenButton: CheckBox
+    private var autoFullscreenRequested = false
+    private var autoFullscreenDeclinedAt: String? = null
+    private var autoFullscreenFailures = AutoFullscreenFailures()
     private var draggingCornerControls = false
     private var dragDownRawX = 0f
     private var dragDownRawY = 0f
@@ -347,7 +355,13 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         val exitFullscreenButton = view.findViewById<View>(R.id.exit_fullscreen_button)
         exitFullscreenButton.setOnClickListener { exitFullscreen() }
         exitFullscreenButton.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
-        (ASPECT_RATIO_OPTIONS.map { it.first } + R.id.exit_fullscreen_button).forEach {
+        autoFullscreenButton = view.findViewById(R.id.auto_fullscreen_button)
+        autoFullscreenButton.setOnClickListener {
+            SettingsStorage.setAutoFullscreenEnabled(context!!, currentHost(), autoFullscreenButton.isChecked)
+            keepFullscreenControlsVisible()
+        }
+        autoFullscreenButton.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
+        (ASPECT_RATIO_OPTIONS.map { it.first } + R.id.exit_fullscreen_button + R.id.auto_fullscreen_button).forEach {
             enlargeTopIcon(view.findViewById(it))
         }
         val refreshButton = view.findViewById<ImageButton>(R.id.refresh_button)
@@ -515,6 +529,12 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                     return
                 }
                 carSettingsPanel.refresh()
+                if (fullscreen) {
+                    autoFullscreenButton.isChecked = isAutoFullscreenOnHere()
+                    if (autoFullscreenRequested) showCarToast(toolbar, getString(R.string.car_fullscreen_auto_entered))
+                    autoFullscreenFailures = AutoFullscreenFailures()
+                }
+                autoFullscreenRequested = false
                 if (fullScreenToggleFromPanel) {
                     fullScreenToggleFromPanel = false
                     showCarToast(
@@ -583,6 +603,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun exitFullscreen() {
+        autoFullscreenDeclinedAt = CarPlayer.browser.url
         CarPlayer.browser.exitFullScreen()
     }
 
@@ -614,7 +635,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         fullScreenToggleFromPanel = true
         toolbar.removeCallbacks(panelToggleExpiryRunnable)
         toolbar.postDelayed(panelToggleExpiryRunnable, PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS)
-        if (CarPlayer.browser.isVideoFullscreen()) CarPlayer.browser.exitFullScreen() else CarPlayer.browser.requestFullScreen()
+        if (CarPlayer.browser.isVideoFullscreen()) exitFullscreen() else CarPlayer.browser.requestFullScreen()
     }
 
     private fun pauseForVoiceInput() {
@@ -1089,6 +1110,22 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     override fun onEvent(event: MediaEventDto) = Unit
 
+    override fun onMediaAdvancing() = requestAutoFullscreen()
+
+    private fun requestAutoFullscreen() {
+        if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || CarPlayer.browser.isVideoFullscreen()) return
+        autoFullscreenRequested = true
+        CarPlayer.browser.requestFullScreen()
+    }
+
+    private fun isAutoFullscreenBlockedHere(): Boolean =
+        CarPlayer.browser.url.let { it == autoFullscreenDeclinedAt || autoFullscreenFailures.gaveUpOn(it) }
+
+    private fun isAutoFullscreenOnHere(): Boolean =
+        SettingsStorage.isAutoFullscreenEnabledForHost(context!!, currentHost())
+
+    private fun currentHost(): String? = HostName.of(CarPlayer.browser.url)
+
     override fun onStop() {
         super.onStop()
         Log.d(TAG, "LIFECYCLE[$instanceId] onStop")
@@ -1178,6 +1215,11 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     override fun onFullScreenUnavailable() {
         fullScreenToggleFromPanel = false
+        if (autoFullscreenRequested) {
+            autoFullscreenRequested = false
+            autoFullscreenFailures = autoFullscreenFailures.failedAt(CarPlayer.browser.url)
+            return
+        }
         if (!isAdded) return
         showCarToast(toolbar, getString(R.string.car_settings_fullscreen_unavailable))
     }
@@ -1426,6 +1468,11 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     override fun onPageLoadingChanged(loading: Boolean) {
+        if (loading) {
+            autoFullscreenDeclinedAt = null
+            autoFullscreenFailures = AutoFullscreenFailures()
+            autoFullscreenRequested = false
+        }
         progressBar.visibility = if (loading) View.VISIBLE else View.GONE
     }
 
