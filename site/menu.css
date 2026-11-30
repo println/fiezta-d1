@@ -139,7 +139,10 @@ body:has(.menu[open]) {
 }
 
 @media (max-width: 62.49em) {
-  .nav { padding-right: calc(var(--gutter) + 2.5rem); }
+  .nav { padding-right: calc(var(--gutter) + 2.875rem); }
+  .nav-end .nav-github { display: none; }
+  .nav-end { flex: 1; }
+  .nav-lang { margin: 0 auto; }
 }
 
 @media (min-width: 62.5em) {
