@@ -235,6 +235,9 @@
     <string name="settings_about_website_url">https://println.github.io/fiezta-d1/</string>
     <string name="settings_about_license_url" translatable="false">https://github.com/println/fiezta-d1/blob/main/LICENSE</string>
     <string name="settings_about_website_title">Website</string>
+    <string name="settings_about_instagram_title" translatable="false">Instagram</string>
+    <string name="settings_about_instagram_handle" translatable="false">@fiezta.d1</string>
+    <string name="settings_about_instagram_url" translatable="false">https://www.instagram.com/fiezta.d1/</string>
     <string name="settings_about_tagline">More road. Fewer limits.</string>
     <string name="settings_about_description">Hands on the wheel, eyes on the road and freedom for your media. A driving-first app, made for people who love to drive. Drive. Explore. Play.</string>
     <string name="settings_about_project_category">Project</string>
