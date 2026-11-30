@@ -70,6 +70,14 @@
     document.body.append(flash);
   };
 
+  let returnedToTop = false;
+
+  const returnToTopOnce = () => {
+    if (returnedToTop) return;
+    returnedToTop = true;
+    scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+
   const switchTheme = () => {
     const akira = root.classList.toggle('akira');
     toggle.setAttribute('aria-pressed', akira);
@@ -84,6 +92,7 @@
       return;
     }
     addGtrLights();
+    returnToTopOnce();
     if (!isFirstActivation()) return;
     playFlashCue();
     if (!reducedMotion) showKanjiFlash();
