@@ -513,12 +513,12 @@ main > section { padding-block: 5rem; }
   align-items: center;
   gap: 14px;
   margin: 18px 0 0;
-  font-size: clamp(.72rem, 2.2vw, .9rem);
+  font-size: clamp(.9rem, 2.8vw, 1.25rem);
   font-weight: 600;
   letter-spacing: var(--track);
   text-transform: uppercase;
 }
-.eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--primary)); box-shadow: 0 0 8px rgb(var(--primary)); }
+.eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--primary)); box-shadow: 0 0 8px rgb(var(--primary)); }
 .hero-lead {
   max-width: 34em;
   margin: 18px auto 0;
