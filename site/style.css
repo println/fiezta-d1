@@ -155,8 +155,8 @@ main > section { padding-block: 5rem; }
 .button .icon { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .button:focus-visible { outline-color: rgb(var(--text)); }
 .button-primary {
-  background: rgb(var(--primary));
-  color: rgb(var(--bg));
+  background: linear-gradient(90deg, rgb(var(--primary-strong)), rgb(var(--primary-deep)));
+  color: rgb(var(--light));
   box-shadow: 0 10px 36px -10px rgba(var(--primary), .9);
 }
 .button-primary:hover { box-shadow: 0 14px 44px -8px rgba(var(--primary), 1); }
@@ -171,6 +171,13 @@ main > section { padding-block: 5rem; }
   .button:active { transform: scale(.97); transition-duration: .16s; }
   .button { transition: transform .2s, box-shadow .2s, border-color .2s, color .2s; }
   .button:hover { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button .icon { transition: transform .2s var(--ease-out); }
+  @media (hover: hover) {
+    .button:hover .icon { transform: translateY(2px); }
+  }
 }
 
 .card {
@@ -360,6 +367,22 @@ main > section { padding-block: 5rem; }
   .nav-links a, .nav-lang a, .nav-github { transition: color .2s; }
 }
 
+
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.5rem;
+  height: 2px;
+  background: rgb(var(--primary));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav-links a[aria-current] { color: rgb(var(--text)); }
+.nav-links a[aria-current]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-links a::after { transition: transform .25s var(--ease-out); }
+}
 
 .skip-link {
   position: fixed;
@@ -718,6 +741,11 @@ main > section { padding-block: 5rem; }
   .extras-item.is-waiting { opacity: 0; transform: translateY(8rem) scale(.92); }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .extras-item .card-icon .icon :is(path, rect, circle) { stroke-dasharray: 120; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease-out) .4s; }
+  .extras-item.is-waiting .card-icon .icon :is(path, rect, circle) { stroke-dashoffset: 120; }
+}
+
 .gallery { overflow: hidden; }
 .gallery-track {
   display: flex;
@@ -746,6 +774,13 @@ main > section { padding-block: 5rem; }
   .reveal-ready .gallery-track li:nth-child(8) { transition-delay: 490ms; }
   .reveal-ready .gallery-track li:nth-child(9) { transition-delay: 560ms; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .gallery-track li > * { animation: phone-in linear both; animation-timeline: view(inline); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes phone-in { from { opacity: .4; transform: scale(.9); } }
 
 .story { background: linear-gradient(180deg, transparent, rgba(var(--bg-raised), .35) 50%, transparent); }
 .look-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
