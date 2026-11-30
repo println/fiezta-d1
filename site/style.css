@@ -324,6 +324,7 @@ main > section { padding-block: 5rem; }
 .footer-small { margin-top: 2rem; font-size: .85rem; color: rgb(var(--muted)); }
 .footer-small a { color: rgb(var(--muted)); }
 .footer-small a:hover { color: rgb(var(--text)); }
+.footer-small .flag { display: inline; width: 1.1rem; height: auto; vertical-align: -.15em; border-radius: 2px; }
 .footer-tagline { font-size: 1.8rem; transform: rotate(-4deg); }
 
 @media (min-width: 45em) {
