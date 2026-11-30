@@ -346,7 +346,7 @@ main > section { padding-block: 5rem; }
 }
 .nav-logo img { width: auto; height: 1.875rem; }
 .nav-logo { transition: filter .4s var(--ease-out), opacity .4s var(--ease-out); }
-.nav-logo.is-muted { filter: grayscale(1); opacity: .6; }
+.has-js .nav-logo:not(.is-lit) { filter: grayscale(1); opacity: .6; }
 .nav-links { display: none; gap: 1.75rem; margin-inline: auto; }
 .nav-links a, .nav-lang a {
   color: rgb(var(--muted));
