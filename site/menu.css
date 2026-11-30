@@ -90,17 +90,19 @@
 
 .menu-list a {
   display: block;
-  width: fit-content;
   padding-block: 1rem;
   font-size: clamp(1.75rem, 8vw, 2.5rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -.035em;
+  text-decoration: none;
+}
+
+.menu-list span {
   background: var(--gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-decoration: none;
 }
 
 .menu-list a:active { opacity: .7; }
