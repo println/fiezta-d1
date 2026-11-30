@@ -622,6 +622,25 @@ main > section { padding-block: 5rem; }
   .reveal-ready .moment:nth-child(5) { transition-delay: 360ms; }
 }
 
+.values-list { display: grid; gap: 2rem 2.5rem; list-style: none; }
+.value { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.value-title { font-size: 1.35rem; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; text-transform: uppercase; }
+.value-text { margin-top: .625rem; color: rgb(var(--muted)); }
+.value:nth-child(3n + 1) .value-title { color: rgb(var(--primary)); }
+.value:nth-child(3n + 2) .value-title { color: rgb(var(--secondary)); }
+.value:nth-child(3n) .value-title { color: rgb(var(--highlight)); }
+
+@media (min-width: 45em) {
+  .values-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 62.5em) {
+  .values-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .value:nth-child(3n + 2) { transition-delay: 80ms; }
+  .reveal-ready .value:nth-child(3n) { transition-delay: 160ms; }
+}
+
 .showcase {
   position: relative;
   isolation: isolate;
@@ -720,25 +739,6 @@ main > section { padding-block: 5rem; }
   .extras-item:nth-child(3) { transition-delay: .3s; }
   .extras-item:nth-child(4) { transition-delay: .45s; }
   .extras-item.is-waiting { opacity: 0; transform: translateY(8rem) scale(.92); }
-}
-
-.values-list { display: grid; gap: 2rem 2.5rem; list-style: none; }
-.value { padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.value-title { font-size: 1.35rem; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; text-transform: uppercase; }
-.value-text { margin-top: .625rem; color: rgb(var(--muted)); }
-.value:nth-child(3n + 1) .value-title { color: rgb(var(--primary)); }
-.value:nth-child(3n + 2) .value-title { color: rgb(var(--secondary)); }
-.value:nth-child(3n) .value-title { color: rgb(var(--highlight)); }
-
-@media (min-width: 45em) {
-  .values-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 62.5em) {
-  .values-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .reveal-ready .value:nth-child(3n + 2) { transition-delay: 80ms; }
-  .reveal-ready .value:nth-child(3n) { transition-delay: 160ms; }
 }
 
 .gallery { overflow: hidden; }
