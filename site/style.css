@@ -835,8 +835,6 @@ main > section { padding-block: 5rem; }
   .comparison-scroll.is-visible tr:nth-child(8) .comparison-yes span[aria-hidden] { animation-delay: 940ms; }
   .comparison-scroll.is-visible tr:nth-child(9) .comparison-yes span[aria-hidden] { animation-delay: 1020ms; }
   .comparison-scroll.is-visible tr:nth-child(10) .comparison-yes span[aria-hidden] { animation-delay: 1100ms; }
-  .comparison-scroll.is-visible tr:nth-child(11) .comparison-yes span[aria-hidden] { animation-delay: 1180ms; }
-  .comparison-scroll.is-visible tr:nth-child(12) .comparison-yes span[aria-hidden] { animation-delay: 1260ms; }
 }
 @keyframes lamp-on {
   0% { opacity: 0; }
