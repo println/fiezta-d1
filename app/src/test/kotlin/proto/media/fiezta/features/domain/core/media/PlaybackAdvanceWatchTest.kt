@@ -45,4 +45,23 @@ class PlaybackAdvanceWatchTest {
 
         assertFalse(watch.advanced("a", playing = true, positionMillis = 10_000))
     }
+
+    @Test
+    fun `a declined track stops counting until the next track`() {
+        watch.advanced("a", playing = true, positionMillis = 1000)
+        watch.declineCurrentTrack()
+
+        assertFalse(watch.advanced("a", playing = true, positionMillis = 2000))
+        assertFalse(watch.advanced("b", playing = true, positionMillis = 0))
+        assertTrue(watch.advanced("b", playing = true, positionMillis = 1000))
+    }
+
+    @Test
+    fun `clearing the decline counts the same track again`() {
+        watch.advanced("a", playing = true, positionMillis = 1000)
+        watch.declineCurrentTrack()
+        watch.clearDecline()
+
+        assertTrue(watch.advanced("a", playing = true, positionMillis = 2000))
+    }
 }

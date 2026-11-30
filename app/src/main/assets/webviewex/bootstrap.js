@@ -169,6 +169,26 @@
 
   MEDIA_EVENTS.forEach(function(name) { document.addEventListener(name, reportMedia, true); });
 
+  var MAX_SKIPPABLE_GAP_SECONDS = 5;
+
+  function bufferedStartAhead(media) {
+    var ranges = media.buffered;
+    for (var i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= media.currentTime && media.currentTime < ranges.end(i)) { return null; }
+      if (ranges.start(i) > media.currentTime) { return ranges.start(i); }
+    }
+    return null;
+  }
+
+  function skipGapAhead(event) {
+    var media = event.target;
+    if (!media || !/^(VIDEO|AUDIO)$/.test(media.tagName) || media.paused || media.readyState > 2) { return; }
+    var start = bufferedStartAhead(media);
+    if (start !== null && start - media.currentTime <= MAX_SKIPPABLE_GAP_SECONDS) { media.currentTime = start; }
+  }
+
+  ['waiting', 'progress'].forEach(function(name) { document.addEventListener(name, skipGapAhead, true); });
+
   hookRoutes();
   trackReadyState();
   document.addEventListener('readystatechange', trackReadyState);

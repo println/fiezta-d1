@@ -17,6 +17,7 @@ app/src/main/assets/plugins/youtube/
   shorts.events.js
   voice-search.js
   ad-prune.tweak.js
+  mobile-site.tweak.js
   player-scroll.tweak.js
   unmute-player.tweak.js
 ```
@@ -155,6 +156,8 @@ Eventos do YouTube (`core.common.js` + `core.mobile.js`/`core.desktop.js`, mesmo
 O barramento é injetado em todo documento, mesmo sem núcleo para a URL, então um pedaço sempre pode assinar.
 
 "Ainda está assistindo" (`still-watching.tweak.js`, só carro): o YouTube manda junto com o vídeo um `youThereRenderer` com o atraso do aviso (20 min no site móvel, 40 no desktop, contados da abertura do vídeo) e pausa 10 s depois de avisar. Qualquer `keyup` no `document` conta para o site como atividade: renova o tempo ocioso que ele informa ao servidor e cancela o aviso pendente. O tweak dispara esse `keyup` a cada 5 minutos de reprodução, pelo `timeupdate` do vídeo do player. Não recusa pausa nem clica em diálogo. O núcleo não trata `keyup` como `userInteracted`, então o sinal não solta o `player-scroll`.
+
+Versão de celular (`mobile-site.tweak.js`, carro e celular, só em `www.youtube.com`): ao ligar **Desktop site**, o YouTube grava a escolha em `app=desktop` e no cookie, e voltar o user agent para o de celular não basta para sair dela. Com user agent de Android (o desktop do Fiezta usa um de Windows), o tweak recarrega a mesma página com `app=m&persist_app=1`. Fica fora de iframe, de `/embed/` e de URL que já tem `app=m`.
 
 ## O contrato de controle remoto
 

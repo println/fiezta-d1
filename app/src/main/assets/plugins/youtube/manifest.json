@@ -15,6 +15,10 @@
       "events": "watch.events.js"
     },
     {
+      "match": ["https://www.youtube.com/*"],
+      "tweaks": [{ "script": "mobile-site.tweak.js", "runAt": "start", "env": "both" }]
+    },
+    {
       "match": ["https://youtube.com/*", "https://*.youtube.com/*"],
       "tweaks": [
         { "script": "unmute-player.tweak.js", "runAt": "ready", "env": "car" },

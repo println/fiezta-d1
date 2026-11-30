@@ -18,7 +18,7 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(true, 140.7)
 
         assertEquals(GuardAction.None, guard.onEvent(EMPTIED, 0.0, 0.0))
-        assertEquals(GuardAction.PlayFrom(140), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
+        assertEquals(GuardAction.PlayFrom(140.7), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
     }
 
     @Test
@@ -27,7 +27,7 @@ class ScreenTransitionGuardTest {
         guard.onEvent(TIME_UPDATE, 200.9, 200.9)
         guard.onEvent(EMPTIED, 0.0, 200.9)
 
-        assertEquals(GuardAction.PlayFrom(200), guard.onEvent(LOADED_METADATA, 0.0, 200.9))
+        assertEquals(GuardAction.PlayFrom(200.9), guard.onEvent(LOADED_METADATA, 0.0, 200.9))
     }
 
     @Test
@@ -74,7 +74,7 @@ class ScreenTransitionGuardTest {
         now = 550
 
         assertFalse(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.PlayFrom(65), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
+        assertEquals(GuardAction.PlayFrom(65.3), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
     }
 
     @Test

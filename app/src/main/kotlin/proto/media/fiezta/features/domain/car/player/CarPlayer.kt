@@ -265,6 +265,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         Log.d(TAG, "detach")
     }
 
+    fun declineAutoFullscreen() {
+        if (ui !== NullUiCallbacks) playbackAdvance.declineCurrentTrack()
+    }
+
     fun onNotificationDismissed() {
         if (isPlaying) return
         destroy("notification dismissed")
@@ -420,6 +424,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
 
         override fun onLoadingChanged(state: LoadingState) {
             pageLoading = state.isLoading
+            if (state.isLoading) playbackAdvance.clearDecline()
             ui.onPageLoadingChanged(state.isLoading)
         }
 

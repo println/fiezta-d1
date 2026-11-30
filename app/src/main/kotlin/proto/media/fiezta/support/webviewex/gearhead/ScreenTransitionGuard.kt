@@ -5,7 +5,7 @@ import proto.media.fiezta.support.webviewex.media.MediaElementEvent
 sealed class GuardAction {
     data object None : GuardAction()
     data object Play : GuardAction()
-    data class PlayFrom(val seconds: Int) : GuardAction()
+    data class PlayFrom(val seconds: Double) : GuardAction()
 }
 
 class ScreenTransitionGuard(
@@ -74,7 +74,7 @@ class ScreenTransitionGuard(
         if (actions >= MAX_ACTIONS) return GuardAction.None
         actions++
         val wentBack = currentPositionSeconds + SEEK_TOLERANCE_SECONDS < savedPositionSeconds
-        return if (wentBack) GuardAction.PlayFrom(savedPositionSeconds.toInt()) else GuardAction.Play
+        return if (wentBack) GuardAction.PlayFrom(savedPositionSeconds) else GuardAction.Play
     }
 
     companion object {

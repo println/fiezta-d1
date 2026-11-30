@@ -214,14 +214,12 @@ the wheel is taken to be on the left, which is exactly the layout from before th
 > **And** once on for a site, it applies to any media that plays there: a YouTube short goes
 > full screen like any other video. Telling kinds of media apart is left for later.
 
-> **Given** automatic full screen is on and media is playing
-> **When** the page leaves full screen by itself
-> **Then** it goes back to full screen as soon as the media moves forward again, and says so
-> again.
-
 > **Given** automatic full screen is on
-> **When** I leave full screen myself, with Exit or from the settings panel
-> **Then** it stays out for that page, until it is reloaded or another page or video is opened.
+> **When** full screen is left while the car screen is open, by me or by the page (Exit, the
+> settings panel, the car's back key, the player's own button)
+> **Then** it stays out for that video, until the page is reloaded or the next video plays.
+> **And** closing the car screen does not count: opening it again puts the video back in full
+> screen.
 
 > **Given** automatic full screen is on and the video is in full screen
 > **When** the media ends

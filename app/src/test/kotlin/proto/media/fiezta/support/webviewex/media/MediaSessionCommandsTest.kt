@@ -18,6 +18,12 @@ class MediaSessionCommandsTest {
     }
 
     @Test
+    fun seekToKeepsTheFractionOfAPosition() {
+        assertTrue(MediaSessionCommands.seekTo(75.815).contains("seekTo(75.815)"))
+        assertTrue(MediaSessionCommands.seekTo(-1.5).contains("seekTo(0.0)"))
+    }
+
+    @Test
     fun seekByKeepsTheSignForRelativeSeeks() {
         assertTrue(MediaSessionCommands.seekBy(-10).contains("seekBy(-10)"))
         assertTrue(MediaSessionCommands.seekBy(10).contains("seekBy(10)"))
