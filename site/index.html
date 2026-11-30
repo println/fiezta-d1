@@ -2,34 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fiezta · More road. Fewer limits.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarStream update: Fiezta, YouTube on Android Auto</title>
 <meta name="description" content="The CarStream update that works on Android 16. YouTube and any site on Android Auto, from the wheel and your voice. Free and open source.">
-<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://println.github.io/fiezta-d1/">
 <link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/">
-<link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/">
 <link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/">
+<link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fiezta">
 <meta property="og:url" content="https://println.github.io/fiezta-d1/">
+<meta property="og:title" content="CarStream update: Fiezta, YouTube on Android Auto">
+<meta property="og:description" content="The CarStream update that works on Android 16. YouTube and any site on Android Auto, from the wheel and your voice. Free and open source.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
-<meta property="og:title" content="Fiezta · More road. Fewer limits.">
-<meta property="og:description" content="The CarStream update that works on Android 16. YouTube and any site on Android Auto, from the wheel and your voice. Free and open source.">
 <meta property="og:image" content="https://println.github.io/fiezta-d1/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Fiezta logo over a car driving a coastal road at sunset">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fiezta · More road. Fewer limits.">
+<meta name="twitter:title" content="CarStream update: Fiezta, YouTube on Android Auto">
 <meta name="twitter:description" content="The CarStream update that works on Android 16. YouTube and any site on Android Auto, from the wheel and your voice. Free and open source.">
+<meta name="twitter:image" content="https://println.github.io/fiezta-d1/img/og.jpg">
 <meta name="twitter:image:alt" content="Fiezta logo over a car driving a coastal road at sunset">
 <meta name="theme-color" content="#000913">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="img/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="themes/night-drive/theme.css">
+<script src="js/has-js.js"></script>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes/akira/theme.css">
 <script type="application/ld+json">
@@ -51,8 +53,7 @@
   "operatingSystem": "Android 6.0+",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Android Auto",
-  "softwareVersion": "1.0.1",
-  "datePublished": "2026-09-24",
+  "softwareVersion": "1.3.9",
   "downloadUrl": "https://github.com/println/fiezta-d1/releases/latest",
   "offers": {
     "@type": "Offer",
@@ -62,13 +63,14 @@
   "isAccessibleForFree": true,
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "featureList": [
-    "YouTube and any website on the Android Auto screen",
-    "Steering wheel controls: play, pause, next and previous",
-    "Voice: \"Play X on Fiezta\" through Google Assistant",
-    "Background playback in the Android Auto media card, with the map on screen",
-    "Resumes where it stopped when you start the car",
-    "Ad and tracking domain blocker, per site",
-    "No telemetry"
+    "Ask Gemini by voice",
+    "Steering wheel buttons",
+    "Spotify mode",
+    "Toolbar by the wheel",
+    "Android 16",
+    "Automatic full screen",
+    "Phone to car",
+    "Plugins and search engines"
   ],
   "isBasedOn": {
     "@type": "SoftwareApplication",
@@ -78,38 +80,94 @@
   "author": {
     "@type": "Person",
     "name": "println",
-    "url": "https://github.com/println"
-  },
-  "sameAs": [
-    "https://github.com/println/fiezta-d1",
-    "https://www.instagram.com/fiezta.d1/"
+    "url": "https://github.com/println",
+    "sameAs": [
+      "https://github.com/println/fiezta-d1",
+      "https://www.instagram.com/fiezta.d1/"
+    ]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Fiezta D1?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An Android Auto app for YouTube and any site, from the wheel and Gemini. D1 stands for Driver First."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. No ads, no account."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this the CarStream update?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It's CarStream, evolved, with wheel, voice and media card."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work in my car?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, if Android Auto runs from your phone. Not on Android Automotive."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I install it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Like CarStream or AA Browser. No install guide."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where do I report a bug?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On GitHub Issues, with your phone, Android version and car."
+      }
+    }
   ]
 }
 </script>
 </head>
 <body>
-
-<nav class="nav">
-  <a class="nav-logo" href="#top"><img src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="Fiezta"></a>
-  <div class="nav-links">
-    <a href="#drive">Features</a>
-    <a href="#dashboard">Dashboard</a>
-    <a href="#phone">Phone</a>
-    <a href="#look">The look</a>
-    <a href="#faq">FAQ</a>
-    <a href="#fuel">Fuel up</a>
-  </div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="nav-logo" href="./"><img src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="Fiezta, home" width="1800" height="650"></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#scene">Features</a><a href="#showcase">Dashboard</a><a href="#gallery">Phone</a><a href="#story">The look</a><a href="#faq">FAQ</a><a href="#cta">Fuel up</a>
+  </nav>
   <div class="nav-end">
-    <span class="lang"><b>EN</b><a href="pt-br/" hreflang="pt-BR">PT</a></span>
-    <a class="nav-gh" href="https://www.instagram.com/fiezta.d1/" aria-label="Instagram"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm.1 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.3-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg></a>
-    <a class="nav-gh" href="https://github.com/println/fiezta-d1" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    <p class="nav-lang" aria-label="Language">
+      <b>EN</b>
+      <a href="pt-br/" hreflang="pt-BR" lang="pt-BR" aria-label="Português">PT</a>
+    </p>
+    <a class="nav-github" href="https://www.instagram.com/fiezta.d1/" aria-label="Fiezta on Instagram">
+<svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm.1 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.3-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg></a>
+    <a class="nav-github" href="https://github.com/println/fiezta-d1" aria-label="Fiezta on GitHub">
+<svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
   </div>
-</nav>
-
-<header class="hero" id="top">
+</header>
+<main id="main">
+<section class="hero" id="hero">
   <picture class="hero-bg">
     <source srcset="img/hero-900.webp" media="(max-width: 900px)">
-    <img src="img/hero.webp" alt="A car driving along a coastal road at sunset, palm trees and a city by the bay" fetchpriority="high">
+    <img src="img/hero.webp" alt="A car driving along a coastal road at sunset, palm trees and a city by the bay" width="1536" height="1024" fetchpriority="high">
   </picture>
   <svg class="sun-glow" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -208,294 +266,374 @@
   <div class="hero-side hero-side-right" aria-hidden="true">Video<br>Music<br>Browser<br>Voice<br>Open source<i></i></div>
   <div class="hero-content">
     <div class="hero-sky">
-      <h1><img class="hero-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt=""><span class="visually-hidden">Fiezta: YouTube and any site on Android Auto, the CarStream update for Android 16</span></h1>
+      <h1><img class="hero-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="" width="1800" height="650"><span class="visually-hidden">Fiezta: YouTube and any site on Android Auto, the CarStream update for Android 16</span></h1>
       <p class="eyebrow">More road <i></i> Fewer limits</p>
     </div>
     <div class="hero-road">
-    <p class="hero-lead">Hands on the wheel, eyes on the road, and freedom for your media. A driving-first app for Android Auto.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="#fit">Is Fiezta for you?</a>
-      <a class="btn btn-ghost" href="#drive">See it on the road</a>
-    </div>
-    <p class="release">v1.0.1 · <span>Akira</span></p>
+      <p class="hero-lead">D1 app: Driver First for Android Auto</p>
+      <div class="button-row hero-actions">
+<a class="button button-primary" href="#fit">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download Fiezta</a>
+<a class="button button-ghost" href="#scene">See it on the road</a>
+      </div>
+      <p class="release">v1.3.9 · <span>Akira</span></p>
     </div>
   </div>
+</section>
+<section class="scene" id="scene">
+  <header class="wrap scene-head" data-reveal>
+    <h2 class="display">The drive</h2>
+  </header>
+  <ol class="scene-track" aria-label="Moments from a drive with Fiezta">
+    <li class="moment" data-reveal>
+      <p class="moment-author"><img src="img/icon.svg" alt="" width="24" height="24" loading="lazy">Fiezta<i></i></p>
+      <div class="moment-media">
+        <img class="moment-backdrop" src="img/shots/scene-gemini.webp" alt="" width="800" height="480" loading="lazy">
+        <img class="moment-shot" src="img/shots/scene-gemini.webp" alt="Android Auto media card playing a synthwave mix next to the map, with Ask Gemini listening at the bottom" width="800" height="480" loading="lazy">
+      </div>
+      <div class="moment-body">
+        <p class="moment-text"><q>Gemini, play synthwave music on the Fiezta app.</q> Opens YouTube. Plays.</p>
+        <p class="moment-tag"><i></i>Gemini</p>
+      </div>
+    </li>
+    <li class="moment" data-reveal>
+      <p class="moment-author"><img src="img/icon.svg" alt="" width="24" height="24" loading="lazy">Fiezta<i></i></p>
+      <div class="moment-media">
+        <img class="moment-backdrop" src="img/shots/scene-wheel.webp" alt="" width="800" height="480" loading="lazy">
+        <img class="moment-shot" src="img/shots/scene-wheel.webp" alt="YouTube on the car screen with the steering wheel media buttons highlighted and the hold to seek gesture" width="800" height="480" loading="lazy">
+      </div>
+      <div class="moment-body">
+        <p class="moment-text">Hit next on the wheel. Skipped. Hold it to seek.</p>
+        <p class="moment-tag"><i></i>Wheel</p>
+      </div>
+    </li>
+    <li class="moment" data-reveal>
+      <p class="moment-author"><img src="img/icon.svg" alt="" width="24" height="24" loading="lazy">Fiezta<i></i></p>
+      <div class="moment-media">
+        <img class="moment-backdrop" src="img/shots/car-card.webp" alt="" width="800" height="480" loading="lazy">
+        <img class="moment-shot" src="img/shots/car-card.webp" alt="Android Auto media card: Fiezta playing a synthwave mix in the background, with the map on screen" width="800" height="480" loading="lazy">
+      </div>
+      <div class="moment-body">
+        <p class="moment-text">Open the map. It keeps playing.</p>
+        <p class="moment-tag"><i></i>Spotify mode</p>
+      </div>
+    </li>
+    <li class="moment" data-reveal>
+      <p class="moment-author"><img src="img/icon.svg" alt="" width="24" height="24" loading="lazy">Fiezta<i></i></p>
+      <div class="moment-media">
+        <img class="moment-backdrop" src="img/shots/car-player.webp" alt="" width="800" height="480" loading="lazy">
+        <img class="moment-shot" src="img/shots/car-player.webp" alt="Android Auto now playing screen with Fiezta playing a YouTube song" width="800" height="480" loading="lazy">
+      </div>
+      <div class="moment-body">
+        <p class="moment-text">Turned the car off? Next drive, it picks up where it left off.</p>
+        <p class="moment-tag"><i></i>Keep listening</p>
+      </div>
+    </li>
+    <li class="moment" data-reveal>
+      <p class="moment-author"><img src="img/icon.svg" alt="" width="24" height="24" loading="lazy">Fiezta<i></i></p>
+      <div class="moment-media">
+        <img class="moment-backdrop" src="img/shots/scene-send.webp" alt="" width="1080" height="780" loading="lazy">
+        <img class="moment-shot" src="img/shots/scene-send.webp" alt="Send to the car screen dialog on the phone, with a YouTube link ready to send" width="1080" height="780" loading="lazy">
+      </div>
+      <div class="moment-body">
+        <p class="moment-text">Found it on your phone? Send it to the car.</p>
+        <p class="moment-tag"><i></i>Phone</p>
+      </div>
+    </li>
+  </ol>
+</section>
+<section class="showcase" id="showcase">
+  <div class="wrap">
+<header class="section-head" data-reveal>
+  <h2 class="display">Every car has its own screen. <span class="gradient-text">Fiezta fits it</span></h2>
 </header>
-
-<main>
-
-  <section class="scene wrap">
-    <figure class="scene-card">
-      <div class="bezel"><img src="img/shots/car-card.webp" alt="Android Auto media card: Fiezta playing Born To Be Wild by Steppenwolf in the background, with the map on screen" loading="lazy" width="304" height="390"></div>
-    </figure>
-    <div class="scene-text">
-      <p class="label">The drive</p>
-      <p class="scene-quote">You start the car, and the music <em>picks up where it left off</em>. You press the steering wheel button, and the track skips. You say <q>Hey Google, play synthwave on Fiezta</q>, and it's playing.</p>
-      <p class="scene-close">The map stays on screen, the sound stays on air.</p>
-      <p class="script">Good media, better drives</p>
+    <div class="showcase-stage" data-pick-label="Pick a layout">
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-browser.webp" alt="Fiezta web browser on the Android Auto screen, toolbar on the left, playing a JDM synthwave mix on YouTube" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Left</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-bar-top.webp" alt="Fiezta browser on Android Auto with the toolbar on top" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Top</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-bar-bottom.webp" alt="Fiezta browser on Android Auto with the toolbar at the bottom" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Bottom</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-bar-right.webp" alt="Fiezta browser on Android Auto with the toolbar on the right" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Right</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-bar-hidden.webp" alt="Toolbar hidden, the web page takes the whole Android Auto screen" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Hidden</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-bookmarks.webp" alt="Bookmarks bar on the Android Auto screen" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Bookmarks</figcaption>
+</figure>
+<figure class="car-frame">
+  <div class="car-frame-bezel"><img src="img/shots/car-fullscreen.webp" alt="Full-screen YouTube video on Android Auto with aspect ratio controls" width="800" height="480" loading="lazy"></div>
+  <figcaption class="frame-caption">Full screen</figcaption>
+</figure>
     </div>
-  </section>
-
-  <section class="drive wrap" id="drive">
-    <header class="section-head">
-      <p class="label">Made for driving</p>
-      <h2>No look. <span>Full control.</span></h2>
-      <p>Fewer taps, more road. What you need works from the wheel, from your voice, or with the screen off.</p>
+  </div>
+</section>
+<section class="extras" id="extras">
+  <p class="extras-watermark" aria-hidden="true"><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span><span>Fiezta Fiezta Fiezta Fiezta Fiezta Fiezta </span></p>
+  <div class="wrap">
+    <header class="extras-head" data-reveal>
+      <h2 class="display">And there&#39;s more</h2>
     </header>
-    <div class="features">
-      <article class="feature">
-        <span class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5 9.5 12M20.5 10.5 14.5 12M12 14.5V21"/></svg></span>
-        <h3>The wheel is in charge</h3>
-        <p>Play, pause, next and previous straight from the car's buttons. No hunting on the screen.</p>
-      </article>
-      <article class="feature">
-        <span class="tile"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
-        <h3>Just ask</h3>
-        <p><q>Play X on Fiezta</q> through Google Assistant. You ask, Fiezta finds it and plays it.</p>
-      </article>
-      <article class="feature">
-        <span class="tile"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></span>
-        <h3>Screen off, sound on</h3>
-        <p>Plays in the background, in the Android Auto media card, with artwork, title and queue. The map in front.</p>
-      </article>
-      <article class="feature">
-        <span class="tile"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/><path d="m10 9 5 3-5 3Z"/></svg></span>
-        <h3>Picks up where you left off</h3>
-        <p>Turned the car off mid-song? On your next drive, it comes back on its own, from the same spot.</p>
-      </article>
+    <div class="extras-grid">
+      <div class="extras-item">
+<article class="card">
+  <span class="card-icon">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3M9.5 10.5l2 2 3.5-3.5"/></svg></span>
+  <h3 class="card-title">Android 16</h3>
+  <p class="card-text">Runs on Android 6 to 16.</p>
+</article></div><div class="extras-item">
+<article class="card">
+  <span class="card-icon">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.7-1.5"/></svg></span>
+  <h3 class="card-title">Free</h3>
+  <p class="card-text">Open source, no telemetry.</p>
+</article></div><div class="extras-item">
+<article class="card">
+  <span class="card-icon">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h3.5v2a1.8 1.8 0 1 0 3.5 0V4H20v5.5h-2a1.8 1.8 0 1 0 0 3.5h2V20h-4.5v-2a1.8 1.8 0 1 0-3.5 0v2H4v-5.5h2a1.8 1.8 0 1 0 0-3.5H4V4Z"/></svg></span>
+  <h3 class="card-title">Evolving</h3>
+  <p class="card-text">Always more D1.</p>
+</article></div>
     </div>
-    <div class="shots shots-2">
-      <figure class="shot"><div class="bezel"><img src="img/shots/car-player.webp" alt="Fiezta on the Android Auto now playing screen: a YouTube song with pause, previous and next for the steering wheel buttons" loading="lazy" width="800" height="480"></div><figcaption>Now playing</figcaption></figure>
-      <figure class="shot"><div class="bezel"><img src="img/shots/car-queue.webp" alt="Fiezta playback queue on the Android Auto screen" loading="lazy" width="800" height="480"></div><figcaption>Up next</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="dashboard" id="dashboard">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="label">Your dashboard, your way</p>
-        <h2>Every car has its own screen. <span>Fiezta fits it.</span></h2>
-        <p>The toolbar goes to the top, bottom, left or right, or hides so the page takes the whole screen and comes back with a tap on the edge. Bookmarks stay one tap away, zoom makes it readable from the driver's seat, and all of it can be tuned from your phone, live.</p>
-      </header>
-      <div class="car-screen">
-        <div class="bezel"><img src="img/shots/car-browser.webp" alt="Fiezta web browser on the Android Auto screen, toolbar on the left, playing a São Paulo radio station" loading="lazy" width="800" height="480"></div>
-        <p class="car-screen-caption"><span>Android Auto</span>Designed for the drive</p>
-      </div>
-      <div class="shots shots-3">
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-bar-top.webp" alt="Fiezta browser on Android Auto with the toolbar on top" loading="lazy" width="800" height="480"></div><figcaption>Toolbar on top</figcaption></figure>
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-bar-bottom.webp" alt="Fiezta browser on Android Auto with the toolbar at the bottom" loading="lazy" width="800" height="480"></div><figcaption>At the bottom</figcaption></figure>
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-bar-right.webp" alt="Fiezta browser on Android Auto with the toolbar on the right" loading="lazy" width="800" height="480"></div><figcaption>On the right</figcaption></figure>
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-bar-hidden.webp" alt="Toolbar hidden, the web page takes the whole Android Auto screen" loading="lazy" width="800" height="480"></div><figcaption>Hidden</figcaption></figure>
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-bookmarks.webp" alt="Bookmarks bar on the Android Auto screen" loading="lazy" width="800" height="480"></div><figcaption>Bookmarks bar</figcaption></figure>
-        <figure class="shot"><div class="bezel"><img src="img/shots/car-fullscreen.webp" alt="Full-screen YouTube video on Android Auto with contain, fill and cover aspect ratio controls" loading="lazy" width="800" height="480"></div><figcaption>Full screen</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="more wrap">
-    <article class="feature">
-      <span class="tile"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></svg></span>
-      <h3>Yours, and only yours</h3>
-      <p>No telemetry: CarStream shipped Firebase, Fiezta sends nothing, to anyone. Known ad and tracking domains are blocked by default, per site. Sites you sign into still know it's you.</p>
-    </article>
-    <article class="feature">
-      <span class="tile"><svg viewBox="0 0 24 24"><path d="M9 4h3.5v2a1.8 1.8 0 1 0 3.5 0V4H20v5.5h-2a1.8 1.8 0 1 0 0 3.5h2V20h-4.5v-2a1.8 1.8 0 1 0-3.5 0v2H4v-5.5h2a1.8 1.8 0 1 0 0-3.5H4V4Z"/></svg></span>
-      <h3>Ready for any site</h3>
-      <p>Per-site plugins teach Fiezta what the wheel does and what the screen shows. Pluggable search engines and per-site desktop mode round it out.</p>
-    </article>
-    <article class="feature">
-      <span class="tile"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
-      <h3>From your phone to the car</h3>
-      <p>Send a page from the phone straight to the car screen, and tune the car's toolbar, zoom and bookmarks as you go.</p>
-    </article>
-  </section>
-
-  <section class="phone" id="phone">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="label">Mobile app</p>
-        <h2>Configure. Sync. <span>Go.</span></h2>
-        <p>A clean browser in your pocket, inspired by Firefox Focus, and the remote control for everything the car shows.</p>
-      </header>
-    </div>
-    <div class="phones" tabindex="0" aria-label="Phone screens">
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-home.webp" alt="Fiezta home screen on the phone" loading="lazy" width="540" height="1170"></div><figcaption>Home</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-browse.webp" alt="Browsing a page on the phone" loading="lazy" width="540" height="1170"></div><figcaption>Browsing</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-shield.webp" alt="Privacy shield panel" loading="lazy" width="540" height="1170"></div><figcaption>Privacy shield</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-youtube.webp" alt="YouTube in the Fiezta phone browser" loading="lazy" width="540" height="1170"></div><figcaption>Your media</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-menu.webp" alt="Browser menu" loading="lazy" width="540" height="1170"></div><figcaption>Menu</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-settings.webp" alt="Settings" loading="lazy" width="540" height="1170"></div><figcaption>Settings</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-carsettings.webp" alt="Car settings, tuned live from the phone" loading="lazy" width="540" height="1170"></div><figcaption>Car, from the phone</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-about.webp" alt="About screen" loading="lazy" width="540" height="1170"></div><figcaption>About</figcaption></figure>
-      <figure class="device"><div class="device-screen"><img src="img/shots/phone-donate.webp" alt="Donate screen" loading="lazy" width="540" height="1170"></div><figcaption>Fuel up</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="look" id="look">
-    <div class="wrap look-grid">
-      <div>
-        <p class="label">The look</p>
-        <h2>Night Drive.</h2>
-        <p>Roads at night, <strong>JDM</strong> culture and <strong>retrofuturism</strong>, with influences from Akira, Midnight Club, Enduro, synthwave and Vice City. Neon, speed and freedom: a look inspired by the past, made for the road.</p>
-        <div class="palette" aria-label="Palette">
-          <span></span><span></span><span></span><span></span><span></span><span class="akira-switch" role="button" tabindex="0" aria-pressed="false" aria-label="Akira theme">夜</span>
-        </div>
-      </div>
-      <div class="codenames">
-        <p class="label">Every version, a codename from the road</p>
-        <ol class="road">
-          <li class="now"><b>A</b>Akira<small>1.0.1 · the red bike</small></li>
-          <li><b>B</b>Bayshore<small>the Wangan route</small></li>
-          <li><b>C</b>Chromewave</li>
-          <li><b>D</b>Darksynth</li>
-          <li><b>E</b>Enduro</li>
-          <li><b>F</b>Futuresynth</li>
-          <li><b>G</b>Grid</li>
-          <li><b>H</b>Horizon</li>
-        </ol>
-        <p class="road-end">… all the way to <b>W</b>angan.</p>
+  </div>
+</section>
+<section class="gallery" id="gallery">
+  <div class="wrap">
+<header class="section-head" data-reveal>
+  <h2 class="display">Fiezta <span class="gradient-text">on your phone</span></h2>
+  <p class="section-head-intro">Browse, send it to the car and tune it all, live.</p>
+</header>
+  </div>
+  <ul class="gallery-track" tabindex="0" aria-label="Phone screens">
+    <li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-home.webp" alt="Fiezta home screen on the phone" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Home</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-browse.webp" alt="Browsing a page on the phone" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Browsing</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-shield.webp" alt="Privacy shield panel" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Privacy shield</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-youtube.webp" alt="YouTube in the Fiezta phone browser" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Your media</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-menu.webp" alt="Browser menu" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Menu</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-settings.webp" alt="Settings" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Settings</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-carsettings.webp" alt="Car settings, tuned live from the phone" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Car, from the phone</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-about.webp" alt="About screen" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">About</figcaption>
+</figure></li><li data-reveal>
+<figure class="phone-frame">
+  <div class="phone-frame-screen"><img src="img/shots/phone-donate.webp" alt="Donate screen" width="540" height="1170" loading="lazy"></div>
+  <figcaption class="frame-caption">Fuel up</figcaption>
+</figure></li>
+  </ul>
+</section>
+<section class="story" id="story">
+  <div class="wrap look-grid">
+    <div>
+      <h2>Night Drive</h2>
+      <p class="section-head-intro">A look built on speed and freedom, with a touch of <strong>retrofuturism</strong>. Roads at night, <strong>JDM</strong> culture and neon, with influences from Akira, Midnight Club, Enduro, synthwave and Vice City.</p>
+      <div class="palette" role="group" aria-label="Palette">
+        <span></span><span></span><span></span><span></span><span></span><span class="akira-switch" role="button" tabindex="0" aria-pressed="false" aria-label="Akira theme">夜</span>
       </div>
     </div>
-  </section>
-
-  <section class="versus wrap">
-    <header class="section-head">
-      <p class="label">Fiezta × CarStream</p>
-      <h2>Rebuilt with <span>the road in mind.</span></h2>
-      <p>Fiezta was born from <a href="https://github.com/thekirankumar/carstream-android-auto">CarStream</a>. Here is what the road added.</p>
-    </header>
-    <div class="table-scroll">
-      <table>
+    <div>
+      <h3 class="label">Every version, a codename</h3>
+      <ol class="road">
+        <li class="now"><b>A</b>Akira<small>1.3.9 · the red bike</small></li>
+        <li><b>B</b>Bayshore<small>the Wangan route</small></li>
+        <li><b>C</b>Chromewave</li>
+        <li><b>D</b>Darksynth</li>
+        <li><b>E</b>Enduro</li>
+        <li><b>F</b>Futuresynth</li>
+        <li><b>G</b>Grid</li>
+        <li><b>H</b>Horizon</li>
+      </ol>
+      <p class="road-end">… all the way to <b>W</b>angan.</p>
+    </div>
+  </div>
+</section>
+<section class="comparison" id="comparison">
+  <div class="wrap">
+<header class="section-head" data-reveal>
+  <p class="label">Fiezta × CarStream</p>
+  <h2 class="display">Rebuilt <span class="gradient-text">D1</span></h2>
+</header>
+    <div class="comparison-scroll" data-reveal>
+      <table class="comparison-table">
         <thead><tr><th scope="col">Feature</th><th scope="col">Fiezta</th><th scope="col">CarStream</th></tr></thead>
         <tbody>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Keep listening" data-info="Start the car and it picks up from the same spot."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Keep listening<span class="row-hint">Start the car and it picks up from the same spot.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Spotify mode" data-info="Open the map or another app; the sound goes on - See what&#x27;s playing, the queue and the history in the media card."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Spotify mode<span class="row-hint">Open the map or another app; the sound goes on - See what's playing, the queue and the history in the media card.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Control it from the wheel" data-info="Play, pause and skip; hold to seek."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Control it from the wheel<span class="row-hint">Play, pause and skip; hold to seek.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Ask Gemini" data-info="Say “play X on Fiezta” and it finds it and plays it."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Ask Gemini<span class="row-hint">Say “play X on Fiezta” and it finds it and plays it.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Driver-centered design" data-info="The toolbar sits by the wheel, left or right (preview)."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Driver-centered design<span class="row-hint">The toolbar sits by the wheel, left or right (preview).</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Works with your phone" data-info="Open the site on your phone and send it to the car screen."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Works with your phone<span class="row-hint">Open the site on your phone and send it to the car screen.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Block ads and trackers" data-info="Choose site by site; it comes on."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Block ads and trackers<span class="row-hint">Choose site by site; it comes on.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Don&#x27;t be the product" data-info="Fiezta sends nothing, to anyone."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Don't be the product<span class="row-hint">Fiezta sends nothing, to anyone.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Android 16" data-info="Compatible with today&#x27;s phones, from Android 6 to 16."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Android 16<span class="row-hint">Compatible with today's phones, from Android 6 to 16.</span></td><td class="yes">●</td><td class="no">—</td></tr>
-          <tr><td><button class="row-info" type="button" aria-label="More about: Browse in the car" data-info="Open any site on the car screen."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>Browse in the car<span class="row-hint">Open any site on the car screen.</span></td><td class="yes">●</td><td class="yes dim">●</td></tr>
+          <tr>
+            <th scope="row">D1 = Driver First</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Ask Gemini</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Control it from the wheel</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Spotify mode</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Android 16</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Phone to car</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Picks up where you left off</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Ad blocker</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">No telemetry</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Browse in the car</th>
+            <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+            <td class="comparison-yes comparison-shared"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <dialog class="info-dialog" id="row-info-dialog" aria-labelledby="row-info-title">
-      <h3 id="row-info-title"></h3>
-      <p></p>
-      <form method="dialog"><button class="btn" type="submit">Close</button></form>
-    </dialog>
     <a class="more-link" href="https://github.com/println/fiezta-d1#fiezta-d1--carstream">Full comparison on GitHub →</a>
-  </section>
-
-  <section class="fit" id="fit">
-    <div class="wrap fit-grid">
-      <div>
-        <p class="label">For sideloaders</p>
-        <h2>Built for a purpose, <span>not for everyone.</span></h2>
-        <p class="fit-lead">Fiezta is for people who already sideload Android Auto apps: <em>CarStream, AAAD, AA Browser, Fermata Auto</em>. If that sentence means nothing to you, Fiezta isn't for you yet.</p>
-        <p class="fit-note">Want to learn first? The <a href="https://github.com/shmykelsa/AAAD">AAAD</a> project and the <a href="https://www.reddit.com/r/AndroidAuto/">r/AndroidAuto</a> community are the place to start. Fiezta has no install guide and gives no install support.</p>
-      </div>
-      <div class="needs">
-        <p class="label">What it takes</p>
-        <ul class="checks">
-        <li>Android 6.0 or later</li>
-        <li>Android Auto projected from your phone, not Android Automotive built into the car</li>
-        <li>Installing outside the Play Store, like any sideloaded Android Auto app</li>
-        </ul>
-        <a class="btn btn-primary" href="https://github.com/println/fiezta-d1/releases/latest">
-          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download Fiezta
-        </a>
-        <p class="release">v1.0.1 · <span>Akira</span> · Free and open source</p>
-      </div>
+  </div>
+</section>
+<section class="fit" id="fit">
+  <div class="wrap fit-grid">
+    <div>
+      <h2 class="display">Is Fiezta <span class="gradient-text">for you?</span></h2>
+      <p class="fit-lead">Fiezta is for people who already sideload Android Auto apps: <em>CarStream, AAAD, AA Browser, Fermata Auto</em>. If that sentence means nothing to you, Fiezta isn't for you yet.</p>
+      <p class="fit-note">No install guide. Start with <a href="https://github.com/shmykelsa/AAAD">AAAD</a> and <a href="https://www.reddit.com/r/AndroidAuto/">r/AndroidAuto</a>.</p>
     </div>
-  </section>
-
-  <section class="faq wrap" id="faq">
-    <header class="section-head">
-      <p class="label">FAQ</p>
-      <h2>Straight <span>answers.</span></h2>
+    <div class="fit-needs" data-reveal>
+      <h3 class="label">What it takes</h3>
+<ul class="checklist">
+  <li>Android 6.0 or later</li><li>Android Auto on the phone, not Android Automotive</li><li>Installed outside the Play Store</li><li>No root needed</li>
+</ul>
+<a class="button button-primary" href="https://github.com/println/fiezta-d1/releases/latest">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download Fiezta</a>
+      <p class="release">v1.3.9 · <span>Akira</span></p>
+    </div>
+  </div>
+</section>
+<section class="faq" id="faq">
+  <div class="wrap faq-layout">
+    <header class="section-head" data-reveal>
+      <h2 class="display">Straight <span class="gradient-text">answers</span></h2>
     </header>
     <div class="faq-list">
-      <details><summary>What is Fiezta D1?</summary><p>An Android Auto app that puts YouTube and any website on the car screen, driven from the steering wheel buttons and Google Assistant. It plays in the background with the map on screen and picks up where it stopped when you start the car.</p></details>
-      <details><summary>Is it free?</summary><p>Yes. Free and open source, with no ads and no account. Donations keep it on the road, but nothing is locked behind them.</p></details>
-      <details><summary>Is this the CarStream update?</summary><p>It's CarStream, evolved. Fiezta D1 picks up where CarStream stopped in 2018: it keeps the browser on the car screen and adds what CarStream never had, from steering wheel controls and voice to the Android Auto media card. The comparison above shows the rest.</p></details>
-      <details><summary>What can I play?</summary><p>YouTube, internet radio and any site that plays audio or video in the browser. YouTube has its own plugin, so the wheel and the media card know it inside out; other sites work through the generic one.</p></details>
-      <details><summary>Will my steering wheel buttons work?</summary><p>Yes. Play and pause from the same media buttons you use with any Android Auto app. Next and previous work wherever the site has them, and YouTube does.</p></details>
-      <details><summary>Does it work in my car?</summary><p>If your car runs Android Auto from your phone, yes: that's where Fiezta D1 lives. Android Automotive, the Google system built into some cars that works without a phone, is a different platform and isn't supported.</p></details>
-      <details><summary>Which Android version does it need?</summary><p>Android 6.0 or later. And it's built for the phones you use today, on the latest Android tools. Where CarStream stalled in 2018, Fiezta D1 keeps moving.</p></details>
-      <details><summary>How do I get updates?</summary><p>Every new version lands on the <a href="https://github.com/println/fiezta-d1/releases">releases page</a>, each with a codename from the road. Install it over the one you have.</p></details>
-      <details><summary>Does it track me?</summary><p><strong>The app: no.</strong> Fiezta D1 has no telemetry. CarStream shipped Firebase; Fiezta D1 sends nothing, to anyone.</p><p><strong>The sites: partly.</strong> Fiezta D1 blocks known ad and tracking domains, on by default and adjustable per site. Sites you sign into still know it's you.</p></details>
-      <details><summary>Why isn't it on Google Play?</summary><p>Google only lets approved media, messaging and navigation apps onto Android Auto, and a browser for the car screen isn't one of them. Staying off the Play Store is what lets Fiezta D1 do what Play Store car apps can't.</p></details>
-      <details><summary>Does it need root?</summary><p>No. Fiezta D1 runs on a regular phone. Rooted? There's an optional unlock mode for you too.</p></details>
-      <details><summary>How do I install it?</summary><p>If CarStream, AA Browser, Fermata Auto or Screen2Auto already run on your Android Auto, you're one install away: Fiezta D1 goes in the same way, no extra steps. That's why there's no install guide or install support: Fiezta D1 is for people who've done this before.</p></details>
-      <details><summary>Where do I report a bug?</summary><p>On <a href="https://github.com/println/fiezta-d1/issues">GitHub Issues</a>. Bugs you can reproduce get fixed fastest: tell us what you did, what happened, your phone, Android version and car.</p></details>
+      <details class="faq-item">
+        <summary class="faq-question">What is Fiezta D1?</summary>
+        <p class="faq-answer">An Android Auto app for YouTube and any site, from the wheel and Gemini. D1 stands for Driver First.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Is it free?</summary>
+        <p class="faq-answer">Yes. No ads, no account.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Is this the CarStream update?</summary>
+        <p class="faq-answer">It's CarStream, evolved, with wheel, voice and media card.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Does it work in my car?</summary>
+        <p class="faq-answer">Yes, if Android Auto runs from your phone. Not on Android Automotive.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">How do I install it?</summary>
+        <p class="faq-answer">Like CarStream or AA Browser. No install guide.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Where do I report a bug?</summary>
+        <p class="faq-answer">On <a href="https://github.com/println/fiezta-d1/issues">GitHub Issues</a>, with your phone, Android version and car.</p>
+      </details>
     </div>
-  </section>
-
-  <section class="fuel" id="fuel">
-    <img class="fuel-bg" src="img/donate.webp" data-akira-src="themes/akira/donate.webp" alt="" loading="lazy">
-    <div class="fuel-content wrap">
-      <img class="fuel-icon" src="img/fuel.webp" data-akira-src="themes/akira/fuel.webp" alt="" width="160" height="154" loading="lazy">
-      <p class="label">Fuel up Fiezta</p>
-      <h2>Free. No ads. <span>No telemetry.</span></h2>
-      <p>If Fiezta made your drives better, help keep it on the road. It's made in spare time, running on coffee, and every donation turns into road time:</p>
-      <ul class="checks">
-        <li>Fixes when a site changes and something stops working</li>
-        <li>New plugins and new steering wheel commands</li>
-        <li>Testing in a real car, not just the emulator</li>
-      </ul>
-      <div class="cta">
-        <a class="btn btn-primary" href="https://ko-fi.com/println">Buy me a coffee</a>
-        <a class="btn btn-ghost" href="https://github.com/sponsors/println">GitHub Sponsors</a>
-        <a class="btn btn-ghost" href="https://github.com/println/fiezta-d1">Leave a ★ on GitHub</a>
-      </div>
-      <a class="more-link" href="donate.html">All ways to support</a>
+  </div>
+</section>
+<section class="cta" id="cta">
+  <img class="cta-background" src="img/donate.webp" data-akira-src="themes/akira/donate.webp" alt="" width="1200" height="560" loading="lazy">
+  <div class="wrap cta-content" data-reveal>
+    <img class="cta-icon" src="img/fuel.webp" data-akira-src="themes/akira/fuel.webp" alt="" width="320" height="309" loading="lazy">
+    <h2 class="display">Free. No ads. <span class="gradient-text">No telemetry</span></h2>
+    <p class="cta-text">Fiezta is made in spare time. Donations pay for:</p>
+<ul class="checklist">
+  <li>Fixes when a site changes</li><li>New plugins and wheel commands</li><li>Tests in a real car</li>
+</ul>
+    <div class="button-row">
+<a class="button button-primary" href="https://ko-fi.com/println">Buy me a coffee</a>
+<a class="button button-ghost" href="https://github.com/sponsors/println">Sponsor monthly</a>
+<a class="button button-ghost" href="https://github.com/println/fiezta-d1">Leave a ★ on GitHub</a>
     </div>
-  </section>
-
+    <a class="more-link" href="donate.html">All ways to support →</a>
+  </div>
+</section>
 </main>
-
 <footer class="footer">
   <div class="wrap footer-row">
-    <img class="footer-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="Fiezta">
-    <p class="footer-tags">Open source project <i></i> Android Auto <i></i> By drivers, for drivers</p>
+    <img class="footer-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="Fiezta" width="1800" height="650" loading="lazy">
+    <p class="footer-tags"><span>Open source</span><span>Android Auto</span><span>By drivers, for drivers</span></p>
     <p class="footer-end">More roads ahead</p>
   </div>
   <div class="wrap footer-row footer-small">
-    <p><a href="https://github.com/println/fiezta-d1">GitHub</a> · <a href="https://www.instagram.com/fiezta.d1/">Instagram</a> · <a href="https://github.com/println/fiezta-d1/blob/main/LICENSE">GPLv3</a> · Made in 🇧🇷</p>
-    <p class="script">Drive. Explore. Play.</p>
+    <p>
+      <a href="https://github.com/println/fiezta-d1">GitHub</a> · <a href="https://www.instagram.com/fiezta.d1/">Instagram</a> · <a href="https://github.com/println/fiezta-d1/blob/main/LICENSE">GPLv3</a> · <a href="https://github.com/println/fiezta-d1/issues">Report a bug</a> · Made in 🇧🇷
+    </p>
+    <p class="accent-script footer-tagline">Drive. Explore. Play.</p>
   </div>
 </footer>
-
-<script>
-(() => {
-  const dialog = document.getElementById('row-info-dialog');
-  document.querySelectorAll('.row-info').forEach(button => button.addEventListener('click', () => {
-    dialog.querySelector('h3').textContent = [...button.parentElement.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim();
-    dialog.querySelector('p').textContent = button.dataset.info;
-    dialog.showModal();
-  }));
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-})();
-</script>
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const toggleAll = (selector, className, on) => document.querySelectorAll(selector).forEach(element => element.classList.toggle(className, on));
-  const stop = () => {
-    toggleAll('.brake', 'on', true);
-    setTimeout(() => toggleAll('.hazard', 'blinking', true), 900);
-    setTimeout(() => {
-      toggleAll('.hazard', 'blinking', false);
-      toggleAll('.brake', 'on', false);
-      setTimeout(stop, 8000 + Math.random() * 14000);
-    }, 3000);
-  };
-  setTimeout(stop, 1600);
-})();
-</script>
+<script type="module" src="js/hero.js"></script>
+<script type="module" src="js/showcase.js"></script>
+<script type="module" src="js/extras.js"></script>
+<script type="module" src="js/reveal.js"></script>
+<script type="module" src="js/nav-spy.js"></script>
+<script type="module" src="js/smooth-scroll.js"></script>
 <script src="themes/akira/theme.js"></script>
 </body>
 </html>

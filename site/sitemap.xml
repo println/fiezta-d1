@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://println.github.io/fiezta-d1/</loc>
-    <lastmod>2026-09-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/"/>
-  </url>
-  <url>
-    <loc>https://println.github.io/fiezta-d1/pt-br/</loc>
-    <lastmod>2026-09-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/"/>
-  </url>
-  <url>
     <loc>https://println.github.io/fiezta-d1/donate.html</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/donate.html"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/donate.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/donate.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/donate.html"/>
   </url>
   <url>
     <loc>https://println.github.io/fiezta-d1/pt-br/donate.html</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/donate.html"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/donate.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/donate.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/donate.html"/>
+  </url>
+  <url>
+    <loc>https://println.github.io/fiezta-d1/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/"/>
+  </url>
+  <url>
+    <loc>https://println.github.io/fiezta-d1/pt-br/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://println.github.io/fiezta-d1/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://println.github.io/fiezta-d1/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://println.github.io/fiezta-d1/pt-br/"/>
   </url>
 </urlset>

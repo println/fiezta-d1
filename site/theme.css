@@ -1,0 +1,30 @@
+:root {
+  --primary: 250, 8, 157;
+  --secondary: 2, 204, 254;
+  --tertiary: 104, 37, 176;
+  --highlight: 252, 160, 86;
+  --bg: 0, 9, 19;
+  --bg-raised: 10, 47, 75;
+  --primary-deep: 194, 27, 200;
+  --primary-strong: 214, 6, 127;
+  --text: 243, 236, 255;
+  --muted: 169, 159, 196;
+  --line: rgba(142, 110, 214, .22);
+  --gradient: linear-gradient(90deg, #FA089D, #CE4EF6 50%, #02CCFE);
+  --radius: 14px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --font-body: Inter, system-ui, sans-serif;
+  --font-accent: "Mr Dafoe", cursive;
+  --bezel: #1b1430, #05060d 55%, #120a22;
+  --device: #221a3a, #07070f 50%, #150b28;
+  --taillight: #ff2a6d;
+  --taillight-lamp: #ffd0e0;
+  --brake: #ff0a2e;
+  --brake-core: #ff8a96;
+  --brake-flare: #ff2440;
+  --hazard: #ffc400;
+  --hazard-core: #fff27a;
+  --sun: #ff9a2e;
+  --shade: 0, 0, 0;
+  --light: 255, 255, 255;
+}

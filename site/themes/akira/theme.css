@@ -1,15 +1,14 @@
 :root.akira {
   --bg: 8, 11, 22;
-  --bg-raised: 14, 21, 40;
-  --night: 24, 40, 72;
+  --bg-raised: 24, 40, 72;
   --line: rgba(96, 128, 184, .2);
   --primary: 230, 0, 18;
   --primary-deep: 150, 0, 12;
+  --primary-strong: 200, 0, 16;
   --secondary: 242, 230, 206;
   --tertiary: 44, 72, 130;
   --highlight: 212, 162, 76;
-  --donate: 196, 0, 15;
-  --neon: linear-gradient(90deg, #E60012, #FF4D1A 50%, #F2E6CE);
+  --gradient: linear-gradient(90deg, #E60012, #FF4D1A 50%, #F2E6CE);
   --text: 240, 236, 230;
   --muted: 150, 160, 178;
   --bezel: #141c2c, #05070d 55%, #0d1322;
