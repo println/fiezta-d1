@@ -107,6 +107,26 @@
 
 .menu-list a:active { opacity: .7; }
 
+.menu-social {
+  display: flex;
+  gap: .5rem;
+  margin: 2rem 0 0 -.625rem;
+}
+
+.menu-social-link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #2a2340;
+}
+
+.menu-social-link .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
 body:has(.menu[open]) {
   overflow: hidden;
 }
