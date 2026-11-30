@@ -67,7 +67,11 @@
   line-height: 1;
   letter-spacing: .02em;
   text-transform: uppercase;
-  color: #fff;
+  background: inherit;
+  background-attachment: fixed;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   -webkit-text-stroke: 4px rgba(206, 78, 246, .3);
   paint-order: stroke fill;
 }
