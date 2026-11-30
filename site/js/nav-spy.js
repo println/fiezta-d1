@@ -16,7 +16,7 @@ const heroLogo = document.querySelector(".hero-logo");
 
 if (navLogo && heroLogo) {
   const navHeight = document.querySelector(".nav").offsetHeight;
-  new IntersectionObserver(([entry]) => navLogo.classList.toggle("is-muted", entry.isIntersecting), {
+  new IntersectionObserver(([entry]) => navLogo.classList.toggle("is-lit", !entry.isIntersecting), {
     rootMargin: `-${navHeight}px 0px 0px 0px`
   }).observe(heroLogo);
 }
