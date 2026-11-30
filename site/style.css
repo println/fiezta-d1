@@ -324,6 +324,7 @@ main > section { padding-block: 5rem; }
 .footer-small { margin-top: 2rem; font-size: .85rem; color: rgb(var(--muted)); }
 .footer-small a { color: rgb(var(--muted)); }
 .footer-small a:hover { color: rgb(var(--text)); }
+.footer-small .flag { display: inline; width: 1.1rem; height: auto; vertical-align: -.15em; border-radius: 2px; }
 .footer-tagline { font-size: 1.8rem; transform: rotate(-4deg); }
 
 @media (min-width: 45em) {
@@ -358,7 +359,9 @@ main > section { padding-block: 5rem; }
 
 .nav-lang { display: flex; gap: .625rem; font-size: .72rem; font-weight: 600; letter-spacing: .22em; }
 .nav-lang b { color: rgb(var(--primary)); }
-.nav-lang a { display: inline-block; padding: .75rem .25rem; margin: -.75rem -.25rem; }
+.nav-lang :is(a, b) { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.nav-lang .flag { width: 1.1rem; height: auto; border-radius: 2px; }
+.nav-lang a { padding: .75rem .25rem; margin: -.75rem -.25rem; }
 .nav-github { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -.75rem; color: rgb(var(--muted)); }
 .nav-github:hover { color: rgb(var(--text)); }
 .nav-github .icon { width: 1.25rem; height: 1.25rem; }
@@ -529,6 +532,7 @@ main > section { padding-block: 5rem; }
   font-size: clamp(1rem, 2.4vw, 1.12rem);
   color: rgba(var(--text), .88);
   text-shadow: 0 1px 12px rgba(var(--shade), .7);
+  text-wrap: balance;
 }
 .hero-actions { justify-content: center; margin-top: 30px; }
 .hero-side {
