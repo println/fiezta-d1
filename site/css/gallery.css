@@ -65,7 +65,7 @@
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  margin: 0 -.75rem 0 0;
+  margin: 0 -1.375rem 0 0;
   color: rgb(var(--primary));
   opacity: 1;
 }

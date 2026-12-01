@@ -23,7 +23,7 @@
 }
 
 .menu[open] .menu-toggle {
-  color: #2a2340;
+  color: rgb(var(--primary));
 }
 
 .menu-icon {
@@ -42,6 +42,8 @@
 
 .menu[open] .menu-icon-close {
   display: block;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .menu-panel {
