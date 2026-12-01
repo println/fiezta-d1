@@ -1,7 +1,9 @@
 (function() {
   var SELECTED = 'fiezta-list-selected';
+  var SELECTED_COVER = 'fiezta-list-selected-cover';
   var PINK = '#FA089D';
   var PURPLE = '#6825B0';
+  var FIEZTA_GRADIENT = 'linear-gradient(90deg, #FA089D, #CE4EF6 50%, #02CCFE)';
   var LIGHT_TEXT = '#FCFCFC';
   var CARDS = 'ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-radio-renderer, ytm-shorts-lockup-view-model';
   var VIDEO_LINKS =
@@ -34,13 +36,19 @@
     if (document.getElementById(SELECTED)) { return; }
     var style = document.createElement('style');
     style.id = SELECTED;
-    style.textContent = '.' + SELECTED + ' { position: relative; background: ' + PURPLE + ' !important; border-radius: 12px; } ' +
+    style.textContent = '.' + SELECTED + ' { position: relative; background: ' + PURPLE + ' !important; } ' +
       '.' + SELECTED + ' * { color: ' + LIGHT_TEXT + ' !important; } ' +
-      '.' + SELECTED + '::before { content: "\\25B6"; position: absolute; z-index: 20; top: 0; left: 0; ' +
-      'padding: 7px 16px 7px 12px; background: ' + PINK + '; color: ' + LIGHT_TEXT + '; font: 700 16px/1 sans-serif; ' +
-      'pointer-events: none; } ' +
-      '.' + SELECTED + '::after { content: ""; position: absolute; z-index: 20; top: 0; left: 0; right: 0; ' +
-      'height: 3px; background: ' + PINK + '; pointer-events: none; }';
+      '.' + SELECTED_COVER + ' { position: relative; } ' +
+      '.' + SELECTED_COVER + ', .' + SELECTED_COVER + ' * { border-radius: 0 !important; } ' +
+      '.' + SELECTED + ' .media-item-details, .' + SELECTED + ' yt-lockup-metadata-view-model, ' +
+      '.' + SELECTED + ' .YtmCompactMediaItemMetadata { padding-top: 8px !important; } ' +
+      '.' + SELECTED_COVER + '::before { content: "\\25B6"; position: absolute; z-index: 1; ' +
+      'top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; ' +
+      'display: flex; align-items: center; justify-content: center; padding-left: 5px; box-sizing: border-box; ' +
+      'background: ' + PINK + '; color: ' + LIGHT_TEXT + '; font: 28px/1 sans-serif; pointer-events: none; } ' +
+      '.' + SELECTED_COVER + ' img { border-bottom: 3px solid; border-image: ' + FIEZTA_GRADIENT + ' 1; box-sizing: border-box; } ' +
+      'ytm-shorts-lockup-view-model > .' + SELECTED_COVER + '::after { content: ""; position: absolute; z-index: 2; ' +
+      'bottom: 0; left: 0; right: 0; height: 3px; background: ' + FIEZTA_GRADIENT + '; pointer-events: none; }';
     document.documentElement.appendChild(style);
   }
 
@@ -49,11 +57,15 @@
   }
 
   function select(link) {
-    if (selected) { cardOf(selected).classList.remove(SELECTED); }
+    if (selected) {
+      cardOf(selected).classList.remove(SELECTED);
+      selected.classList.remove(SELECTED_COVER);
+    }
     selected = link;
     if (!link) { return; }
     paintOnce();
     cardOf(link).classList.add(SELECTED);
+    link.classList.add(SELECTED_COVER);
     link.scrollIntoView({ block: 'center', inline: 'center' });
   }
 

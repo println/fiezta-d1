@@ -152,6 +152,6 @@ test('the selected card is painted pink with a play tag', () => {
   const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
   page.press('nextClick');
   const css = page.document.getElementById('fiezta-list-selected').textContent;
-  assert.match(css, /::before \{ content: "\\25B6"/);
+  assert.match(css, /cover::before \{ content: "\\25B6"/);
   page.close();
 });
