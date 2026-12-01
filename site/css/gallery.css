@@ -34,7 +34,7 @@
   margin: 0 auto 0 0;
   font-family: var(--font-body);
   font-size: .8rem;
-  color: rgb(var(--primary));
+  color: rgb(var(--secondary));
   font-weight: 700;
   letter-spacing: .22em;
   line-height: 1;
@@ -49,15 +49,12 @@
   width: 3rem;
   height: 3rem;
   margin-top: -1.5rem;
-  padding: .75rem;
-  border: 1px solid rgba(var(--ink), .08);
-  border-radius: 50%;
-  background: rgba(var(--bg-raised), .6);
+  padding: .5rem;
   fill: rgb(var(--secondary));
 }
 
 .pswp__button--arrow:hover .pswp__icn {
-  border-color: rgb(var(--primary));
+  fill: rgb(var(--primary));
 }
 
 .pswp__button--close {
@@ -66,7 +63,7 @@
   width: 3.5rem;
   height: 3.5rem;
   margin: 0 -1.375rem 0 0;
-  color: rgb(var(--primary));
+  color: rgb(var(--secondary));
   opacity: 1;
 }
 
@@ -172,7 +169,7 @@
     overflow-y: auto;
   }
 
-  .pswp__button--arrow--next {
+  .pswp:not(.pswp--values) .pswp__button--arrow--next {
     right: 10rem;
   }
 }
