@@ -822,6 +822,12 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 stopVoiceInput(resumeVideo = false)
                 onInterrupted()
             }
+
+            override fun onSpeechHeard() {
+                if (speechRecognizer === newRecognizer && isVoiceCommandOpen) {
+                    voiceOverlay.findViewById<View>(R.id.voice_command_countdown)?.let(::startVoiceCommandCountdown)
+                }
+            }
         }, visuals = recognitionProgressView)
         recognitionProgressView.setRecognitionListener(null)
         newRecognizer.setRecognitionListener(listener)

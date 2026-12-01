@@ -323,7 +323,7 @@ car. The phone's bookmark list keeps its colours by initials.
 > **Then** the Voice command modal, over the page, says "Fale o comando" and Fiezta D1 listens through the car's
 > microphone (CR-12); the modal closes when the command runs, with its close button, with the
 > car's Back key, with a press of `|<`, which works as Back, or by itself after 8 seconds, with
-> a cyan bar at its top that empties until then; a press of `>|` does nothing while
+> a cyan bar at its top that empties until then and fills again whenever it hears me speak; a press of `>|` does nothing while
 > it is open.
 > **And** the gesture is on `|<` because most cars keep their own voice key on the left of the
 > wheel; the same gesture on `>|` opens Quick actions (CR-30).
@@ -389,8 +389,8 @@ walks, runs home and full screen; not tried in the car.
 > page, a search results page or the Videos tab of a channel
 > **When** I press `|<` or `>|` on the steering wheel
 > **Then** the first press selects the first video visible on the screen, its whole card turning
-> Fiezta purple with light text, a thin pink line along the top of the thumbnail and a pink ▶ tag
-> on its top left corner, and each press after it moves the selection to the previous or next
+> Fiezta purple with light text, a thin line in the Fiezta gradient (pink, lilac, cyan) along the bottom of the thumbnail and a big ▶ in a
+> pink circle in the middle of the thumbnail, and each press after it moves the selection to the previous or next
 > video, scrolling the page to it.
 > **And** videos, Shorts and mixes count, one stop each (its thumbnail), a shelf that scrolls
 > sideways following the selection; playlists, channels and ads are skipped.

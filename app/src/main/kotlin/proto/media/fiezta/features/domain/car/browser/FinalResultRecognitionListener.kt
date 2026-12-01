@@ -14,7 +14,10 @@ class FinalResultRecognitionListener(
 
     override fun onReadyForSpeech(params: Bundle?) = visuals.onReadyForSpeech(params)
 
-    override fun onBeginningOfSpeech() = visuals.onBeginningOfSpeech()
+    override fun onBeginningOfSpeech() {
+        callbacks.onSpeechHeard()
+        visuals.onBeginningOfSpeech()
+    }
 
     override fun onRmsChanged(rmsdB: Float) = visuals.onRmsChanged(rmsdB)
 
@@ -43,7 +46,7 @@ class FinalResultRecognitionListener(
         if (segments.endedWithoutSpeech()) callbacks.onError(SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
     }
 
-    override fun onPartialResults(partialResults: Bundle?) {}
+    override fun onPartialResults(partialResults: Bundle?) = callbacks.onSpeechHeard()
 
     override fun onEvent(eventType: Int, params: Bundle?) {}
 
@@ -54,6 +57,8 @@ class FinalResultRecognitionListener(
         fun onFinalResult(candidates: List<String>)
 
         fun onError(error: Int)
+
+        fun onSpeechHeard() {}
     }
 
     private companion object {
