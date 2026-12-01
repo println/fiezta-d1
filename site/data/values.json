@@ -1,0 +1,79 @@
+[
+  {
+    "id": "driver-first",
+    "title": {
+      "en": "D1 = Driver First",
+      "pt": "D1 = Driver First"
+    },
+    "text": {
+      "en": "The driver comes first! The app is designed to serve you, not the other way around",
+      "pt": "Quem dirige em primeiro lugar! O app é projetado para servir você e não para ser servido"
+    }
+  },
+  {
+    "id": "by-drivers-for-drivers",
+    "title": {
+      "en": "By drivers, for drivers",
+      "pt": "Feito por quem dirige"
+    },
+    "text": {
+      "en": "Built by someone who has used CarStream since 2022, on real trips and real roads",
+      "pt": "Desenvolvido por quem usou o CarStream desde 2022, em viagens reais e estradas reais"
+    }
+  },
+  {
+    "id": "more-road-fewer-limits",
+    "title": {
+      "en": "More road. Fewer limits",
+      "pt": "Mais estrada. Menos limites"
+    },
+    "text": {
+      "en": "Automotive technology within reach: wheel controls, voice control, smart assistant and automation",
+      "pt": "Tecnologia automotiva ao seu alcance: comandos no volante, controle por voz, assistente inteligente e automações"
+    }
+  },
+  {
+    "id": "youre-not-the-product",
+    "title": {
+      "en": "You’re not the product",
+      "pt": "Você não é o produto"
+    },
+    "text": {
+      "en": "No telemetry, no tracking and no data sharing",
+      "pt": "Sem telemetria, sem rastreamento e sem compartilhamento de dados"
+    }
+  },
+  {
+    "id": "open-by-design",
+    "title": {
+      "en": "Open by design",
+      "pt": "Aberto de verdade"
+    },
+    "text": {
+      "en": "Open source, GPLv3: anyone can read every line, check what it does and carry it on",
+      "pt": "Código aberto, GPLv3: qualquer pessoa pode ler cada linha, conferir o que o app faz e levar adiante"
+    }
+  },
+  {
+    "id": "it-keeps-moving",
+    "title": {
+      "en": "It keeps moving",
+      "pt": "Evolução constante"
+    },
+    "text": {
+      "en": "Focused on what matters: more sites that answer to the wheel, voice commands and automation",
+      "pt": "Foco no essencial: mais sites que respondem ao volante, comandos de voz e automações"
+    }
+  },
+  {
+    "id": "free-nothing-locked",
+    "title": {
+      "en": "Free! Nothing locked",
+      "pt": "Grátis! Nada bloqueado"
+    },
+    "text": {
+      "en": "No ads, no subscription and no paid version",
+      "pt": "Sem anúncios, sem mensalidade e sem versão paga"
+    }
+  }
+]

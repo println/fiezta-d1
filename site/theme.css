@@ -11,6 +11,9 @@
   --muted: 169, 159, 196;
   --line: rgba(142, 110, 214, .22);
   --gradient: linear-gradient(90deg, #FA089D, #CE4EF6 50%, #02CCFE);
+  --text-gradient: linear-gradient(90deg, #b0067a, #7a2bc2 60%, #0477a8);
+  --accent-deep: 4, 119, 168;
+  --viewer-bg: 7, 26, 51;
   --radius: 14px;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --font-body: Inter, system-ui, sans-serif;
