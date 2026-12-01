@@ -75,11 +75,12 @@ with a message.
 > **Then** it listens through the car's own microphone when the phone runs Android 13 or later and
 > the car offers recording, so I speak from the seat as I would to the assistant.
 > **And** otherwise it listens through the phone's microphone, as before, with nothing to set.
+> **And** it listens in the app's language, even when the phone is set to another one.
 > **And** it stops listening after 10 seconds without a phrase and says it did not understand.
 
 **There.** Closing the voice panel goes back to the tiles instead of opening the keyboard.
-The car microphone is **built, not yet confirmed**: proven on the DHU with a debug probe
-(`CarAudioRecord` + segmented recognition), not yet through the search screen nor in the car.
+The car microphone is **there on the DHU** (2026-12-01): the search screen listened through the
+car microphone in pt-BR, and "início", "recarregar" and "tela cheia" ran; not yet tried in the car.
 
 ## CR-25 — Edit the address of the page
 
@@ -306,6 +307,26 @@ car. The phone's bookmark list keeps its colours by initials.
 > **And** any other phrase, even one that contains a command ("tela cheia do vídeo"), is a search
 > in the selected engine, as before.
 
-**Built, not yet confirmed.** Covered by `VoiceCommandsTest`. The recognition of the pt-BR phrases
-was measured with a real voice on the emulator (`docs/plans/results/68-comandos-por-voz-estudo.md`);
-not tried in the car.
+**There on the DHU** (2026-12-01, real voice through the car microphone). Covered by
+`VoiceCommandsTest`; not tried in the car. Reloading a video page keeps the video where it was.
+
+## CR-29 — Voice commands for chosen buttons
+
+> **As a** driver
+> **I want** some buttons of the car screen, chosen by me, to work by voice as well as by touch,
+> with a key or a combination of keys on the steering wheel to start listening
+> **So that** I use them without reaching for the screen.
+
+> **Given** Fiezta D1 is in the car, whether a video is playing, paused or nothing is open
+> **When** I press the steering wheel key, or the combination of keys, set aside for this
+> **Then** Fiezta D1 listens through the car's microphone (CR-12).
+> **And** when I say the command of one of the chosen buttons, it does what tapping that button
+> does; the button keeps working by touch as before.
+> **And** "início", "recarregar" and "tela cheia" (CR-28) are the first of these commands.
+> **And** a phrase that is no command is a search, as in CR-28.
+> **And** when it ends, playback goes on as it was, unless the command changed it.
+> **And** I never have to touch the microphone icon on the screen.
+
+**Not built.** Open questions: which other buttons get a voice command, which key or combination
+starts listening (the wheel's own voice key belongs to the Android Auto assistant, which the app
+cannot take over), and what happens when the car screen is not showing Fiezta D1.

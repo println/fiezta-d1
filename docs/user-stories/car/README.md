@@ -31,6 +31,8 @@ stories were given.
 | CR-24 The car tells me what a plugin just did | [Extending what the car can do](04-extending.md) |
 | CR-25 Edit the address of the page | [What the car screen can do](03-car-screen.md) |
 | CR-26 Automatic full screen for media | [What the car screen can do](03-car-screen.md) |
+| CR-28 Simple voice commands | [What the car screen can do](03-car-screen.md) |
+| CR-29 Voice commands for chosen buttons | [What the car screen can do](03-car-screen.md) |
 
 ## Not met yet
 
@@ -50,5 +52,7 @@ stories were given.
 - **CR-24** — built; seen on the DHU, not tried in the car, and the notices are in English only.
 - **CR-25** — built; seen on the DHU, not tried in the car.
 - **CR-26** — built; seen on the DHU, not tried in the car.
+- **CR-28** — built; seen on the DHU, not tried in the car.
+- **CR-29** — not built yet.
 
 CR-7 to CR-16 and CR-18 are all there and doing what the user wants.

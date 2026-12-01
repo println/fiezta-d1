@@ -639,7 +639,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun voicePhrases(localized: Int, english: Int): List<String> =
-        resources.getStringArray(localized).toList() + resources.getStringArray(english)
+        appLanguageResources.getStringArray(localized).toList() + appLanguageResources.getStringArray(english)
+
+    private val appLanguageResources
+        get() = context!!.applicationContext.resources
 
     private fun runVoiceCommand(candidates: List<String>): Boolean {
         val command = voiceCommands.match(candidates) ?: return false
@@ -715,6 +718,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         speechRecognizer = newRecognizer
         val recognizerIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLanguageResources.configuration.locales[0].toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, VOICE_CANDIDATES)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(voiceCommands.phrases))
