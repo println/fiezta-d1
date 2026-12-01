@@ -60,4 +60,28 @@
         <item>@string/car_steering_wheel_side_left</item>
         <item>@string/car_steering_wheel_side_right</item>
     </string-array>
+    <string-array name="voice_command_home_english" translatable="false">
+        <item>home</item>
+        <item>go home</item>
+        <item>home page</item>
+        <item>homepage</item>
+        <item>start page</item>
+        <item>main page</item>
+    </string-array>
+    <string-array name="voice_command_reload_english" translatable="false">
+        <item>reload</item>
+        <item>refresh</item>
+        <item>reload page</item>
+        <item>refresh page</item>
+        <item>reload the page</item>
+        <item>refresh the page</item>
+    </string-array>
+    <string-array name="voice_command_full_screen_english" translatable="false">
+        <item>full screen</item>
+        <item>fullscreen</item>
+        <item>go full screen</item>
+        <item>full screen mode</item>
+        <item>maximize</item>
+        <item>expand</item>
+    </string-array>
 </resources>

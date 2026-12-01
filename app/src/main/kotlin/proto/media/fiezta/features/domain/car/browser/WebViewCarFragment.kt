@@ -57,6 +57,8 @@ import proto.media.fiezta.features.domain.core.settings.CarMenuBubblePlacement
 import proto.media.fiezta.features.domain.core.settings.FullscreenControlsPlacement
 import proto.media.fiezta.features.domain.core.settings.ScreenSide
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
+import proto.media.fiezta.features.domain.core.voice.VoiceCommand
+import proto.media.fiezta.features.domain.core.voice.VoiceCommands
 import proto.media.fiezta.features.domain.car.settings.CarRealtimeSettingsSync
 import proto.media.fiezta.features.domain.car.settings.VoiceOverlay
 import proto.media.fiezta.features.domain.car.app.CarFragment
@@ -92,6 +94,16 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private var handlerThread: HandlerThread? = null
     private var isParkingEngaged = false
+    private val voiceCommands by lazy {
+        VoiceCommands(
+            mapOf(
+                VoiceCommand.HOME to voicePhrases(R.array.voice_command_home, R.array.voice_command_home_english),
+                VoiceCommand.RELOAD to voicePhrases(R.array.voice_command_reload, R.array.voice_command_reload_english),
+                VoiceCommand.FULL_SCREEN to
+                    voicePhrases(R.array.voice_command_full_screen, R.array.voice_command_full_screen_english)
+            )
+        )
+    }
     private var car: Car? = null
     private val webView: View
         get() = CarPlayer.browser.screenView!!
@@ -99,6 +111,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private val searchEngines: SearchEngineSelector by lazy { SearchEngineSource(context!!).selector() }
     private var speechRecognizer: SpeechRecognizer? = null
     private var activeRecognitionProgressView: RecognitionProgressView? = null
+    private var carMicrophone: CarMicrophone? = null
     private var activeVoiceOverlay: View? = null
     private lateinit var progressBar: ProgressBar
     private lateinit var toolbar: View
@@ -615,12 +628,28 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 startWithVoice = startWithVoice,
                 bindKeyboard = { editText -> mainCarActivity.a().startInput(editText) },
                 unbindKeyboard = { mainCarActivity.a().stopInput() },
-                startVoiceInput = { overlay, onResult, onInterrupted -> startVoiceInput(overlay, onResult, onInterrupted) },
+                startVoiceInput = { overlay, onResult, onInterrupted ->
+                    startVoiceInput(overlay, { candidates -> if (!runVoiceCommand(candidates)) onResult(candidates.first()) }, onInterrupted)
+                },
                 stopVoiceInput = { stopVoiceInput(resumeVideo = false) },
                 onClosedWithoutNavigation = { CarPlayer.browser.resumeMediaIfInterrupted() },
                 onAddressConfirmed = { input, search -> CarPlayer.browser.navigate(input, search); settingsNavigator.closeAll() }
             )
         )
+    }
+
+    private fun voicePhrases(localized: Int, english: Int): List<String> =
+        resources.getStringArray(localized).toList() + resources.getStringArray(english)
+
+    private fun runVoiceCommand(candidates: List<String>): Boolean {
+        val command = voiceCommands.match(candidates) ?: return false
+        settingsNavigator.closeAll()
+        when (command) {
+            VoiceCommand.HOME -> CarPlayer.browser.open(SettingsUtils.getHomeUrl(context!!))
+            VoiceCommand.RELOAD -> CarPlayer.browser.reload()
+            VoiceCommand.FULL_SCREEN -> if (!CarPlayer.browser.isVideoFullscreen()) toggleFullScreen()
+        }
+        return true
     }
 
     private fun refreshMenuBubbleVisibility() {
@@ -640,7 +669,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         CarPlayer.browser.markMediaInterrupted()
     }
 
-    private fun startVoiceInput(overlay: VoiceOverlay, onResult: (String) -> Unit, onInterrupted: () -> Unit) {
+    private fun startVoiceInput(overlay: VoiceOverlay, onResult: (List<String>) -> Unit, onInterrupted: () -> Unit) {
         if (speechRecognizer != null) {
             stopVoiceInput(resumeVideo = false)
         }
@@ -659,10 +688,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
         val newRecognizer = SpeechRecognizer.createSpeechRecognizer(ctx)
         val listener = FinalResultRecognitionListener(object : FinalResultRecognitionListener.Callbacks {
-            override fun onFinalResult(text: String) {
+            override fun onFinalResult(candidates: List<String>) {
                 if (speechRecognizer !== newRecognizer) return
                 stopVoiceInput(resumeVideo = false)
-                onResult(text)
+                onResult(candidates)
             }
 
             override fun onError(error: Int) {
@@ -671,9 +700,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 stopVoiceInput(resumeVideo = false)
                 onInterrupted()
             }
-        })
-        recognitionProgressView.setSpeechRecognizer(newRecognizer)
-        recognitionProgressView.setRecognitionListener(listener)
+        }, visuals = recognitionProgressView)
+        recognitionProgressView.setRecognitionListener(null)
+        newRecognizer.setRecognitionListener(listener)
         val colors = intArrayOf(
             ContextCompat.getColor(ctx, R.color.color1),
             ContextCompat.getColor(ctx, R.color.color2),
@@ -686,7 +715,13 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         speechRecognizer = newRecognizer
         val recognizerIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, VOICE_CANDIDATES)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(voiceCommands.phrases))
+            }
         }
+        carMicrophone = CarMicrophone.of(car)?.takeIf { it.streamInto(recognizerIntent) }
+        Log.i(TAG, "Voice input from the ${if (carMicrophone != null) "car" else "phone"} microphone")
         newRecognizer.startListening(recognizerIntent)
 
         voiceOverlay.visibility = View.VISIBLE
@@ -702,6 +737,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun stopVoiceInput(resumeVideo: Boolean) {
+        carMicrophone?.stop()
+        carMicrophone = null
         speechRecognizer?.let {
             it.cancel()
             it.destroy()
@@ -1504,6 +1541,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         const val SAFETY_WARNING_FRAGMENT_TAG = "safety"
         private const val TAG = "WebViewCarFragment"
         private const val ASPECT_RATIO_KEY = "aspect_ratio"
+        private const val VOICE_CANDIDATES = 5
         private const val AUTO_HIDE_IDLE_DELAY_MILLIS = 5000L
         private const val PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS = 3000L
         private const val CORNER_CONTROLS_FALLBACK_HEIGHT_PX = 500

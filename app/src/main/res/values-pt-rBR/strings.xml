@@ -285,4 +285,15 @@
     <string name="car_media_searching_for">Buscando \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Não foi possível encontrar \"%1$s\"</string>
 
+
+    <string-array name="voice_command_home">
+        <item>início</item>
+    </string-array>
+    <string-array name="voice_command_reload">
+        <item>recarregar</item>
+        <item>atualizar</item>
+    </string-array>
+    <string-array name="voice_command_full_screen">
+        <item>tela cheia</item>
+    </string-array>
 </resources>

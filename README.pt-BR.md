@@ -30,6 +30,8 @@ Play, pause, próxima e anterior direto nos botões do carro. Sem procurar nada 
 
 ### 🎙️ É só pedir
 "Gemini, toque música synthwave no app Fiezta." Você pede, o Fiezta D1 encontra e toca.
+No microfone do Fiezta, fale do banco: ele ouve pelo microfone do carro. Diga "início",
+"recarregar" ou "tela cheia" e pronto.
 
 ### 🌙 Modo Spotify: tela fechada, som ligado
 O Fiezta D1 toca em segundo plano, no card de mídia do Android Auto, com capa, título e fila.

@@ -302,4 +302,8 @@
     <string name="page_plugins_car">Car</string>
     <string name="page_plugins_phone">Phone</string>
 
+
+    <string-array name="voice_command_home" />
+    <string-array name="voice_command_reload" />
+    <string-array name="voice_command_full_screen" />
 </resources>

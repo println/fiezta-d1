@@ -71,7 +71,15 @@ with a message.
 > **When** I tap an engine
 > **Then** the column scrolls to bring it to the middle.
 
+> **Given** the search screen listening by voice
+> **Then** it listens through the car's own microphone when the phone runs Android 13 or later and
+> the car offers recording, so I speak from the seat as I would to the assistant.
+> **And** otherwise it listens through the phone's microphone, as before, with nothing to set.
+> **And** it stops listening after 10 seconds without a phrase and says it did not understand.
+
 **There.** Closing the voice panel goes back to the tiles instead of opening the keyboard.
+The car microphone is **built, not yet confirmed**: proven on the DHU with a debug probe
+(`CarAudioRecord` + segmented recognition), not yet through the search screen nor in the car.
 
 ## CR-25 — Edit the address of the page
 
@@ -279,3 +287,25 @@ car. The button reuses the full-screen icon.
 
 **Built, not yet confirmed.** Seen on the emulator learning YouTube and Google; not tried in the
 car. The phone's bookmark list keeps its colours by initials.
+
+## CR-28 — Simple voice commands
+
+> **As a** driver
+> **I want** to say a short command to the Fiezta microphone
+> **So that** I go home, reload or go full screen without touching the screen.
+
+> **Given** the Fiezta microphone is listening on the car screen
+> **When** the whole phrase I say is a command — "início" (home), "recarregar" or "atualizar"
+> (reload), "tela cheia" (full screen) in pt-BR, or one of the English phrases ("home",
+> "reload", "refresh", "full screen"…), accepted in any language of the app
+> **Then** the screen closes and the app opens the home page, reloads the page or puts the video
+> in full screen.
+> **And** case, accents, punctuation and a slip of one or two letters in a longer phrase
+> ("tela cheio") do not matter; a short phrase must be exact.
+> **And** the command may come from any of the recognizer's alternatives, not only the first.
+> **And** any other phrase, even one that contains a command ("tela cheia do vídeo"), is a search
+> in the selected engine, as before.
+
+**Built, not yet confirmed.** Covered by `VoiceCommandsTest`. The recognition of the pt-BR phrases
+was measured with a real voice on the emulator (`docs/plans/results/68-comandos-por-voz-estudo.md`);
+not tried in the car.
