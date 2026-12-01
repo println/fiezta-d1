@@ -42,4 +42,28 @@ class ExternalSchemePolicyTest {
     fun fallbackThatIsNotWebIsRejected() {
         assertEquals(ExternalResolution.NotInstalled, ExternalSchemePolicy.resolve(false, "intent://loop", null))
     }
+
+    @Test
+    fun inPageFallbackLoadsInTheWebView() {
+        assertEquals(
+            ExternalFollowUp.LoadInPage("https://f.com"),
+            ExternalSchemePolicy.followUp(ExternalOutcome.LoadFallback("https://f.com"), FallbackTarget.PAGE)
+        )
+    }
+
+    @Test
+    fun openingOnTheDeviceSendsTheFallbackToTheSystemBrowser() {
+        assertEquals(
+            ExternalFollowUp.OpenInSystemBrowser("https://f.com"),
+            ExternalSchemePolicy.followUp(ExternalOutcome.LoadFallback("https://f.com"), FallbackTarget.SYSTEM_BROWSER)
+        )
+    }
+
+    @Test
+    fun launchedNeedsNothingMoreAndMissingAppIsReported() {
+        FallbackTarget.values().forEach { target ->
+            assertEquals(ExternalFollowUp.None, ExternalSchemePolicy.followUp(ExternalOutcome.Launched, target))
+            assertEquals(ExternalFollowUp.AppMissing, ExternalSchemePolicy.followUp(ExternalOutcome.NotInstalled, target))
+        }
+    }
 }

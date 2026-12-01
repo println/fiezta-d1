@@ -126,6 +126,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             )
         )
     }
+    private lateinit var externalLinkPrompt: CarExternalLinkPrompt
     private var car: Car? = null
     private val webView: View
         get() = CarPlayer.browser.screenView!!
@@ -381,6 +382,11 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu)) { item -> item.command?.let(::runCommand) }
         pendingCommandView = view.findViewById(R.id.car_pending_command)
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
+        externalLinkPrompt = CarExternalLinkPrompt(
+            view.findViewById(R.id.external_link_prompt),
+            onOpen = { url -> CarPlayer.browser.openOnDevice(url) },
+            onDismissed = { webView.requestFocus() }
+        )
         ASPECT_RATIO_OPTIONS.forEach { (optionId, aspectRatio) ->
             val option = view.findViewById<View>(optionId)
             option.setOnClickListener {
@@ -664,6 +670,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         countdown.scaleX = 1f
         countdown.animate().scaleX(0f).setDuration(VOICE_COMMAND_IDLE_CLOSE_MILLIS).setInterpolator(LinearInterpolator()).start()
     }
+
+    override fun onExternalLinkRequested(url: String) = externalLinkPrompt.show(url)
 
     override fun onWebViewRecreated() {
         bindWebView()

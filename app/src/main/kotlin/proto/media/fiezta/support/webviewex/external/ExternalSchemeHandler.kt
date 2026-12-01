@@ -7,30 +7,19 @@ import android.net.Uri
 import android.util.Log
 import java.net.URISyntaxException
 
-internal class ExternalSchemeHandler(
-    private val context: Context,
-    private val allowsLaunch: Boolean
-) {
+internal class ExternalSchemeHandler(private val context: Context) {
 
-    sealed class Outcome {
-        object Launched : Outcome()
-        object Denied : Outcome()
-        data class LoadFallback(val url: String) : Outcome()
-        object NotInstalled : Outcome()
-    }
-
-    fun handle(url: String): Outcome {
-        if (!allowsLaunch) return Outcome.Denied
-        val intent = parse(url) ?: return Outcome.NotInstalled
+    fun handle(url: String): ExternalOutcome {
+        val intent = parse(url) ?: return ExternalOutcome.NotInstalled
         val fallbackUrl = intent.getStringExtra(FALLBACK_EXTRA)
         val declaredPackage = intent.`package`
         sanitize(intent)
         val resolution = ExternalSchemePolicy.resolve(resolvesToOtherApp(intent), fallbackUrl, declaredPackage)
         return when (resolution) {
-            ExternalResolution.Launch -> if (start(intent)) Outcome.Launched else Outcome.NotInstalled
-            is ExternalResolution.LoadFallback -> Outcome.LoadFallback(resolution.url)
-            is ExternalResolution.OpenMarket -> if (openMarket(resolution.packageName)) Outcome.Launched else Outcome.NotInstalled
-            ExternalResolution.NotInstalled -> Outcome.NotInstalled
+            ExternalResolution.Launch -> if (start(intent)) ExternalOutcome.Launched else ExternalOutcome.NotInstalled
+            is ExternalResolution.LoadFallback -> ExternalOutcome.LoadFallback(resolution.url)
+            is ExternalResolution.OpenMarket -> if (openMarket(resolution.packageName)) ExternalOutcome.Launched else ExternalOutcome.NotInstalled
+            ExternalResolution.NotInstalled -> ExternalOutcome.NotInstalled
         }
     }
 

@@ -9,6 +9,21 @@ sealed class ExternalResolution {
     object NotInstalled : ExternalResolution()
 }
 
+sealed class ExternalOutcome {
+    object Launched : ExternalOutcome()
+    data class LoadFallback(val url: String) : ExternalOutcome()
+    object NotInstalled : ExternalOutcome()
+}
+
+enum class FallbackTarget { PAGE, SYSTEM_BROWSER }
+
+sealed class ExternalFollowUp {
+    object None : ExternalFollowUp()
+    data class LoadInPage(val url: String) : ExternalFollowUp()
+    data class OpenInSystemBrowser(val url: String) : ExternalFollowUp()
+    object AppMissing : ExternalFollowUp()
+}
+
 object ExternalSchemePolicy {
 
     private val WEB_SCHEMES = setOf("http", "https", "about", "file", "data", "javascript", "blob", "content", "ftp")
@@ -42,5 +57,14 @@ object ExternalSchemePolicy {
         fallbackUrl != null && isWebUrl(fallbackUrl) -> ExternalResolution.LoadFallback(fallbackUrl)
         !declaredPackage.isNullOrBlank() -> ExternalResolution.OpenMarket(declaredPackage)
         else -> ExternalResolution.NotInstalled
+    }
+
+    fun followUp(outcome: ExternalOutcome, fallbackTarget: FallbackTarget): ExternalFollowUp = when (outcome) {
+        ExternalOutcome.Launched -> ExternalFollowUp.None
+        ExternalOutcome.NotInstalled -> ExternalFollowUp.AppMissing
+        is ExternalOutcome.LoadFallback -> when (fallbackTarget) {
+            FallbackTarget.PAGE -> ExternalFollowUp.LoadInPage(outcome.url)
+            FallbackTarget.SYSTEM_BROWSER -> ExternalFollowUp.OpenInSystemBrowser(outcome.url)
+        }
     }
 }

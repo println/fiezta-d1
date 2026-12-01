@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/external_link_prompt"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#99000000"
+    android:clickable="true"
+    android:elevation="14dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="420dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/car_settings_panel_background"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/car_external_link_title"
+            android:textColor="@android:color/white"
+            android:textSize="22sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/external_link_prompt_cancel"
+                style="@style/CarSettingsTonalButton"
+                android:background="@drawable/car_settings_outlined_background"
+                android:drawableTop="@drawable/ic_car_close"
+                android:drawableTint="@color/car_settings_on_active"
+                android:text="@android:string/cancel" />
+
+            <Button
+                android:id="@+id/external_link_prompt_open"
+                style="@style/CarSettingsTonalButton"
+                android:drawableTop="@drawable/mozac_ic_open_in"
+                android:drawableTint="@color/car_settings_on_active"
+                android:text="@string/car_external_link_open" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

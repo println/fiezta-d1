@@ -141,6 +141,8 @@
     <string name="error_reconnecting">Reconectando…</string>
     <string name="error_waiting_network">Aguardando a conexão voltar…</string>
     <string name="browser_http_fallback_notice">Este site não é compatível com https. Aberto por http.</string>
+    <string name="car_external_link_title">Abrir no celular?</string>
+    <string name="car_external_link_open">Abrir no celular</string>
     <string name="browser_http_fallback_keep_https">Manter https</string>
 
     <string name="settings_site_storage_title">Dados dos sites</string>

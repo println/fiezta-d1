@@ -61,6 +61,9 @@ Runs on Android 6 to 16.
 ### 🖥️ Automatic full screen
 The video takes the whole car screen on its own.
 
+### 📲 Opens on your phone
+A link that needs another app, like a call, a map or Spotify, asks first and opens on your phone.
+
 ### 🧩 Ready for any site
 Per-site plugins teach Fiezta D1 how to talk to each page: what the wheel does, what the screen
 shows. Pluggable search engines and per-site desktop mode round it out.

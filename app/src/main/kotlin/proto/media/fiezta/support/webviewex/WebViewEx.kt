@@ -36,7 +36,9 @@ import proto.media.fiezta.support.webviewex.document.ScriptHost
 import proto.media.fiezta.support.webviewex.error.ErrorPageRenderer
 import proto.media.fiezta.support.webviewex.error.ErrorPageStyle
 import proto.media.fiezta.support.webviewex.external.ExternalSchemeHandler
+import proto.media.fiezta.support.webviewex.external.ExternalFollowUp
 import proto.media.fiezta.support.webviewex.external.ExternalSchemePolicy
+import proto.media.fiezta.support.webviewex.external.FallbackTarget
 import proto.media.fiezta.support.webviewex.external.UrlKind
 import proto.media.fiezta.support.webviewex.gearhead.GuardAction
 import proto.media.fiezta.support.webviewex.gearhead.ObservedCommandKind
@@ -83,7 +85,8 @@ class WebViewEx<W : VideoWebView>(
 
     private val tracker = NavigationTracker()
     private val lifecycle = DocumentLifecycle()
-    private val externalHandler = ExternalSchemeHandler(appContext, gearhead?.allowsExternalApps ?: true)
+    private val externalHandler = ExternalSchemeHandler(appContext)
+    private val allowsExternalApps = gearhead?.allowsExternalApps ?: true
     private val errorPage = ErrorPageRenderer(
         appContext, texts, gearhead?.errorPageStyle ?: ErrorPageStyle.DETAILED, ::onErrorAction
     )
@@ -468,6 +471,8 @@ class WebViewEx<W : VideoWebView>(
         gearhead?.requestFullScreen(view)
     }
 
+    fun openOnDevice(url: String) = launchExternal(url, FallbackTarget.SYSTEM_BROWSER)
+
     fun flushCookies() {
         CookieManager.getInstance().flush()
     }
@@ -741,15 +746,25 @@ class WebViewEx<W : VideoWebView>(
     }
 
     private fun handleExternal(url: String) {
-        when (val outcome = externalHandler.handle(url)) {
-            ExternalSchemeHandler.Outcome.Launched -> Unit
-            ExternalSchemeHandler.Outcome.Denied ->
-                listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.UnsupportedScheme) }
-            ExternalSchemeHandler.Outcome.NotInstalled ->
-                listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.AppNotInstalled) }
-            is ExternalSchemeHandler.Outcome.LoadFallback -> open(outcome.url)
+        if (!allowsExternalApps) {
+            listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.UnsupportedScheme) }
+            return
+        }
+        launchExternal(url, FallbackTarget.PAGE)
+    }
+
+    private fun launchExternal(url: String, fallbackTarget: FallbackTarget) {
+        when (val next = ExternalSchemePolicy.followUp(externalHandler.handle(url), fallbackTarget)) {
+            ExternalFollowUp.None -> Unit
+            ExternalFollowUp.AppMissing -> notifyAppMissing(url)
+            is ExternalFollowUp.LoadInPage -> open(next.url)
+            is ExternalFollowUp.OpenInSystemBrowser ->
+                if (!externalHandler.openInSystemBrowser(next.url)) notifyAppMissing(url)
         }
     }
+
+    private fun notifyAppMissing(url: String) =
+        listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.AppNotInstalled) }
 
     private fun onMediaElementEvent(documentId: String, event: MediaElementEvent, positionSeconds: Double) {
         if (documentId != lifecycle.documentId) return

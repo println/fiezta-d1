@@ -289,6 +289,25 @@ car. The button reuses the full-screen icon.
 **Built, not yet confirmed.** Seen on the emulator learning YouTube and Google; not tried in the
 car. The phone's bookmark list keeps its colours by initials.
 
+## CR-27 — A link to another app opens on the phone
+
+> **As a** driver
+> **I want** a link that needs another app to open on my phone
+> **So that** a call, a map or a music app link is not a dead end on the car screen.
+
+> **Given** a page on the car screen
+> **When** I follow a link with a scheme that is not the web's, such as `tel:`, `geo:`,
+> `spotify:` or `intent://`
+> **Then** the car asks "Open on the phone?", with Cancel and Open on the phone.
+> **And** Open on the phone opens it on the phone: in the app that handles it, or, for an
+> `intent://` link whose app is missing, its fallback page in the phone's default browser.
+> **And** when nothing on the phone can open it, the car says so.
+> **And** Cancel or Back closes the question and the page stays as it was.
+> **And** a tap outside the question does nothing: it stays open until I answer it.
+> **And** with no car screen, the link is ignored.
+
+**Built, not yet confirmed.** Not tried on the DHU or in the car.
+
 ## CR-28 — Simple voice commands
 
 > **As a** driver

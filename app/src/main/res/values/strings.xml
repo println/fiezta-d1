@@ -153,7 +153,8 @@
     <string name="error_waiting_network">Waiting for the connection to come back…</string>
     <string name="browser_http_fallback_notice">This site does not support https. Opened over http.</string>
     <string name="browser_http_fallback_keep_https">Keep https</string>
-    <string name="browser_external_link_blocked">This link opens another app.</string>
+    <string name="car_external_link_title">Open on the phone?</string>
+    <string name="car_external_link_open">Open on the phone</string>
     <string name="browser_external_app_missing">No app can open this link.</string>
 
     <string name="settings_site_storage_title">Site data</string>

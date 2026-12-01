@@ -87,6 +87,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         fun onWheelGesture(forward: Boolean)
         val hasWheelOverlay: Boolean
         fun onOverlayKey(key: OverlayKey)
+        fun onExternalLinkRequested(url: String)
     }
 
     private object NullUiCallbacks : UiCallbacks {
@@ -102,6 +103,8 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onWheelGesture(forward: Boolean) = Unit
         override val hasWheelOverlay = false
         override fun onOverlayKey(key: OverlayKey) = Unit
+
+        override fun onExternalLinkRequested(url: String) = Unit
     }
 
     const val PREFS = CarPlayerStateStore.PREFS
@@ -449,12 +452,9 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onSchemeFallback(url: String, host: String?) =
             toast(appContext.getString(R.string.browser_http_fallback_notice))
 
-        override fun onExternalLinkBlocked(url: String, failure: NavigationFailure) = toast(
-            appContext.getString(
-                if (failure == NavigationFailure.AppNotInstalled) R.string.browser_external_app_missing
-                else R.string.browser_external_link_blocked
-            )
-        )
+        override fun onExternalLinkBlocked(url: String, failure: NavigationFailure) =
+            if (failure == NavigationFailure.AppNotInstalled) toast(appContext.getString(R.string.browser_external_app_missing))
+            else ui.onExternalLinkRequested(url)
 
         override fun onUnhandledKeyEvent(event: KeyEvent) {
             if (event.action == KeyEvent.ACTION_UP) ui.onUnhandledKeyEvent(event)
