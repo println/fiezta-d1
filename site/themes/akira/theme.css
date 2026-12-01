@@ -9,6 +9,9 @@
   --tertiary: 44, 72, 130;
   --highlight: 212, 162, 76;
   --gradient: linear-gradient(90deg, #E60012, #FF4D1A 50%, #F2E6CE);
+  --text-gradient: linear-gradient(90deg, #b00010, #2c4882);
+  --accent-deep: 44, 72, 130;
+  --viewer-bg: 10, 18, 36;
   --text: 240, 236, 230;
   --muted: 150, 160, 178;
   --bezel: #141c2c, #05070d 55%, #0d1322;

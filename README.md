@@ -17,11 +17,12 @@ Drive. Explore. Play.
 ---
 
 You start the car, and the music picks up where it left off. You press the steering wheel
-button, and the track skips. You say "Hey Google, play synthwave on Fiezta", and it's playing.
+button, and the track skips. You say "Gemini, play synthwave music on the
+Fiezta app", and it's playing.
 The map stays on screen, the sound stays on air.
 
-This is **Fiezta D1** (said like *fiesta*, fee-ES-tuh; D1 stands for *Driver First*): a **driving-first** app for Android Auto, made for people who love to
-drive. Fewer taps. More road.
+This is **Fiezta D1** (said like *fiesta*, fee-ES-tuh; D1 stands for *Driver First*): a **web browser for Android Auto, with media support**, made for
+people who love to drive. Fewer taps. More road.
 
 ## Made for driving
 
@@ -29,9 +30,9 @@ drive. Fewer taps. More road.
 Play, pause, next and previous straight from the car's buttons. No hunting on the screen.
 
 ### 🎙️ Just ask
-"Play X on Fiezta" through Google Assistant. You ask, Fiezta D1 finds it and plays it.
+"Gemini, play synthwave music on the Fiezta app." You ask, Fiezta D1 finds it and plays it.
 
-### 🌙 Screen off, sound on
+### 🌙 Spotify mode: screen off, sound on
 Fiezta D1 plays in the background, in the Android Auto media card, with artwork, title and queue.
 The map in front; the soundtrack behind it.
 
@@ -39,8 +40,9 @@ The map in front; the soundtrack behind it.
 Turned the car off mid-song? On your next drive, it comes back on its own, from the same spot.
 
 ### 🧭 Your dashboard, your way
-Every car has its own screen, and Fiezta D1 fits it. The toolbar goes to the top, bottom, left or
-right, and can hide so the page takes the whole screen, coming back with a tap on the edge.
+Every car has its own screen, and Fiezta D1 fits it. The toolbar goes to the top, bottom, left,
+right or the steering wheel side, and can hide so the page takes the whole screen, coming back
+with a tap on the edge.
 The **bookmarks bar** keeps your sites one tap away, and any bookmark becomes the home page
 right there. Zoom to read from the driver's seat. And all of it can be tuned **from your
 phone, live**.
@@ -49,9 +51,38 @@ phone, live**.
 No telemetry: CarStream shipped Firebase, Fiezta D1 sends nothing, to anyone. Known ad and
 tracking domains are blocked by default, per site. Sites you sign into still know it's you.
 
+### 📱 Android 16
+Runs on Android 6 to 16.
+
+### 🖥️ Automatic full screen
+The video takes the whole car screen on its own.
+
 ### 🧩 Ready for any site
 Per-site plugins teach Fiezta D1 how to talk to each page: what the wheel does, what the screen
 shows. Pluggable search engines and per-site desktop mode round it out.
+
+## Values
+
+**#01 · D1 = Driver First**  
+The driver comes first! The app is designed to serve you, not the other way around.
+
+**#02 · By drivers, for drivers**  
+Built by someone who has used CarStream since 2022, on real trips and real roads.
+
+**#03 · More road. Fewer limits**  
+Automotive technology within reach: wheel controls, voice control, smart assistant and automation.
+
+**#04 · You’re not the product**  
+No telemetry, no tracking and no data sharing.
+
+**#05 · Open by design**  
+Open source, GPLv3: anyone can read every line, check what it does and carry it on.
+
+**#06 · It keeps moving**  
+Focused on what matters: more sites that answer to the wheel, voice commands and automation.
+
+**#07 · Free! Nothing locked**  
+No ads, no subscription and no paid version.
 
 ## The look
 
@@ -69,12 +100,14 @@ rebuilt with the road in mind.
 | Feature | **Fiezta D1** | CarStream |
 | --- | :---: | :---: |
 | Controls from the steering wheel buttons | **✅** | — |
-| "Play X on Fiezta" through Google Assistant | **✅** | — |
+| "Play X on the Fiezta app" through Gemini | **✅** | — |
+| Runs on Android 16 | **✅** | — |
+| Automatic full screen | **✅** | — |
 | Music and video in the Android Auto media card | **✅** | — |
-| Keeps playing with the map on screen | **✅** | — |
+| Spotify mode: keeps playing with the map on screen | **✅** | — |
 | Resumes where it stopped when you start the car | **✅** | — |
 | Playback queue on the dashboard | **✅** | — |
-| Toolbar wherever you want: top, bottom, left or right | **✅** | — |
+| Toolbar wherever you want: top, bottom, left, right or the steering wheel side | **✅** | — |
 | Toolbar that hides and comes back with a tap on the edge | **✅** | — |
 | Bookmarks bar on the car screen, on or off | **✅** | — |
 | Bookmark the page from the car and make any bookmark the home page in one tap | **✅** | — |
@@ -131,7 +164,7 @@ install guide or install support.
 
 Fiezta D1 is an **experimental** app, just like CarStream. It's not on Google Play and doesn't
 install like a regular app: to show up on Android Auto, it needs a special install. Use it at
-your own risk, and never touch the screen while driving.
+your own risk.
 
 ## For developers
 

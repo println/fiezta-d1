@@ -98,6 +98,8 @@ function setupGallery(selector) {
     pswpModule: () => import("./vendor/photoswipe/photoswipe.esm.min.js"),
     paddingFn: padding,
     bgOpacity: 1,
+    secondaryZoomLevel: 2,
+    maxZoomLevel: 4,
     showHideAnimationType: "zoom",
     indexIndicatorSep: " / ",
     closeTitle: pt ? "Fechar" : "Close",

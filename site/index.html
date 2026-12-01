@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="css/photoswipe.css">
 <link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/values.css">
 <link rel="stylesheet" href="themes/akira/theme.css">
 <script type="application/ld+json">
 {
@@ -293,10 +294,10 @@
   <div class="hero-content">
     <div class="hero-sky">
       <h1><img class="hero-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="" width="1800" height="650"><span class="visually-hidden">Fiezta: YouTube and any site on Android Auto, the CarStream update for Android 16</span></h1>
-      <p class="eyebrow">More road <i></i> Fewer limits</p>
+      <p class="eyebrow"><button class="values-open values-open-plain" type="button" data-value="more-road-fewer-limits">More road</button> <i></i> <button class="values-open values-open-plain" type="button" data-value="more-road-fewer-limits">Fewer limits</button></p>
     </div>
     <div class="hero-road">
-      <p class="hero-lead">A web browser for Android Auto, with media support<br>D1 - Driver First</p>
+      <p class="hero-lead">A web browser for Android Auto, with media support<br><button class="values-open" type="button" data-value="driver-first">D1 - Driver First</button></p>
       <div class="button-row hero-actions">
 <a class="button button-primary" href="#fit">
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download Fiezta</a>
@@ -426,13 +427,13 @@
 <article class="card">
   <span class="card-icon">
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.7-1.5"/></svg></span>
-  <h3 class="card-title">Free</h3>
+  <h3 class="card-title"><button class="values-open" type="button" data-value="free-nothing-locked">Free</button></h3>
   <p class="card-text">Open source, no telemetry.</p>
 </article></div><div class="extras-item">
 <article class="card">
   <span class="card-icon">
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h3.5v2a1.8 1.8 0 1 0 3.5 0V4H20v5.5h-2a1.8 1.8 0 1 0 0 3.5h2V20h-4.5v-2a1.8 1.8 0 1 0-3.5 0v2H4v-5.5h2a1.8 1.8 0 1 0 0-3.5H4V4Z"/></svg></span>
-  <h3 class="card-title">Evolving</h3>
+  <h3 class="card-title"><button class="values-open" type="button" data-value="it-keeps-moving">Evolving</button></h3>
   <p class="card-text">Always more D1.</p>
 </article></div>
     </div>
@@ -521,7 +522,7 @@
         <thead><tr><th scope="col">Feature</th><th scope="col">Fiezta</th><th scope="col">CarStream</th></tr></thead>
         <tbody>
           <tr>
-            <th scope="row">D1 = Driver First</th>
+            <th scope="row"><button class="values-open" type="button" data-value="driver-first">D1 = Driver First</button></th>
             <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
             <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
           </tr>
@@ -561,7 +562,7 @@
             <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
           </tr>
           <tr>
-            <th scope="row">No telemetry</th>
+            <th scope="row"><button class="values-open" type="button" data-value="youre-not-the-product">No telemetry</button></th>
             <td class="comparison-yes"><span aria-hidden="true">●</span><span class="visually-hidden">Yes</span></td>
             <td class="comparison-no"><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
           </tr>
@@ -602,11 +603,11 @@
     <div class="faq-list">
       <details class="faq-item">
         <summary class="faq-question">What is Fiezta D1?</summary>
-        <p class="faq-answer">An Android Auto app for YouTube and any site, from the wheel and Gemini. D1 stands for Driver First.</p>
+        <p class="faq-answer">An Android Auto app for YouTube and any site, from the wheel and Gemini. D1 stands for <button class="values-open" type="button" data-value="driver-first">Driver First</button>.</p>
       </details>
       <details class="faq-item">
         <summary class="faq-question">Is it free?</summary>
-        <p class="faq-answer">Yes. No ads, no account.</p>
+        <p class="faq-answer">Yes. <button class="values-open" type="button" data-value="free-nothing-locked">No ads, no account</button>.</p>
       </details>
       <details class="faq-item">
         <summary class="faq-question">Is this the CarStream update?</summary>
@@ -631,7 +632,7 @@
   <img class="cta-background" src="img/donate.webp" data-akira-src="themes/akira/donate.webp" alt="" width="1200" height="560" loading="lazy">
   <div class="wrap cta-content" data-reveal>
     <img class="cta-icon" src="img/fuel.webp" data-akira-src="themes/akira/fuel.webp" alt="" width="320" height="309" loading="lazy">
-    <h2 class="display">Free. No ads. <span class="gradient-text">No telemetry</span></h2>
+    <h2 class="display"><button class="values-open values-open-plain" type="button" data-value="free-nothing-locked">Free!</button> No ads. <span class="gradient-text">No telemetry</span></h2>
     <p class="cta-text">Fiezta is made in spare time. Donations pay for:</p>
 <ul class="checklist">
   <li>Fixes when a site changes</li><li>New plugins and wheel commands</li><li>Tests in a real car</li>
@@ -648,7 +649,7 @@
 <footer class="footer">
   <div class="wrap footer-row">
     <img class="footer-logo" src="img/logo.svg" data-akira-src="themes/akira/logo.svg" alt="Fiezta" width="1800" height="650" loading="lazy">
-    <p class="footer-tags"><span>Open source</span><span>Android Auto</span><span>By drivers, for drivers</span></p>
+    <p class="footer-tags"><span><button class="values-open" type="button" data-value="open-by-design">Open source</button></span><span>Android Auto</span><span><button class="values-open" type="button" data-value="by-drivers-for-drivers">By drivers, for drivers</button></span></p>
     <p class="footer-end">More roads ahead</p>
   </div>
   <div class="wrap footer-row footer-small">
@@ -667,5 +668,6 @@
 <script type="module" src="js/menu.js"></script>
 <script type="module" src="js/lightbox.js"></script>
 <script src="themes/akira/theme.js"></script>
+<script type="module" src="js/values.js"></script>
 </body>
 </html>
