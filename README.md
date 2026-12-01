@@ -28,6 +28,8 @@ people who love to drive. Fewer taps. More road.
 
 ### 🎛️ The wheel is in charge
 Play, pause, next and previous straight from the car's buttons. No hunting on the screen.
+Press then hold `|<` to speak a command, or `>|` for quick actions: home, reload, full screen.
+On a YouTube list, `|<` and `>|` walk the videos and holding opens one.
 
 ### 🎙️ Just ask
 "Gemini, play synthwave music on the Fiezta app." You ask, Fiezta D1 finds it and plays it.

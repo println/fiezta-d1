@@ -27,6 +27,8 @@ Menos toques. Mais estrada.
 
 ### 🎛️ O volante manda
 Play, pause, próxima e anterior direto nos botões do carro. Sem procurar nada na tela.
+Aperte e segure `|<` para falar um comando, ou `>|` para as ações rápidas: início, recarregar,
+tela cheia. Numa lista do YouTube, `|<` e `>|` andam pelos vídeos e segurar abre um.
 
 ### 🎙️ É só pedir
 "Gemini, toque música synthwave no app Fiezta." Você pede, o Fiezta D1 encontra e toca.

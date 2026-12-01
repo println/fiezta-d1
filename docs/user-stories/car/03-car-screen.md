@@ -319,14 +319,19 @@ car. The phone's bookmark list keeps its colours by initials.
 
 > **Given** the Fiezta D1 browser is open on the car screen and in focus, whether a video is
 > playing, paused or nothing is open
-> **When** on the steering wheel I press `|<` and then press and hold it, or press `>|` and then
-> press and hold it
-> **Then** Fiezta D1 listens through the car's microphone (CR-12).
-> **And** both gestures do the same thing: they are a command of the car browser itself, not of
-> the site, so they work on any page, with or without a plugin, and no plugin ever receives them.
+> **When** on the steering wheel I press `|<` and then press and hold it
+> **Then** the Voice command modal, over the page, says "Fale o comando" and Fiezta D1 listens through the car's
+> microphone (CR-12); the modal closes when the command runs, with its close button, with the
+> car's Back key, with a press of `|<`, which works as Back, or by itself after 8 seconds, with
+> a cyan bar at its top that empties until then; a press of `>|` does nothing while
+> it is open.
+> **And** the gesture is on `|<` because most cars keep their own voice key on the left of the
+> wheel; the same gesture on `>|` opens Quick actions (CR-30).
+> **And** it is a command of the car browser itself, not of the site, so it works on any page,
+> with or without a plugin, and no plugin ever receives it.
 > **And** when the browser is not in focus on the car screen (the map in front, another app, no
 > screen), Fiezta D1 works like any music app, Spotify for one: the keys only play, pause and go
-> to the next or previous one, and there are no extra commands — the gestures start nothing.
+> to the next or previous one, and there are no extra commands — the gesture starts nothing.
 > **And** a single press or a single long press of `|<` and `>|` keeps doing what CR-2 says.
 > **And** when I say "início", "recarregar" or "tela cheia" (CR-28), it does what tapping the home,
 > reload or full screen button does; the buttons keep working by touch as before.
@@ -334,6 +339,68 @@ car. The phone's bookmark list keeps its colours by initials.
 > **And** when it ends, playback goes on as it was, unless the command changed it.
 > **And** I never have to touch the microphone icon on the screen.
 
-**Not built.** The three commands already work from the search screen's microphone (CR-28); what
-is missing is the steering wheel gesture. To tell "press, then press and hold" from a single press,
+**Built, not yet confirmed.** Seen on the DHU with a steering wheel test panel: the gesture opens
+the modal and the commands run; full screen by voice failed once with the car window out of focus
+(the `F10` that grants the page its user activation was dropped), not yet tried in the car. To tell "press, then press and hold" from a single press,
 the app has to wait a moment after a press before going to the next or previous one.
+
+## CR-30 — Quick actions from the steering wheel
+
+> **As a** driver
+> **I want** a steering wheel gesture to open a small menu of quick actions that I walk with the
+> wheel keys
+> **So that** I reach home, reload and full screen without speaking and without touching the screen.
+
+> **Given** the Fiezta D1 browser is open on the car screen and in focus, whether a video is
+> playing, paused or nothing is open
+> **When** on the steering wheel I press `>|` and then press and hold it
+> **Then** the Quick actions modal, over the page, the same size and style as the Voice command modal of CR-29 but in the blue of
+> the active buttons, shows, in rows of four, the items home, reload, full screen and back, as icons — with more
+> items it grows taller, never wider; back is last and its
+> icon is in the Fiezta pink while it is not selected. The Voice command modal keeps the purple
+> and its close button, which can be tapped.
+> **And** an item can also be tapped on the screen.
+> **And** a press of `|<` or `>|` moves to the item on the left or on the right.
+> **And** holding `|<` or `>|` runs the selected item; on a wheel that has a play/pause key, that
+> key runs it too.
+> **And** the modal closes when an item runs, with the back item, with the car's
+> Back key, or by itself after 8 seconds without a key, with a pink bar at its top that empties
+> until then and fills again at every key.
+> **And** when it closes, playback goes on as it was, unless the item changed it.
+> **And** a chosen item, like a spoken command of CR-29, shows "Aplicando: <item>…" at the top of
+> the screen and runs a moment later; full screen is a toggle — it enters full screen, or leaves
+> it when the video is already in full screen — and waits for the car window to have focus, which
+> the page needs to accept it, for up to 3 seconds, and is dropped after that.
+> **And** like CR-29, it is a command of the car browser, not of the site, and out of focus the
+> keys work as in any music app.
+
+**Built, not yet confirmed.** Seen on the DHU with the steering wheel test panel: the modal opens,
+walks, runs home and full screen; not tried in the car.
+
+
+## CR-31 — Walk a YouTube video list with the steering wheel
+
+> **As a** driver
+> **I want** to walk the videos of a YouTube list with the wheel keys and open one
+> **So that** I pick a video from the home page, search results or a channel without touching the
+> screen.
+
+> **Given** the Fiezta D1 browser is open on the car screen and in focus, on the YouTube home
+> page, a search results page or the Videos tab of a channel
+> **When** I press `|<` or `>|` on the steering wheel
+> **Then** the first press selects the first video visible on the screen, its whole card turning
+> Fiezta pink with light text and a pink ▶ tag on the thumbnail's top left corner, and each press after it moves the selection to the previous or next
+> video, scrolling the page to it.
+> **And** videos, Shorts and mixes count, one stop each (its thumbnail), a shelf that scrolls
+> sideways following the selection; playlists, channels and ads are skipped.
+> **And** the order is the page's: top to bottom on a single-column list; left, right, next row on
+> a two-column grid.
+> **And** the videos are one single queue: past the last video loaded, `>|` scrolls the page down,
+> waits for YouTube to load more and selects the next one, so no press is lost.
+> **And** holding `|<` or `>|`, or the play/pause key, opens the selected video.
+> **And** it is a behaviour of the page, not a command of the browser: the YouTube plugin does it
+> (`assets/plugins/youtube/list.events.js`), like the keys on a video page, and Quick actions and
+> the Voice command modal (CR-29, CR-30) are untouched — the gestures still open them.
+
+**Built, not yet confirmed.** Covered by the plugin tests (`tests/plugins/youtube-list.test.mjs`),
+home, results and channel grid; seen on the DHU on results and a channel, not yet in the car.

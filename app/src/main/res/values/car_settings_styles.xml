@@ -80,6 +80,29 @@
         <item name="android:background">@drawable/car_fullscreen_menu_option_background</item>
     </style>
 
+    <style name="CarOverlayTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/car_overlay_title_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="CarQuickMenuItem">
+        <item name="android:layout_width">88dp</item>
+        <item name="android:layout_height">88dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">32dp</item>
+        <item name="android:drawableTint">@color/car_quick_menu_item</item>
+        <item name="android:textColor">@color/car_quick_menu_item</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:background">@drawable/car_quick_menu_item_background</item>
+        <item name="android:clickable">true</item>
+    </style>
+
     <style name="CarSettingsHeaderButton">
         <item name="android:layout_width">56dp</item>
         <item name="android:layout_height">56dp</item>

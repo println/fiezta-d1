@@ -17,8 +17,11 @@ import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.view.KeyEvent
 import proto.media.fiezta.R
+import proto.media.fiezta.features.domain.core.media.OverlayKey
+import proto.media.fiezta.features.domain.core.media.OverlayKeys
 import proto.media.fiezta.features.domain.core.media.PlaybackPublication
 import proto.media.fiezta.features.domain.core.media.PublishedPlayback
+import proto.media.fiezta.features.domain.core.media.TrackKeyGesture
 import proto.media.fiezta.support.media.contract.ClientHandle
 import proto.media.fiezta.support.media.contract.MediaClient
 import proto.media.fiezta.support.media.dto.MediaAction
@@ -40,13 +43,28 @@ class PlaybackSession(private val context: Context, server: MediaServer, private
         fun openBrowser()
         fun wake(command: MediaCommandDto)
         fun admits(command: MediaCommandDto, caller: String): Boolean
+        val takesWheelGestures: Boolean
+        fun onWheelGesture(forward: Boolean)
+        val hasWheelOverlay: Boolean
+        fun onOverlayKey(key: OverlayKey)
     }
 
     private lateinit var handle: ClientHandle
-    private var seekedDuringPress = false
     private val handler = Handler(Looper.getMainLooper())
     private val artworkExecutor = Executors.newSingleThreadExecutor()
     private var heldSeek: Runnable? = null
+    private val overlayKeys = OverlayKeys()
+    private val secondPressExpiry: Runnable = Runnable { trackKeys.onWaitExpired() }
+    private val trackKeys: TrackKeyGesture = TrackKeyGesture(object : TrackKeyGesture.Output {
+        override fun skip(forward: Boolean) = if (forward) skipToNext() else skipToPrevious()
+        override fun startSeek(forward: Boolean) = startHeldSeek(forward)
+        override fun stopSeek() = stopHeldSeek()
+        override fun tapThenHold(forward: Boolean) = host.onWheelGesture(forward)
+        override fun waitForSecondPress() {
+            handler.postDelayed(secondPressExpiry, SECOND_PRESS_WINDOW_MS)
+        }
+        override fun cancelWait() = handler.removeCallbacks(secondPressExpiry)
+    })
     private var artworkLoadedFrom = ""
     private var publishedQueueEntries = emptyList<QueueEntryDto>()
     private var publishedQueueTitle = ""
@@ -83,6 +101,10 @@ class PlaybackSession(private val context: Context, server: MediaServer, private
                 if (!isActive) return ignoredOutsideTheCar("media button")
                 val event = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
                 Log.d(TAG, "Media button: $event")
+                if (event != null && isPlayPauseKey(event.keyCode) && host.hasWheelOverlay) {
+                    if (event.action == KeyEvent.ACTION_DOWN) host.onOverlayKey(OverlayKey.PlayPause)
+                    return true
+                }
                 if (event == null || !isTrackKey(event.keyCode)) {
                     return super.onMediaButtonEvent(mediaButtonEvent)
                 }
@@ -165,9 +187,11 @@ class PlaybackSession(private val context: Context, server: MediaServer, private
 
     private fun caller(): String =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            (session.mediaSession as MediaSession).currentControllerInfo.packageName
+            // The compat play/pause single tap calls onPlay/onPause later, outside the framework callback.
+            runCatching { (session.mediaSession as MediaSession).currentControllerInfo.packageName }
+                .getOrDefault(UNKNOWN_CALLER)
         } else {
-            "unknown"
+            UNKNOWN_CALLER
         }
 
     val token: MediaSessionCompat.Token
@@ -337,26 +361,23 @@ class PlaybackSession(private val context: Context, server: MediaServer, private
     private fun browseMediaIdOf(state: MediaStateDto): String =
         state.queue.current?.let { QUEUE_ITEM_PREFIX + it.id } ?: state.track.identity
 
+    private fun isPlayPauseKey(keyCode: Int) =
+        keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
+            keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
+
     private fun isTrackKey(keyCode: Int) =
         keyCode == KeyEvent.KEYCODE_MEDIA_NEXT || keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS
 
     private fun handleTrackKey(event: KeyEvent) {
         val forward = event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT
+        val overlayPress = host.hasWheelOverlay
         when (event.action) {
-            KeyEvent.ACTION_DOWN -> if (!isLongPress(event)) {
-                stopHeldSeek()
-                seekedDuringPress = false
-            } else if (!seekedDuringPress) {
-                seekedDuringPress = true
-                startHeldSeek(forward)
-            }
-            KeyEvent.ACTION_UP -> {
-                stopHeldSeek()
-                if (!seekedDuringPress) {
-                    if (forward) skipToNext() else skipToPrevious()
-                }
-                seekedDuringPress = false
-            }
+            KeyEvent.ACTION_DOWN ->
+                if (overlayPress) overlayKeys.onDown(forward, isLongPress(event))?.let(host::onOverlayKey)
+                else trackKeys.onDown(forward, isLongPress(event), gestures = host.takesWheelGestures)
+            KeyEvent.ACTION_UP ->
+                if (overlayPress) overlayKeys.onUp()?.let(host::onOverlayKey)
+                else trackKeys.onUp()
         }
     }
 
@@ -437,7 +458,9 @@ class PlaybackSession(private val context: Context, server: MediaServer, private
         const val NOW_PLAYING_ID = "now_playing"
         const val QUEUE_ITEM_PREFIX = "queue_item:"
         private const val TAG = "PlaybackSession"
+        private const val UNKNOWN_CALLER = "unknown"
         const val HELD_SEEK_INTERVAL_MS = 400L
+        const val SECOND_PRESS_WINDOW_MS = 400L
         const val POSITION_SYNC_INTERVAL_MS = 5_000L
         const val ARTWORK_TIMEOUT_MS = 10_000
 

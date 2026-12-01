@@ -217,6 +217,26 @@
 
     <include layout="@layout/car_settings_screen" />
 
+    <include layout="@layout/car_voice_command_prompt" />
+
+    <include layout="@layout/car_quick_menu" />
+
+    <TextView
+        android:id="@+id/car_pending_command"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/car_toast_background"
+        android:elevation="16dp"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/car_toast"
         android:layout_width="wrap_content"

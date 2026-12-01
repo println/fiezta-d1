@@ -14,6 +14,7 @@ import proto.media.fiezta.features.domain.car.app.CarScreenLauncher
 import proto.media.fiezta.features.domain.car.settings.showCarToast
 import proto.media.fiezta.features.domain.core.bookmarks.SiteColorStore
 import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
+import proto.media.fiezta.features.domain.core.media.OverlayKey
 import proto.media.fiezta.features.domain.core.media.PlaybackAdvanceWatch
 import proto.media.fiezta.features.domain.core.media.PreviousAction
 import proto.media.fiezta.features.domain.core.media.QueueResolution
@@ -82,6 +83,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         fun onPageLoadingChanged(loading: Boolean)
         fun onUnhandledKeyEvent(event: KeyEvent)
         fun onWebViewRecreated()
+        val acceptsWheelGestures: Boolean
+        fun onWheelGesture(forward: Boolean)
+        val hasWheelOverlay: Boolean
+        fun onOverlayKey(key: OverlayKey)
     }
 
     private object NullUiCallbacks : UiCallbacks {
@@ -93,6 +98,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onPageLoadingChanged(loading: Boolean) = Unit
         override fun onUnhandledKeyEvent(event: KeyEvent) = Unit
         override fun onWebViewRecreated() = Unit
+        override val acceptsWheelGestures = false
+        override fun onWheelGesture(forward: Boolean) = Unit
+        override val hasWheelOverlay = false
+        override fun onOverlayKey(key: OverlayKey) = Unit
     }
 
     const val PREFS = CarPlayerStateStore.PREFS
@@ -650,6 +659,19 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     override fun wake(command: MediaCommandDto) = execute(command)
+
+    override val takesWheelGestures: Boolean
+        get() = ui.acceptsWheelGestures
+
+    override fun onWheelGesture(forward: Boolean) {
+        Log.d(TAG, "steering wheel gesture on ${if (forward) "next" else "previous"}")
+        ui.onWheelGesture(forward)
+    }
+
+    override val hasWheelOverlay: Boolean
+        get() = ui.hasWheelOverlay
+
+    override fun onOverlayKey(key: OverlayKey) = ui.onOverlayKey(key)
 
     override fun admits(command: MediaCommandDto, caller: String): Boolean {
         commandAdmittedWithOrigin = null

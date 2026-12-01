@@ -68,6 +68,12 @@
     <string name="car_search_title_google">Searching Google</string>
     <string name="car_search_title_duckduckgo">Searching DuckDuckGo</string>
     <string name="car_search_title_bing">Searching Bing</string>
+    <string name="car_voice_command_prompt">Say the command</string>
+    <string name="car_command_applying">Applying: %1$s…</string>
+    <string name="car_quick_menu_title">Quick actions</string>
+    <string name="car_quick_menu_home">Home</string>
+    <string name="car_quick_menu_reload">Reload</string>
+    <string name="car_quick_menu_full_screen">Full screen</string>
     <string name="car_voice_listening_youtube">Listening for YouTube</string>
     <string name="car_voice_listening_google">Listening for Google</string>
     <string name="car_voice_listening_duckduckgo">Listening for DuckDuckGo</string>

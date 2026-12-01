@@ -36,6 +36,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.FrameLayout
@@ -45,10 +46,13 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.os.SystemClock
+import android.view.ViewTreeObserver
 import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
 import proto.media.fiezta.config.wiring.MyApplication
+import proto.media.fiezta.features.domain.core.media.OverlayKey
 import proto.media.fiezta.features.domain.core.media.AutoFullscreenFailures
 import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
@@ -57,6 +61,7 @@ import proto.media.fiezta.features.domain.core.settings.CarMenuBubblePlacement
 import proto.media.fiezta.features.domain.core.settings.FullscreenControlsPlacement
 import proto.media.fiezta.features.domain.core.settings.ScreenSide
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
+import proto.media.fiezta.features.domain.core.voice.PendingCommand
 import proto.media.fiezta.features.domain.core.voice.VoiceCommand
 import proto.media.fiezta.features.domain.core.voice.VoiceCommands
 import proto.media.fiezta.features.domain.car.settings.CarRealtimeSettingsSync
@@ -94,6 +99,19 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private var handlerThread: HandlerThread? = null
     private var isParkingEngaged = false
+    private lateinit var quickMenu: CarQuickMenu
+    private lateinit var pendingCommandView: TextView
+    private val pendingCommand = PendingCommand(PENDING_COMMAND_MAX_AGE_MILLIS)
+    private val dropStalePendingCommand = Runnable {
+        if (pendingCommand.dropIfStale(SystemClock.uptimeMillis())) {
+            Log.d(TAG, "pending command dropped: the window got no focus in time")
+            hidePendingCommand()
+        }
+    }
+    private val runPendingCommandOnFocus = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
+        Log.d(TAG, "car window focus: $hasFocus, pendingCommand=${pendingCommand.isHeld}")
+        if (hasFocus) runPendingCommand()
+    }
     private val voiceCommands by lazy {
         VoiceCommands(
             mapOf(
@@ -356,6 +374,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         cornerControlsHandle.setOnTouchListener { _, event -> onCornerControlsHandleTouch(event) }
 
         aspectRatioGroup = view.findViewById(R.id.aspect_ratio_group)
+        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu)) { item -> item.command?.let(::runCommand) }
+        pendingCommandView = view.findViewById(R.id.car_pending_command)
+        view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
         ASPECT_RATIO_OPTIONS.forEach { (optionId, aspectRatio) ->
             val option = view.findViewById<View>(optionId)
             option.setOnClickListener {
@@ -514,6 +535,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             if (event.action == KeyEvent.ACTION_UP) {
                 when (keyCode) {
                     KeyEvent.KEYCODE_BACK -> {
+                        if (closeVoiceCommand() || closeQuickMenu()) return@setOnKeyListener true
                         if (settingsNavigator.back()) return@setOnKeyListener true
                         if (goBack()) return@setOnKeyListener true
                     }
@@ -573,6 +595,68 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             }
         })
         videoEnabledWebChromeClient.setVideoTouchListener { _, event -> onFullscreenVideoTouch(event) }
+    }
+
+    override val acceptsWheelGestures: Boolean
+        get() = isResumed
+
+    override val hasWheelOverlay: Boolean
+        get() = isVoiceCommandOpen || quickMenu.isOpen
+
+    override fun onWheelGesture(forward: Boolean) {
+        if (hasWheelOverlay) return
+        if (forward) quickMenu.open() else openVoiceCommand()
+    }
+
+    override fun onOverlayKey(key: OverlayKey) {
+        when {
+            isVoiceCommandOpen -> if (key == OverlayKey.Tap(forward = false)) closeVoiceCommand()
+            quickMenu.isOpen -> when (key) {
+                is OverlayKey.Tap -> quickMenu.move(key.forward)
+                is OverlayKey.Hold, OverlayKey.PlayPause -> quickMenu.confirm()
+            }
+        }
+    }
+
+    private val isVoiceCommandOpen: Boolean
+        get() = activeVoiceOverlay?.id == R.id.voice_command_prompt
+
+    private fun closeVoiceCommand(): Boolean {
+        if (!isVoiceCommandOpen) return false
+        stopVoiceInput(resumeVideo = true)
+        return true
+    }
+
+    private fun closeQuickMenu(): Boolean {
+        if (!quickMenu.isOpen) return false
+        quickMenu.close()
+        return true
+    }
+
+    private fun openVoiceCommand() {
+        val prompt = view?.findViewById<View>(R.id.voice_command_prompt) ?: return
+        val engine = searchEngines.forUrl(CarPlayer.browser.url)
+        startVoiceInput(
+            VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
+            onResult = { candidates ->
+                if (!runVoiceCommand(candidates)) CarPlayer.browser.navigate(candidates.first()) { engine.searchUrl(it) }
+            },
+            onInterrupted = { CarPlayer.browser.resumeMediaIfInterrupted() }
+        )
+        prompt.bringToFront()
+        startVoiceCommandCountdown(prompt.findViewById(R.id.voice_command_countdown))
+    }
+
+    private val closeVoiceCommandWhenIdle = Runnable { closeVoiceCommand() }
+
+    private fun startVoiceCommandCountdown(countdown: View) {
+        (countdown.parent as View).clipToOutline = true
+        countdown.removeCallbacks(closeVoiceCommandWhenIdle)
+        countdown.postDelayed(closeVoiceCommandWhenIdle, VOICE_COMMAND_IDLE_CLOSE_MILLIS)
+        countdown.animate().cancel()
+        countdown.post { countdown.pivotX = countdown.width.toFloat() }
+        countdown.scaleX = 1f
+        countdown.animate().scaleX(0f).setDuration(VOICE_COMMAND_IDLE_CLOSE_MILLIS).setInterpolator(LinearInterpolator()).start()
     }
 
     override fun onWebViewRecreated() {
@@ -646,13 +730,48 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private fun runVoiceCommand(candidates: List<String>): Boolean {
         val command = voiceCommands.match(candidates) ?: return false
+        runCommand(command)
+        return true
+    }
+
+    private fun runCommand(command: VoiceCommand) {
         settingsNavigator.closeAll()
+        pendingCommand.hold(command, SystemClock.uptimeMillis())
+        pendingCommandView.text = getString(R.string.car_command_applying, getString(labelOf(command)))
+        pendingCommandView.visibility = View.VISIBLE
+        pendingCommandView.bringToFront()
+        pendingCommandView.removeCallbacks(dropStalePendingCommand)
+        pendingCommandView.postDelayed(dropStalePendingCommand, PENDING_COMMAND_MAX_AGE_MILLIS + 1)
+        val needsWindowFocus = command == VoiceCommand.FULL_SCREEN
+        Log.d(TAG, "command $command held, needsWindowFocus=$needsWindowFocus hasWindowFocus=${view?.hasWindowFocus()}")
+        if (!needsWindowFocus || view?.hasWindowFocus() == true) {
+            pendingCommandView.postDelayed(::runPendingCommand, APPLYING_NOTICE_MILLIS)
+        }
+    }
+
+    private fun runPendingCommand() {
+        val command = pendingCommand.take(SystemClock.uptimeMillis()) ?: return
+        Log.d(TAG, "command $command run, hasWindowFocus=${view?.hasWindowFocus()}")
+        hidePendingCommand()
         when (command) {
             VoiceCommand.HOME -> CarPlayer.browser.open(SettingsUtils.getHomeUrl(context!!))
             VoiceCommand.RELOAD -> CarPlayer.browser.reload()
-            VoiceCommand.FULL_SCREEN -> if (!CarPlayer.browser.isVideoFullscreen()) toggleFullScreen()
+            VoiceCommand.FULL_SCREEN -> {
+                toggleFullScreen()
+                CarPlayer.browser.resumeMediaIfInterrupted()
+            }
         }
-        return true
+    }
+
+    private fun hidePendingCommand() {
+        pendingCommandView.removeCallbacks(dropStalePendingCommand)
+        pendingCommandView.visibility = View.GONE
+    }
+
+    private fun labelOf(command: VoiceCommand): Int = when (command) {
+        VoiceCommand.HOME -> R.string.car_quick_menu_home
+        VoiceCommand.RELOAD -> R.string.car_quick_menu_reload
+        VoiceCommand.FULL_SCREEN -> R.string.car_quick_menu_full_screen
     }
 
     private fun refreshMenuBubbleVisibility() {
@@ -741,6 +860,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun stopVoiceInput(resumeVideo: Boolean) {
+        view?.findViewById<View>(R.id.voice_command_countdown)?.let {
+            it.removeCallbacks(closeVoiceCommandWhenIdle)
+            it.animate().cancel()
+        }
         carMicrophone?.stop()
         carMicrophone = null
         speechRecognizer?.let {
@@ -1212,6 +1335,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     override fun onDestroyView() {
+        view?.viewTreeObserver?.removeOnWindowFocusChangeListener(runPendingCommandOnFocus)
         stopVoiceInput(resumeVideo = false)
         voiceButton = null
         if (::carSettingsPanel.isInitialized) {
@@ -1546,6 +1670,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         private const val TAG = "WebViewCarFragment"
         private const val ASPECT_RATIO_KEY = "aspect_ratio"
         private const val VOICE_CANDIDATES = 5
+        private const val PENDING_COMMAND_MAX_AGE_MILLIS = 3_000L
+        private const val APPLYING_NOTICE_MILLIS = 600L
+        private const val VOICE_COMMAND_IDLE_CLOSE_MILLIS = 8_000L
         private const val AUTO_HIDE_IDLE_DELAY_MILLIS = 5000L
         private const val PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS = 3000L
         private const val CORNER_CONTROLS_FALLBACK_HEIGHT_PX = 500

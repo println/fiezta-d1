@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/quick_menu"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/editOverlayScrim"
+    android:clickable="true"
+    android:elevation="14dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="@dimen/car_overlay_panel_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/car_quick_menu_background"
+        android:minHeight="@dimen/car_overlay_panel_height"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/quick_menu_countdown"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:background="@drawable/car_quick_menu_countdown_fill" />
+
+        <TextView
+            style="@style/CarOverlayTitle"
+            android:text="@string/car_quick_menu_title"
+            android:textColor="@color/brandBackgroundElevated" />
+
+        <GridLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:columnCount="4"
+            android:paddingTop="6dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:id="@+id/quick_menu_home"
+                style="@style/CarQuickMenuItem"
+                android:drawableTop="@drawable/ic_car_home"
+                android:contentDescription="@string/car_quick_menu_home" />
+
+            <TextView
+                android:id="@+id/quick_menu_reload"
+                style="@style/CarQuickMenuItem"
+                android:drawableTop="@drawable/ic_car_refresh"
+                android:contentDescription="@string/car_quick_menu_reload" />
+
+            <TextView
+                android:id="@+id/quick_menu_full_screen"
+                style="@style/CarQuickMenuItem"
+                android:drawableTop="@drawable/ic_car_fullscreen"
+                android:contentDescription="@string/car_quick_menu_full_screen" />
+
+            <TextView
+                android:id="@+id/quick_menu_back"
+                style="@style/CarQuickMenuItem"
+                android:drawableTop="@drawable/ic_car_undo"
+                android:drawableTint="@color/car_quick_menu_back_item"
+                android:contentDescription="@string/webview_back" />
+        </GridLayout>
+    </LinearLayout>
+
+</FrameLayout>
