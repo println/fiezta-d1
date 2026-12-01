@@ -310,23 +310,30 @@ car. The phone's bookmark list keeps its colours by initials.
 **There on the DHU** (2026-12-01, real voice through the car microphone). Covered by
 `VoiceCommandsTest`; not tried in the car. Reloading a video page keeps the video where it was.
 
-## CR-29 — Voice commands for chosen buttons
+## CR-29 — Voice commands from the steering wheel
 
 > **As a** driver
-> **I want** some buttons of the car screen, chosen by me, to work by voice as well as by touch,
-> with a key or a combination of keys on the steering wheel to start listening
+> **I want** the home, reload and full screen buttons of the car screen to work by voice as well
+> as by touch, with a gesture on the steering wheel keys to start listening
 > **So that** I use them without reaching for the screen.
 
-> **Given** Fiezta D1 is in the car, whether a video is playing, paused or nothing is open
-> **When** I press the steering wheel key, or the combination of keys, set aside for this
+> **Given** the Fiezta D1 browser is open on the car screen and in focus, whether a video is
+> playing, paused or nothing is open
+> **When** on the steering wheel I press `|<` and then press and hold it, or press `>|` and then
+> press and hold it
 > **Then** Fiezta D1 listens through the car's microphone (CR-12).
-> **And** when I say the command of one of the chosen buttons, it does what tapping that button
-> does; the button keeps working by touch as before.
-> **And** "início", "recarregar" and "tela cheia" (CR-28) are the first of these commands.
+> **And** both gestures do the same thing: they are a command of the car browser itself, not of
+> the site, so they work on any page, with or without a plugin, and no plugin ever receives them.
+> **And** when the browser is not in focus on the car screen (the map in front, another app, no
+> screen), Fiezta D1 works like any music app, Spotify for one: the keys only play, pause and go
+> to the next or previous one, and there are no extra commands — the gestures start nothing.
+> **And** a single press or a single long press of `|<` and `>|` keeps doing what CR-2 says.
+> **And** when I say "início", "recarregar" or "tela cheia" (CR-28), it does what tapping the home,
+> reload or full screen button does; the buttons keep working by touch as before.
 > **And** a phrase that is no command is a search, as in CR-28.
 > **And** when it ends, playback goes on as it was, unless the command changed it.
 > **And** I never have to touch the microphone icon on the screen.
 
-**Not built.** Open questions: which other buttons get a voice command, which key or combination
-starts listening (the wheel's own voice key belongs to the Android Auto assistant, which the app
-cannot take over), and what happens when the car screen is not showing Fiezta D1.
+**Not built.** The three commands already work from the search screen's microphone (CR-28); what
+is missing is the steering wheel gesture. To tell "press, then press and hold" from a single press,
+the app has to wait a moment after a press before going to the next or previous one.
