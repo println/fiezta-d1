@@ -120,3 +120,6 @@
 }
 
 .values-logo { width: auto; height: 2.5rem; margin-right: auto; }
+
+.pswp--values .pswp__counter,
+.pswp--values .pswp__button--close { color: rgb(var(--primary)); }
