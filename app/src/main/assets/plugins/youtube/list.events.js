@@ -1,6 +1,7 @@
 (function() {
   var SELECTED = 'fiezta-list-selected';
   var PINK = '#FA089D';
+  var PURPLE = '#6825B0';
   var LIGHT_TEXT = '#FCFCFC';
   var CARDS = 'ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-radio-renderer, ytm-shorts-lockup-view-model';
   var VIDEO_LINKS =
@@ -33,11 +34,13 @@
     if (document.getElementById(SELECTED)) { return; }
     var style = document.createElement('style');
     style.id = SELECTED;
-    style.textContent = '.' + SELECTED + ' { position: relative; background: ' + PINK + ' !important; border-radius: 12px; } ' +
+    style.textContent = '.' + SELECTED + ' { position: relative; background: ' + PURPLE + ' !important; border-radius: 12px; } ' +
       '.' + SELECTED + ' * { color: ' + LIGHT_TEXT + ' !important; } ' +
       '.' + SELECTED + '::before { content: "\\25B6"; position: absolute; z-index: 20; top: 0; left: 0; ' +
       'padding: 7px 16px 7px 12px; background: ' + PINK + '; color: ' + LIGHT_TEXT + '; font: 700 16px/1 sans-serif; ' +
-      'pointer-events: none; }';
+      'pointer-events: none; } ' +
+      '.' + SELECTED + '::after { content: ""; position: absolute; z-index: 20; top: 0; left: 0; right: 0; ' +
+      'height: 3px; background: ' + PINK + '; pointer-events: none; }';
     document.documentElement.appendChild(style);
   }
 

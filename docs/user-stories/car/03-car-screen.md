@@ -389,7 +389,8 @@ walks, runs home and full screen; not tried in the car.
 > page, a search results page or the Videos tab of a channel
 > **When** I press `|<` or `>|` on the steering wheel
 > **Then** the first press selects the first video visible on the screen, its whole card turning
-> Fiezta pink with light text and a pink ▶ tag on the thumbnail's top left corner, and each press after it moves the selection to the previous or next
+> Fiezta purple with light text, a thin pink line along the top of the thumbnail and a pink ▶ tag
+> on its top left corner, and each press after it moves the selection to the previous or next
 > video, scrolling the page to it.
 > **And** videos, Shorts and mixes count, one stop each (its thumbnail), a shelf that scrolls
 > sideways following the selection; playlists, channels and ads are skipped.
