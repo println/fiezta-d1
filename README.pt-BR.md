@@ -17,10 +17,10 @@ Drive. Explore. Play.
 ---
 
 Você liga o carro e a música volta de onde parou. Aperta o botão do volante e a faixa pula.
-Fala "Ok Google, tocar synthwave no Fiezta" e está tocando. O mapa continua na tela, o som
-continua no ar.
+Fala "Gemini, toque música synthwave no app Fiezta" e está tocando. O mapa continua na
+tela, o som continua no ar.
 
-Isso é o **Fiezta D1** (fala-se como *fiesta*, fi-ÉS-ta; D1 é de *Driver First*): um app **driving-first** para o Android Auto, feito para quem gosta de dirigir.
+Isso é o **Fiezta D1** (fala-se como *fiesta*, fi-ÉS-ta; D1 é de *Driver First*): um **navegador web para o Android Auto, com suporte à mídia**, feito para quem gosta de dirigir.
 Menos toques. Mais estrada.
 
 ## Feito para quem dirige
@@ -29,9 +29,9 @@ Menos toques. Mais estrada.
 Play, pause, próxima e anterior direto nos botões do carro. Sem procurar nada na tela.
 
 ### 🎙️ É só pedir
-"Tocar X no Fiezta" pelo Google Assistente. Você pede, o Fiezta D1 encontra e toca.
+"Gemini, toque música synthwave no app Fiezta." Você pede, o Fiezta D1 encontra e toca.
 
-### 🌙 Tela fechada, som ligado
+### 🌙 Modo Spotify: tela fechada, som ligado
 O Fiezta D1 toca em segundo plano, no card de mídia do Android Auto, com capa, título e fila.
 O mapa fica na frente; a trilha sonora, por trás.
 
@@ -40,9 +40,9 @@ Desligou o carro no meio da música? Na próxima partida, ela volta sozinha, do 
 
 ### 🧭 O painel do seu jeito
 Cada carro tem uma tela e o Fiezta D1 se ajusta a ela. A barra de ferramentas vai para o topo,
-a base, a esquerda ou a direita e pode sumir para a página ocupar tudo, voltando com um toque
-na borda. A **barra de favoritos** deixa seus sites a um toque e qualquer favorito vira
-página inicial ali mesmo. Zoom para ler do banco do motorista. E tudo isso se ajusta **pelo
+a base, a esquerda, a direita ou o lado do volante e pode sumir para a página ocupar tudo,
+voltando com um toque na borda. A **barra de favoritos** deixa seus sites a um toque e qualquer favorito vira
+página inicial ali mesmo. Zoom para ler melhor. E tudo isso se ajusta **pelo
 celular, ao vivo**.
 
 ### 🛡️ Seu e só seu
@@ -50,14 +50,43 @@ Sem telemetria: o CarStream vinha com Firebase, o Fiezta D1 não envia nada, par
 Domínios conhecidos de anúncio e rastreio são bloqueados de fábrica, por site. O site em que
 você entra logado continua sabendo quem você é.
 
+### 📱 Android 16
+Roda do Android 6 ao 16.
+
+### 🖥️ Tela cheia automática
+O vídeo ocupa a tela do carro sozinho.
+
 ### 🧩 Pronto para qualquer site
 Plugins por site ensinam o Fiezta D1 a falar com cada página: o que o volante faz, o que a tela
 mostra. Motores de busca plugáveis e modo desktop por site completam o pacote.
 
+## Valores
+
+**#01 · D1 = Driver First**  
+Quem dirige em primeiro lugar! O app é projetado para servir você e não para ser servido.
+
+**#02 · Feito por quem dirige**  
+Desenvolvido por quem usou o CarStream desde 2022, em viagens reais e estradas reais.
+
+**#03 · Mais estrada. Menos limites**  
+Tecnologia automotiva ao seu alcance: comandos no volante, controle por voz, assistente inteligente e automações.
+
+**#04 · Você não é o produto**  
+Sem telemetria, sem rastreamento e sem compartilhamento de dados.
+
+**#05 · Aberto de verdade**  
+Código aberto, GPLv3: qualquer pessoa pode ler cada linha, conferir o que o app faz e levar adiante.
+
+**#06 · Evolução constante**  
+Foco no essencial: mais sites que respondem ao volante, comandos de voz e automações.
+
+**#07 · Grátis! Nada bloqueado**  
+Sem anúncios, sem mensalidade e sem versão paga.
+
 ## A estética
 
 O Fiezta D1 nasce da atmosfera **Night Drive**: estradas à noite, cultura **JDM** e
-**retrofuturismo**, com influências de **Akira, Mid Night Club, Enduro, synthwave e Vice City**.
+**retrofuturismo**, com influências de **Akira, Midnight Club, Enduro, synthwave e Vice City**.
 Neon, velocidade e liberdade: uma estética inspirada no passado, feita para a estrada.
 
 Cada versão leva um codinome dessa estrada. A primeira é a **1.0.0 · Akira**.
@@ -70,16 +99,18 @@ reconstruído pensando na estrada.
 | Recurso | **Fiezta D1** | CarStream |
 | --- | :---: | :---: |
 | Comandos pelos botões do volante | **✅** | — |
-| "Tocar X no Fiezta" pelo Google Assistente | **✅** | — |
+| "Toque X no app Fiezta" pelo Gemini | **✅** | — |
+| Roda no Android 16 | **✅** | — |
+| Tela cheia automática | **✅** | — |
 | Música e vídeo no card de mídia do Android Auto | **✅** | — |
-| Continua tocando com o mapa na tela | **✅** | — |
+| Modo Spotify: continua tocando com o mapa na tela | **✅** | — |
 | Volta a tocar de onde parou ao ligar o carro | **✅** | — |
 | Fila de reprodução no painel | **✅** | — |
-| Barra de ferramentas onde você quiser: topo, base, esquerda ou direita | **✅** | — |
+| Barra de ferramentas onde você quiser: topo, base, esquerda, direita ou lado do volante | **✅** | — |
 | Barra de ferramentas que some e volta com um toque na borda | **✅** | — |
 | Barra de favoritos na tela do carro, liga e desliga | **✅** | — |
 | Favoritar a página pelo carro e tornar qualquer favorito a página inicial num toque | **✅** | — |
-| Zoom da página para ler do banco do motorista | **✅** | — |
+| Zoom da página para ler melhor | **✅** | — |
 | Plugins por site ([`docs/plugins.md`](docs/plugins.md)) | **✅** | — |
 | Bloqueador de anúncios e rastreadores, por site | **✅** | — |
 | Modo desktop por site | **✅** | — |
@@ -130,7 +161,7 @@ guia nem suporte de instalação.
 
 O Fiezta D1 é um app **experimental**, assim como o CarStream. Ele não está na Google Play e não
 se instala como um app comum: para aparecer no Android Auto, precisa de uma instalação
-especial. Use por sua conta e risco e nunca mexa na tela enquanto dirige.
+especial. Use por sua conta e risco.
 
 ## Para desenvolvedores
 
