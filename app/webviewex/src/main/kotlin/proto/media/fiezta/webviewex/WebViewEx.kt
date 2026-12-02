@@ -6,14 +6,12 @@ import proto.media.fiezta.webviewex.speech.PageSpeechScript
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.net.http.SslError
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
 import android.util.Log
-import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -22,7 +20,6 @@ import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebView
 import android.widget.FrameLayout
-import java.io.ByteArrayOutputStream
 import java.util.concurrent.CopyOnWriteArrayList
 import proto.media.fiezta.webviewex.document.DocumentBridge
 import proto.media.fiezta.webviewex.document.DocumentLifecycle
@@ -56,7 +53,9 @@ import proto.media.fiezta.webviewex.navigation.RecoveryPolicy
 import proto.media.fiezta.webviewex.navigation.Scheme
 import proto.media.fiezta.webviewex.navigation.SchemeMemory
 import proto.media.fiezta.webviewex.navigation.SchemePolicy
+import proto.media.fiezta.webviewex.capture.PageCapture
 import proto.media.fiezta.webviewex.presentation.RenderMode
+import proto.media.fiezta.webviewex.presentation.RenderSurface
 import proto.media.fiezta.webviewex.recovery.FailureRecovery
 import proto.media.fiezta.webviewex.recovery.RecoveryHost
 
@@ -146,8 +145,6 @@ class WebViewEx<W : VideoWebView>(
     private var publishedLoading = LoadingState.IDLE
     private val renderRecoveries = mutableListOf<Long>()
 
-    private var lastAttachedWidth = 0
-    private var lastAttachedHeight = 0
 
     @Volatile
     private var currentHost: String? = null
@@ -160,8 +157,10 @@ class WebViewEx<W : VideoWebView>(
 
     private val microphone = PageMicrophone(appContext, host, texts, delegate, scripts, { url }) { lifecycle.documentId }
 
-    var renderMode: RenderMode = RenderMode.BACKGROUND
-        private set
+    private val surface = RenderSurface(appContext, gearhead, listeners)
+
+    val renderMode: RenderMode
+        get() = surface.mode
 
     init {
         gearhead?.observePlayback { playback -> listeners.forEach { it.onPlaybackVerdict(playback) } }
@@ -240,7 +239,7 @@ class WebViewEx<W : VideoWebView>(
         configure(created)
         if (!onScreen) hostWithoutScreen(created)
         listeners.forEach { it.onViewCreated() }
-        applyRenderMode(if (onScreen) RenderMode.FOREGROUND else RenderMode.BACKGROUND, force = true)
+        surface.apply(created, if (onScreen) RenderMode.FOREGROUND else RenderMode.BACKGROUND, force = true)
         if (loadInitial) delegate.initialUrl()?.let { open(it) }
         return created
     }
@@ -252,7 +251,7 @@ class WebViewEx<W : VideoWebView>(
         this.container = container
         addTo(container, created)
         gearhead?.onAttachedToScreen(created, container)
-        applyRenderMode(RenderMode.FOREGROUND)
+        surface.apply(created, RenderMode.FOREGROUND)
         created.requestLayout()
     }
 
@@ -261,10 +260,10 @@ class WebViewEx<W : VideoWebView>(
         container = null
         microphone.screenContext = null
         if (current == null) return
-        rememberForegroundSize(current)
+        surface.rememberAttachedSize(current)
         (current.parent as? ViewGroup)?.removeView(current)
         hostWithoutScreen(current)
-        applyRenderMode(RenderMode.BACKGROUND)
+        surface.apply(current, RenderMode.BACKGROUND)
     }
 
     private fun hostWithoutScreen(view: W) {
@@ -453,28 +452,8 @@ class WebViewEx<W : VideoWebView>(
     }
 
     fun capturePage(sizeDp: Float, callback: (ByteArray?) -> Unit) {
-        val view = webView
-        if (view == null) {
-            callback(null)
-            return
-        }
-        view.scrollTo(0, 0)
-        view.post {
-            val width = view.measuredWidth
-            val height = view.measuredHeight
-            if (width <= 0 || height <= 0) {
-                callback(null)
-                return@post
-            }
-            var bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val aspectRatio = width.toFloat() / height.toFloat()
-            view.draw(Canvas(bitmap))
-            val px = 3 * TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, sizeDp, view.resources.displayMetrics)
-            bitmap = Bitmap.createScaledBitmap(bitmap, px.toInt(), (px / aspectRatio).toInt(), false)
-            val stream = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
-            callback(stream.toByteArray())
-        }
+        val view = webView ?: return callback(null)
+        PageCapture.capture(view, sizeDp, callback)
     }
 
     private fun start(
@@ -525,38 +504,6 @@ class WebViewEx<W : VideoWebView>(
     }
 
     private fun hostOf(url: String?): String? = HostName.of(url)
-
-    private fun applyRenderMode(mode: RenderMode, force: Boolean = false) {
-        if (mode == renderMode && !force) return
-        renderMode = mode
-        val current = webView
-        if (mode == RenderMode.BACKGROUND) layoutOffscreen(foregroundWidth(), foregroundHeight())
-        if (current != null) gearhead?.onRenderModeChanged(current, mode)
-        listeners.forEach { it.onRenderModeChanged(mode) }
-    }
-
-    private fun layoutOffscreen(widthPixels: Int, heightPixels: Int) {
-        val current = webView ?: return
-        if (current.parent != null) return
-        current.measure(
-            View.MeasureSpec.makeMeasureSpec(widthPixels, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPixels, View.MeasureSpec.EXACTLY)
-        )
-        current.layout(0, 0, widthPixels, heightPixels)
-    }
-
-    private fun rememberForegroundSize(view: W) {
-        if (view.width > 0 && view.height > 0) {
-            lastAttachedWidth = view.width
-            lastAttachedHeight = view.height
-        }
-    }
-
-    private fun foregroundWidth(): Int =
-        if (lastAttachedWidth > 0) lastAttachedWidth else appContext.resources.displayMetrics.widthPixels
-
-    private fun foregroundHeight(): Int =
-        if (lastAttachedHeight > 0) lastAttachedHeight else appContext.resources.displayMetrics.heightPixels
 
     private fun handlePageStarted(view: WebView, url: String?, favicon: Bitmap?) {
         val address = url ?: ""
