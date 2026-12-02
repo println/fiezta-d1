@@ -126,7 +126,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             )
         )
     }
-    private lateinit var externalLinkPrompt: CarExternalLinkPrompt
+    private lateinit var confirmPrompt: CarConfirmPrompt
     private var car: Car? = null
     private val webView: View
         get() = CarPlayer.browser.screenView!!
@@ -382,14 +382,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu)) { item -> item.command?.let(::runCommand) }
         pendingCommandView = view.findViewById(R.id.car_pending_command)
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
-        externalLinkPrompt = CarExternalLinkPrompt(
-            view.findViewById(R.id.external_link_prompt),
-            onOpen = { url ->
-                val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
-                showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
-            },
-            onDismissed = { webView.requestFocus() }
-        )
+        confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt)) { webView.requestFocus() }
         ASPECT_RATIO_OPTIONS.forEach { (optionId, aspectRatio) ->
             val option = view.findViewById<View>(optionId)
             option.setOnClickListener {
@@ -674,7 +667,15 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         countdown.animate().scaleX(0f).setDuration(VOICE_COMMAND_IDLE_CLOSE_MILLIS).setInterpolator(LinearInterpolator()).start()
     }
 
-    override fun onExternalLinkRequested(url: String) = externalLinkPrompt.show(url)
+    override fun onExternalLinkRequested(url: String) =
+        confirmPrompt.show(getString(R.string.car_external_link_title), getString(R.string.car_external_link_open), R.drawable.mozac_ic_open_in) { open ->
+            if (!open) return@show
+            val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
+            showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
+        }
+
+    override fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit) =
+        confirmPrompt.show(getString(R.string.microphone_prompt_title, host), getString(R.string.microphone_prompt_allow), R.drawable.ic_car_voice, answer)
 
     override fun onWebViewRecreated() {
         bindWebView()

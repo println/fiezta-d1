@@ -6,7 +6,8 @@ data class PluginManifest(
     val version: Int,
     val rules: List<PluginRule>,
     val voice: VoiceSpec? = null,
-    val fallback: Boolean = false
+    val fallback: Boolean = false,
+    val microphone: Boolean = false
 ) {
 
     companion object {

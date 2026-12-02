@@ -27,6 +27,9 @@ object PluginManifestValidator {
         if (manifest.fallback && origin == PluginOrigin.INSTALLED) {
             errors += "fallback is not allowed for installed plugins"
         }
+        if (manifest.microphone && origin == PluginOrigin.INSTALLED) {
+            errors += "microphone is not allowed for installed plugins"
+        }
 
         manifest.voice?.let { voice ->
             if ((voice.resource == null) == (voice.searchEngineId == null)) {

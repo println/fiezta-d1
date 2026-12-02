@@ -41,7 +41,8 @@ object PluginManifestJson {
             version = json.getInt("version"),
             rules = jsonObjects(json.getJSONArray("rules")).map(::parseRule),
             voice = if (json.has("voice")) parseVoice(json.getJSONObject("voice")) else null,
-            fallback = json.optBoolean("fallback", false)
+            fallback = json.optBoolean("fallback", false),
+            microphone = json.optBoolean("microphone", false)
         )
     }
 

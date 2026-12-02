@@ -142,10 +142,12 @@
     <string name="error_waiting_network">Aguardando a conexão voltar…</string>
     <string name="browser_http_fallback_notice">Este site não é compatível com https. Aberto por http.</string>
     <string name="car_external_link_title">Abrir no celular?</string>
-    <string name="car_external_link_cancel">Cancelar</string>
+    <string name="car_prompt_cancel">Cancelar</string>
     <string name="car_external_link_open">Abrir</string>
     <string name="car_external_link_sent">Toque na notificação no celular</string>
     <string name="car_external_link_notifications_off">Permita as notificações do Fiezta no celular</string>
+    <string name="microphone_prompt_title">Permitir que %1$s use o microfone?</string>
+    <string name="microphone_prompt_allow">Permitir</string>
     <string name="phone_link_channel_name">Links do carro</string>
     <string name="phone_link_notification_title">Abrir no celular</string>
     <string name="phone_link_app_missing">Nenhum app do celular abre este link</string>

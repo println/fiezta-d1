@@ -154,10 +154,12 @@
     <string name="browser_http_fallback_notice">This site does not support https. Opened over http.</string>
     <string name="browser_http_fallback_keep_https">Keep https</string>
     <string name="car_external_link_title">Open on the phone?</string>
-    <string name="car_external_link_cancel">Cancel</string>
+    <string name="car_prompt_cancel">Cancel</string>
     <string name="car_external_link_open">Open</string>
     <string name="car_external_link_sent">Tap the notification on the phone</string>
     <string name="car_external_link_notifications_off">Allow Fiezta notifications on the phone</string>
+    <string name="microphone_prompt_title">Allow %1$s to use the microphone?</string>
+    <string name="microphone_prompt_allow">Allow</string>
     <string name="phone_link_channel_name">Links from the car</string>
     <string name="phone_link_notification_title">Open on the phone</string>
     <string name="phone_link_app_missing">No app on the phone opens this link</string>

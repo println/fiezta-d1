@@ -57,6 +57,7 @@ Nomes de script são relativos à pasta do plugin: sem `/` inicial, sem `..`, se
 | `version` | int | ≥ 1 |
 | `rules` | lista | ≥ 1 regra |
 | `fallback` | bool? | `false`. Só em plugin padrão. Marca o plugin de fallback: não pode ser desativado nem removido, e é mantido sempre **no fim** da pilha, para não passar na frente dos plugins de site |
+| `microphone` | bool? | `false`. Só em plugin padrão. As páginas que casam com alguma regra do plugin usam o microfone sem perguntar; os outros sites perguntam |
 | `voice` | objeto? | ausente. Candidata o plugin a ouvinte de voz do carro; exatamente um de `resource` ou `search` (`id` de um motor em `assets/search/`) |
 | `voice.resource` | string? | caminho de busca do site, começando por `/` e com um `{searchTerms}`. O domínio vem das regras `match` do plugin, que têm de convergir para um só |
 | `voice.script` | string? | script que o app injeta no documento que ele abriu para a busca por voz; exige `resource`. É o plugin que decide o que fazer ao chegar |

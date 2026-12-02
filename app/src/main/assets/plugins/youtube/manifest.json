@@ -2,6 +2,7 @@
   "id": "youtube",
   "name": "YouTube",
   "version": 2,
+  "microphone": true,
   "voice": { "resource": "/results?search_query={searchTerms}", "script": "voice-search.js" },
   "rules": [
     { "match": ["https://m.youtube.com/*"], "core": ["core.common.js", "core.mobile.js"] },

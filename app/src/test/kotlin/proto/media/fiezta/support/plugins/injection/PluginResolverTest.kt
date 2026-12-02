@@ -10,7 +10,9 @@ import proto.media.fiezta.support.plugins.model.ResolvedCore
 import proto.media.fiezta.support.plugins.model.ResolvedEvents
 import proto.media.fiezta.support.plugins.model.TweakSpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PluginResolverTest {
@@ -31,6 +33,19 @@ class PluginResolverTest {
         "generic", "Generic", 1,
         listOf(PluginRule(listOf("*"), "generic.events.js", emptyList()))
     )
+
+    @Test
+    fun microphoneIsAllowedOnlyWherePluginDeclaringItMatches() {
+        val resolver = PluginResolver(listOf(youtube.copy(microphone = true), generic))
+
+        assertTrue(resolver.allowsMicrophone("https://youtube.com/"))
+        assertFalse(resolver.allowsMicrophone("https://example.com/"))
+    }
+
+    @Test
+    fun microphoneIsNotAllowedWhenNoPluginDeclaresIt() {
+        assertFalse(PluginResolver(listOf(youtube, generic)).allowsMicrophone("https://youtube.com/"))
+    }
 
     @Test
     fun coreIsTheFirstMatchingCoreRuleOfEachPlugin() {

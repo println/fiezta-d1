@@ -35,6 +35,7 @@ import proto.media.fiezta.shared.webviewex.AndroidAutoConnectionSignal
 import proto.media.fiezta.shared.webviewex.AndroidCarModeExitSignal
 import proto.media.fiezta.shared.webviewex.AppWebViewExHost
 import proto.media.fiezta.shared.webviewex.AppWebViewExTexts
+import proto.media.fiezta.shared.webviewex.SiteMicrophoneAccess
 import proto.media.fiezta.support.media.contract.MediaRenderer
 import proto.media.fiezta.support.media.dto.MediaAction
 import proto.media.fiezta.support.media.dto.MediaCommandDto
@@ -88,6 +89,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         val hasWheelOverlay: Boolean
         fun onOverlayKey(key: OverlayKey)
         fun onExternalLinkRequested(url: String)
+        fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit)
     }
 
     private object NullUiCallbacks : UiCallbacks {
@@ -103,8 +105,8 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onWheelGesture(forward: Boolean) = Unit
         override val hasWheelOverlay = false
         override fun onOverlayKey(key: OverlayKey) = Unit
-
         override fun onExternalLinkRequested(url: String) = Unit
+        override fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit) = answer(false)
     }
 
     const val PREFS = CarPlayerStateStore.PREFS
@@ -330,7 +332,13 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             texts = AppWebViewExTexts(appContext),
             delegate = browserDelegate,
             webViewFactory = { context -> VideoWebView(context) },
-            chromeClientFactory = { WebViewExChromeClient() },
+            chromeClientFactory = {
+                WebViewExChromeClient().apply {
+                    microphoneRequested = { origin, answer ->
+                        SiteMicrophoneAccess.request(appContext, origin, { host, ask -> ui.onMicrophoneRequested(host, ask) }, answer)
+                    }
+                }
+            },
             gearhead = androidAuto
         )
         browser.observe(browserListener)

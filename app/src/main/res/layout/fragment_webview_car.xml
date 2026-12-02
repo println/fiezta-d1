@@ -237,7 +237,7 @@
         android:textSize="18sp"
         android:visibility="gone" />
 
-    <include layout="@layout/car_external_link_prompt" />
+    <include layout="@layout/car_confirm_prompt" />
 
     <TextView
         android:id="@+id/car_toast"

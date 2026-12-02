@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/external_link_prompt"
+    android:id="@+id/confirm_prompt"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/editOverlayScrim"
@@ -17,8 +17,8 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/confirm_prompt_title"
             style="@style/CarOverlayTitle"
-            android:text="@string/car_external_link_title"
             android:textColor="@color/brandBackgroundElevated" />
 
         <LinearLayout
@@ -31,7 +31,7 @@
             android:paddingBottom="20dp">
 
             <TextView
-                android:id="@+id/external_link_prompt_cancel"
+                android:id="@+id/confirm_prompt_cancel"
                 style="@style/CarQuickMenuItem"
                 android:layout_width="128dp"
                 android:layout_height="wrap_content"
@@ -41,20 +41,18 @@
                 android:drawableTop="@drawable/ic_car_close"
                 android:focusable="true"
                 android:paddingTop="14dp"
-                android:text="@string/car_external_link_cancel" />
+                android:text="@string/car_prompt_cancel" />
 
             <TextView
-                android:id="@+id/external_link_prompt_open"
+                android:id="@+id/confirm_prompt_confirm"
                 style="@style/CarQuickMenuItem"
                 android:layout_width="128dp"
                 android:layout_height="wrap_content"
                 android:minHeight="88dp"
                 android:paddingBottom="12dp"
                 android:maxLines="1"
-                android:drawableTop="@drawable/mozac_ic_open_in"
                 android:focusable="true"
-                android:paddingTop="14dp"
-                android:text="@string/car_external_link_open" />
+                android:paddingTop="14dp" />
         </LinearLayout>
     </LinearLayout>
 

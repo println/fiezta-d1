@@ -98,6 +98,16 @@ class PluginManifestValidatorTest {
     }
 
     @Test
+    fun microphoneInvalidForInstalled() {
+        assertTrue(PluginManifestValidator.errors(manifest().copy(microphone = true), PluginOrigin.INSTALLED).isNotEmpty())
+    }
+
+    @Test
+    fun microphoneValidForDefault() {
+        assertTrue(PluginManifestValidator.errors(manifest().copy(microphone = true), PluginOrigin.DEFAULT).isEmpty())
+    }
+
+    @Test
     fun universalMatchInvalidForInstalled() {
         val rules = listOf(PluginRule(listOf("*"), "events.js", emptyList()))
         assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.INSTALLED).isNotEmpty())

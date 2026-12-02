@@ -26,6 +26,10 @@ class PluginResolver(private val stack: List<PluginManifest>) {
         rule?.core.orEmpty().map { ResolvedCore(plugin.id, it) }
     }
 
+    fun allowsMicrophone(url: String): Boolean = stack.any { plugin ->
+        plugin.microphone && plugin.rules.any { rule -> rule.match.any { UrlMatch.matches(it, url) } }
+    }
+
     fun tweaksFor(url: String, env: PluginEnv): List<ResolvedTweak> {
         val seen = mutableSetOf<Pair<String, String>>()
         val result = mutableListOf<ResolvedTweak>()

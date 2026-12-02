@@ -3,7 +3,7 @@ package proto.media.fiezta.support.webviewex
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaPlayer
-import android.os.Build
+import android.net.Uri
 import android.os.Message
 import android.util.Log
 import android.view.KeyEvent
@@ -42,6 +42,8 @@ open class WebViewExChromeClient : WebChromeClient(),
     private var videoStretchingEnabled = false
 
     var protectedContentAllowed: () -> Boolean = { true }
+
+    var microphoneRequested: (origin: Uri, answer: (Boolean) -> Unit) -> Unit = { _, answer -> answer(false) }
 
     fun bindViews(nonVideoView: View?, videoView: ViewGroup?, loadingView: View?, webView: VideoWebView?) {
         this.activityNonVideoView = nonVideoView
@@ -199,28 +201,19 @@ open class WebViewExChromeClient : WebChromeClient(),
     }
 
     override fun onPermissionRequest(request: PermissionRequest) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+        val protectedContentAllowed = webView == null || protectedContentAllowed()
+        val granted = request.resources.filter { it == PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID && protectedContentAllowed }
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE !in request.resources) {
+            answer(request, granted)
             return
         }
-        Log.d(
-            "DrmDiag", "onPermissionRequest origin=" + request.origin +
-                " resources=" + request.resources.contentToString()
-        )
-        val protectedContentAllowed = webView == null || protectedContentAllowed()
-        val granted = mutableListOf<String>()
-        for (resource in request.resources) {
-            if (PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID == resource && !protectedContentAllowed) {
-                continue
-            }
-            if (ALLOWED_PERMISSIONS.contains(resource)) {
-                granted.add(resource)
-            }
+        microphoneRequested(request.origin) { allowed ->
+            answer(request, if (allowed) granted + PermissionRequest.RESOURCE_AUDIO_CAPTURE else granted)
         }
-        if (granted.isEmpty()) {
-            request.deny()
-        } else {
-            request.grant(granted.toTypedArray())
-        }
+    }
+
+    private fun answer(request: PermissionRequest, granted: List<String>) {
+        if (granted.isEmpty()) request.deny() else request.grant(granted.toTypedArray())
     }
 
     override fun onConsoleMessage(cm: ConsoleMessage): Boolean {
@@ -239,12 +232,5 @@ open class WebViewExChromeClient : WebChromeClient(),
 
     interface ToggledFullscreenCallback {
         fun toggledFullscreen(fullscreen: Boolean)
-    }
-
-    companion object {
-        private val ALLOWED_PERMISSIONS: Set<String> = setOf(
-            PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID,
-            PermissionRequest.RESOURCE_AUDIO_CAPTURE
-        )
     }
 }

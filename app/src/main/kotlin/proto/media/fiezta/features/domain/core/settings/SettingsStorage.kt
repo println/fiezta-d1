@@ -46,6 +46,14 @@ object SettingsStorage {
         else SiteDataStore.remove(context, domain, SiteKey.AUTO_FULLSCREEN)
     }
 
+    fun isMicrophoneAllowedForHost(context: Context, host: String?): Boolean {
+        return get(context, SiteKey.MICROPHONE, host) ?: false
+    }
+
+    fun allowMicrophone(context: Context, host: String?) {
+        set(context, SiteKey.MICROPHONE, host, true)
+    }
+
     @JvmStatic
     fun registerChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         SiteDataStore.registerChangeListener(context, listener)
