@@ -62,7 +62,7 @@ Runs on Android 6 to 16.
 The video takes the whole car screen on its own.
 
 ### 📲 Opens on your phone
-A link that needs another app, like a call, a map or Spotify, asks first and opens on your phone.
+A link that needs another app, like a call, a map or Spotify, asks first and sends it to your phone, where a tap on the notification opens it.
 
 ### 🧩 Ready for any site
 Per-site plugins teach Fiezta D1 how to talk to each page: what the wheel does, what the screen

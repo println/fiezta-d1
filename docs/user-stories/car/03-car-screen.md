@@ -298,15 +298,20 @@ car. The phone's bookmark list keeps its colours by initials.
 > **Given** a page on the car screen
 > **When** I follow a link with a scheme that is not the web's, such as `tel:`, `geo:`,
 > `spotify:` or `intent://`
-> **Then** the car asks "Open on the phone?", with Cancel and Open on the phone.
-> **And** Open on the phone opens it on the phone: in the app that handles it, or, for an
-> `intent://` link whose app is missing, its fallback page in the phone's default browser.
-> **And** when nothing on the phone can open it, the car says so.
+> **Then** the car asks "Open on the phone?", with Cancel and Open, Open already selected.
+> **And** Open puts a notification on the phone and the car says "Tap the
+> notification on the phone"; Android does not let an app open another app on the phone while
+> its screen is on the car.
+> **And** a tap on the notification opens the link: in the app that handles it, or, for an
+> `intent://` link whose app is missing, its fallback page in the phone's default browser; when
+> nothing on the phone can open it, the phone says so.
+> **And** when Fiezta notifications are off on the phone, the car asks to allow them.
 > **And** Cancel or Back closes the question and the page stays as it was.
 > **And** a tap outside the question does nothing: it stays open until I answer it.
 > **And** with no car screen, the link is ignored.
 
-**Built, not yet confirmed.** Not tried on the DHU or in the car.
+**There on the DHU** (2026-12-02): `tel:` opened the dialer and `geo:` opened Maps from the
+notification. Not tried in the car.
 
 ## CR-28 — Simple voice commands
 

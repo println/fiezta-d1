@@ -384,7 +384,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
         externalLinkPrompt = CarExternalLinkPrompt(
             view.findViewById(R.id.external_link_prompt),
-            onOpen = { url -> CarPlayer.browser.openOnDevice(url) },
+            onOpen = { url ->
+                val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
+                showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
+            },
             onDismissed = { webView.requestFocus() }
         )
         ASPECT_RATIO_OPTIONS.forEach { (optionId, aspectRatio) ->

@@ -14,9 +14,9 @@ internal class ExternalSchemeHandler(private val context: Context) {
         val fallbackUrl = intent.getStringExtra(FALLBACK_EXTRA)
         val declaredPackage = intent.`package`
         sanitize(intent)
-        val resolution = ExternalSchemePolicy.resolve(resolvesToOtherApp(intent), fallbackUrl, declaredPackage)
-        return when (resolution) {
-            ExternalResolution.Launch -> if (start(intent)) ExternalOutcome.Launched else ExternalOutcome.NotInstalled
+        val launched = !resolvesToOwnApp(intent) && start(intent)
+        return when (val resolution = ExternalSchemePolicy.resolve(launched, fallbackUrl, declaredPackage)) {
+            ExternalResolution.Launch -> ExternalOutcome.Launched
             is ExternalResolution.LoadFallback -> ExternalOutcome.LoadFallback(resolution.url)
             is ExternalResolution.OpenMarket -> if (openMarket(resolution.packageName)) ExternalOutcome.Launched else ExternalOutcome.NotInstalled
             ExternalResolution.NotInstalled -> ExternalOutcome.NotInstalled
@@ -50,16 +50,14 @@ internal class ExternalSchemeHandler(private val context: Context) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
-    private fun resolvesToOtherApp(intent: Intent): Boolean {
-        val info = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) ?: return false
-        return info.activityInfo?.packageName != context.packageName
-    }
+    private fun resolvesToOwnApp(intent: Intent): Boolean =
+        context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName
 
     private fun openMarket(packageName: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))
             .addCategory(Intent.CATEGORY_BROWSABLE)
         sanitize(intent)
-        return resolvesToOtherApp(intent) && start(intent)
+        return !resolvesToOwnApp(intent) && start(intent)
     }
 
     private fun start(intent: Intent): Boolean = try {

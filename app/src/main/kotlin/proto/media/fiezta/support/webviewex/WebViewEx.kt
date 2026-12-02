@@ -471,8 +471,6 @@ class WebViewEx<W : VideoWebView>(
         gearhead?.requestFullScreen(view)
     }
 
-    fun openOnDevice(url: String) = launchExternal(url, FallbackTarget.SYSTEM_BROWSER)
-
     fun flushCookies() {
         CookieManager.getInstance().flush()
     }
@@ -954,11 +952,20 @@ class WebViewEx<W : VideoWebView>(
         (lostUrl ?: delegate.initialUrl())?.let { open(it) }
     }
 
-    private companion object {
-        const val TAG = "WebViewEx"
-        const val ABORT_MARKER = "ERR_ABORTED"
-        const val BLANK = "about:blank"
-        const val BOOTSTRAP_ASSET = "webviewex/bootstrap.js"
-        const val DOCUMENT_ID_PLACEHOLDER = "__DOCUMENT_ID__"
+    companion object {
+        fun openOnDevice(context: Context, url: String): Boolean {
+            val handler = ExternalSchemeHandler(context)
+            return when (val next = ExternalSchemePolicy.followUp(handler.handle(url), FallbackTarget.SYSTEM_BROWSER)) {
+                ExternalFollowUp.None -> true
+                is ExternalFollowUp.OpenInSystemBrowser -> handler.openInSystemBrowser(next.url)
+                else -> false
+            }
+        }
+
+        private const val TAG = "WebViewEx"
+        private const val ABORT_MARKER = "ERR_ABORTED"
+        private const val BLANK = "about:blank"
+        private const val BOOTSTRAP_ASSET = "webviewex/bootstrap.js"
+        private const val DOCUMENT_ID_PLACEHOLDER = "__DOCUMENT_ID__"
     }
 }

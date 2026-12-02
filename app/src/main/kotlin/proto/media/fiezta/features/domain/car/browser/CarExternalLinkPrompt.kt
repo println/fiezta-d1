@@ -26,8 +26,10 @@ class CarExternalLinkPrompt(
             if (event.action == KeyEvent.ACTION_UP) dismiss()
             true
         }
-        openButton.setOnKeyListener(backDismisses)
-        cancelButton.setOnKeyListener(backDismisses)
+        listOf(openButton, cancelButton).forEach { button ->
+            button.setOnKeyListener(backDismisses)
+            button.setOnFocusChangeListener { focused, hasFocus -> focused.isActivated = hasFocus }
+        }
     }
 
     private val isShown: Boolean
@@ -37,6 +39,8 @@ class CarExternalLinkPrompt(
         pendingUrl = url
         prompt.visibility = View.VISIBLE
         prompt.bringToFront()
+        cancelButton.isActivated = false
+        openButton.isActivated = true
         openButton.requestFocus()
     }
 

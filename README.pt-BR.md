@@ -61,8 +61,8 @@ Roda do Android 6 ao 16.
 O vídeo ocupa a tela do carro sozinho.
 
 ### 📲 Abre no celular
-Um link que precisa de outro app, como uma ligação, um mapa ou o Spotify, pergunta antes e abre no
-celular.
+Um link que precisa de outro app, como uma ligação, um mapa ou o Spotify, pergunta antes e vai para o
+celular, onde um toque na notificação abre.
 
 ### 🧩 Pronto para qualquer site
 Plugins por site ensinam o Fiezta D1 a falar com cada página: o que o volante faz, o que a tela
