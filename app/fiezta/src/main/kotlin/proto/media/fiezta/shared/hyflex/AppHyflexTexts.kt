@@ -2,10 +2,10 @@ package proto.media.fiezta.shared.hyflex
 
 import android.content.Context
 import proto.media.fiezta.R
-import proto.media.fiezta.hyflex.ErrorAction
-import proto.media.fiezta.hyflex.HyflexTexts
-import proto.media.fiezta.hyflex.HyflexTheme
-import proto.media.fiezta.hyflex.navigation.NavigationFailure
+import proto.media.hyflex.api.ErrorAction
+import proto.media.hyflex.api.HyflexTexts
+import proto.media.hyflex.api.HyflexTheme
+import proto.media.hyflex.navigation.NavigationFailure
 
 class AppHyflexTexts(private val context: Context) : HyflexTexts {
 

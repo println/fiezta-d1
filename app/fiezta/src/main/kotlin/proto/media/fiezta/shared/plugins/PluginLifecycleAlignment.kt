@@ -2,8 +2,8 @@ package proto.media.fiezta.shared.plugins
 
 import proto.media.fiezta.support.plugins.model.PageStage
 import proto.media.fiezta.support.plugins.model.PageVisibility
-import proto.media.fiezta.hyflex.document.DocumentStage
-import proto.media.fiezta.hyflex.presentation.RenderMode
+import proto.media.hyflex.pagescripts.DocumentStage
+import proto.media.hyflex.rendering.RenderMode
 
 fun DocumentStage.toPageStage(): PageStage = when (this) {
     DocumentStage.COMMITTED -> PageStage.COMMITTED

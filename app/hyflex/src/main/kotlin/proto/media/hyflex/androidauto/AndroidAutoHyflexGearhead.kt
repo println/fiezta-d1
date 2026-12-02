@@ -1,0 +1,148 @@
+package proto.media.hyflex.androidauto
+
+import proto.media.hyflex.api.HyflexGearhead
+import proto.media.hyflex.api.KeepsPageVisible
+import proto.media.hyflex.api.GuardAction
+import proto.media.hyflex.api.PlaybackSnapshot
+import proto.media.hyflex.api.ObservedCommand
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import android.view.ViewGroup
+import android.webkit.WebSettings
+import android.webkit.WebView
+import proto.media.hyflex.errorpage.ErrorPageStyle
+import proto.media.hyflex.media.MediaElementEvent
+import proto.media.hyflex.rendering.RenderMode
+
+internal class AndroidAutoHyflexGearhead(
+    context: Context,
+    carConnection: CarConnectionSignal,
+    carModeExit: CarModeExitSignal,
+    private val onEnvironmentEnded: () -> Unit,
+    private val backgroundPolicy: BackgroundAudioPolicy = BackgroundAudioPolicy()
+) : HyflexGearhead {
+
+    private val appContext = context.applicationContext
+    private val handler = Handler(Looper.getMainLooper())
+    private var state = AutoHostState.NO_VIEW
+    private var backgroundWindow: BackgroundWindow? = null
+    private var screenSpec = DisplaySpec.CAR_DEFAULT
+    private val shrinkBackgroundWindow = Runnable {
+        backgroundWindow?.resize(screenSpec.shrunkTo(backgroundPolicy.shrunkWidth, backgroundPolicy.shrunkHeight))
+    }
+
+    private val transitionGuard = ScreenTransitionGuard(SystemClock::elapsedRealtime, ANDROID_AUTO_PACKAGE)
+    private var carConnected = false
+
+    init {
+        carModeExit.observe(::onCarModeExit)
+        carConnection.observe(::onCarConnectionChanged)
+    }
+
+    override val allowsExternalApps: Boolean
+        get() = false
+
+    override val errorPageStyle: ErrorPageStyle
+        get() = ErrorPageStyle.COMPACT
+
+    override fun creationContext(): Context = backgroundWindow().windowContext
+
+    override fun configure(settings: WebSettings) {
+        settings.setSupportZoom(false)
+        settings.builtInZoomControls = false
+        settings.loadWithOverviewMode = true
+    }
+
+    override fun onRenderModeChanged(view: WebView, mode: RenderMode) {
+        (view as? KeepsPageVisible)?.keepPageVisible = true
+        handler.removeCallbacks(shrinkBackgroundWindow)
+        if (mode == RenderMode.BACKGROUND) {
+            handler.postDelayed(shrinkBackgroundWindow, backgroundPolicy.shrinkAfterMillis)
+        }
+    }
+
+    override fun hostWithoutScreen(view: WebView): Context? = perform(AutoHostEvent.LEFT_WITHOUT_SCREEN, view)
+
+    override fun onAttachedToScreen(view: WebView, container: ViewGroup, playback: PlaybackSnapshot) {
+        val cameFromBackgroundWindow = state == AutoHostState.IN_BACKGROUND_WINDOW
+        val metrics = container.resources.displayMetrics
+        screenSpec = DisplaySpec(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+        backgroundWindow().resize(screenSpec)
+        perform(AutoHostEvent.ATTACHED_TO_SCREEN, view)
+        if (cameFromBackgroundWindow) {
+            transitionGuard.armIfPlaying(playback.expectsPlayback, playback.trustedPositionSeconds)
+        }
+    }
+
+    override fun onViewDestroyed(view: WebView) {
+        handler.removeCallbacks(shrinkBackgroundWindow)
+        perform(AutoHostEvent.VIEW_DESTROYED, view)
+    }
+
+    override fun admits(command: ObservedCommand): Boolean {
+        val admitted = transitionGuard.admits(command)
+        if (!admitted) Log.d(TAG, "${command.kind} from ${command.origin} ignored, it is the automatic pause of the screen attach")
+        return admitted
+    }
+
+    override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): GuardAction {
+        if (event != MediaElementEvent.TIME_UPDATE) Log.d(TAG, "element $event at $positionSeconds")
+        val action = transitionGuard.onEvent(event, positionSeconds, playback.trustedPositionSeconds)
+        if (action != GuardAction.None) Log.d(TAG, "$event at $positionSeconds -> $action")
+        return action
+    }
+
+    override fun onDpadCenterOrTap(view: WebView) {
+        view.showCarKeyboardIfInput()
+    }
+
+    private fun perform(event: AutoHostEvent, view: WebView): Context? {
+        val transition = AutoHostMachine.next(state, event)
+        Log.d(TAG, "$state --$event--> ${transition.state} (${transition.effect})")
+        state = transition.state
+        return when (transition.effect) {
+            AutoHostEffect.HOST_IN_BACKGROUND_WINDOW -> hostInBackgroundWindow(view)
+            AutoHostEffect.RELEASE_BACKGROUND_WINDOW -> {
+                releaseBackgroundWindow()
+                null
+            }
+            AutoHostEffect.NONE -> null
+        }
+    }
+
+    private fun hostInBackgroundWindow(view: WebView): Context {
+        val window = backgroundWindow()
+        window.resize(screenSpec)
+        window.host(view)
+        return window.windowContext
+    }
+
+    private fun backgroundWindow(): BackgroundWindow =
+        backgroundWindow ?: BackgroundWindow(appContext, screenSpec).also { backgroundWindow = it }
+
+    private fun releaseBackgroundWindow() {
+        backgroundWindow?.release()
+        backgroundWindow = null
+    }
+
+    private fun onCarConnectionChanged(connected: Boolean) {
+        val lost = carConnected && !connected
+        carConnected = connected
+        if (!lost) return
+        Log.d(TAG, "car disconnected")
+        onEnvironmentEnded()
+    }
+
+    private fun onCarModeExit() {
+        Log.d(TAG, "car mode exited")
+        onEnvironmentEnded()
+    }
+
+    private companion object {
+        const val TAG = "HyflexGearhead"
+        const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+    }
+}

@@ -13,7 +13,7 @@ import android.support.v4.app.NotificationManagerCompat
 import android.support.v4.content.ContextCompat
 import android.widget.Toast
 import proto.media.fiezta.R
-import proto.media.fiezta.hyflex.HyflexView
+import proto.media.hyflex.HyflexView
 
 object PhoneLinkNotification {
 

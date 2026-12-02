@@ -30,9 +30,6 @@ import proto.media.fiezta.shared.plugins.PluginHandlersBridge
 import proto.media.fiezta.shared.plugins.toPageStage
 import proto.media.fiezta.shared.plugins.toPageVisibility
 import proto.media.fiezta.shared.search.SearchEngineSource
-import proto.media.fiezta.shared.hyflex.AndroidAudioOutputSignal
-import proto.media.fiezta.shared.hyflex.AndroidAutoConnectionSignal
-import proto.media.fiezta.shared.hyflex.AndroidCarModeExitSignal
 import proto.media.fiezta.shared.hyflex.AppHyflexHost
 import proto.media.fiezta.shared.hyflex.AppHyflexTexts
 import proto.media.fiezta.support.media.contract.MediaRenderer
@@ -54,23 +51,23 @@ import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.voice.VoiceDestination
 import proto.media.fiezta.support.plugins.voice.VoiceLanding
 import proto.media.fiezta.support.search.SearchEngineSelector
-import proto.media.fiezta.hyflex.LoadingState
-import proto.media.fiezta.hyflex.RenderGoneResponse
-import proto.media.fiezta.hyflex.VideoWebView
-import proto.media.fiezta.hyflex.HyflexView
-import proto.media.fiezta.hyflex.speech.PageSpeechRecognizer
-import proto.media.fiezta.hyflex.HyflexDelegate
-import proto.media.fiezta.hyflex.HyflexListener
-import proto.media.fiezta.hyflex.document.DocumentStage
-import proto.media.fiezta.hyflex.gearhead.AndroidAutoHyflexGearhead
-import proto.media.fiezta.hyflex.gearhead.ObservedCommandKind
-import proto.media.fiezta.hyflex.gearhead.PlaybackSnapshot
-import proto.media.fiezta.hyflex.gearhead.PlaybackVerdict
-import proto.media.fiezta.hyflex.media.MediaElementState
-import proto.media.fiezta.hyflex.navigation.NavigationFailure
-import proto.media.fiezta.hyflex.navigation.NavigationTransaction
-import proto.media.fiezta.hyflex.presentation.RenderMode
-import proto.media.fiezta.hyflex.video.JavascriptCallback
+import proto.media.hyflex.api.LoadingState
+import proto.media.hyflex.api.RenderGoneResponse
+import proto.media.hyflex.HyflexView
+import proto.media.hyflex.microphone.PageSpeechRecognizer
+import proto.media.hyflex.api.HyflexDelegate
+import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.pagescripts.DocumentStage
+import proto.media.hyflex.api.HyflexProfile
+import proto.media.hyflex.api.ObservedCommandKind
+import proto.media.hyflex.api.PlaybackSnapshot
+import proto.media.hyflex.api.PlaybackVerdict
+import proto.media.hyflex.media.MediaElementState
+import proto.media.hyflex.navigation.NavigationFailure
+import proto.media.hyflex.navigation.NavigationTransaction
+import proto.media.hyflex.navigation.UrlChangeKind
+import proto.media.hyflex.rendering.RenderMode
+import proto.media.hyflex.media.fullscreen.JavascriptCallback
 
 object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks, PlaybackSession.Host, MediaRenderer {
 
@@ -129,10 +126,9 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     private lateinit var mediaSession: MediaSession
     private val handler = Handler(Looper.getMainLooper())
 
-    lateinit var browser: HyflexView<VideoWebView>
+    lateinit var browser: HyflexView
         private set
     private lateinit var pluginInjector: PluginInjector
-    private lateinit var androidAuto: AndroidAutoHyflexGearhead
     private var resumeAfterRenderProcessGone = false
     private val plugins: PluginSource by lazy {
         AppPlugins.source(appContext).also { source ->
@@ -208,23 +204,16 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         get() = browser.isAttached
 
     private val currentPlayback: PlaybackSnapshot
-        get() = checkNotNull(browser.playback)
+        get() = browser.playback
 
     fun bind(context: Context, server: MediaServer) {
         appContext = context.applicationContext
         stateStore = CarPlayerStateStore(appContext)
-        androidAuto = AndroidAutoHyflexGearhead(
-            appContext,
-            AndroidAudioOutputSignal(appContext),
-            AndroidAutoConnectionSignal(appContext),
-            AndroidCarModeExitSignal(appContext)
-        )
         recentlyPlayedEntries = recentlyPlayed.entries
         mediaSession = server.register(this)
         searchEngines = SearchEngineSource(appContext).selector()
         createBrowser()
         publishHistory()
-        androidAuto.onCarModeExited = ::onCarModeExited
         Log.d(TAG, "bound to media session")
     }
 
@@ -326,15 +315,12 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun createBrowser() {
-        browser = HyflexView(
-            context = appContext,
-            config = AndroidAutoHyflexGearhead.config { query -> carSearchUrl(query) },
-            host = AppHyflexHost(appContext),
-            texts = AppHyflexTexts(appContext),
-            delegate = browserDelegate,
-            webViewFactory = { context -> VideoWebView(context) },
-            gearhead = androidAuto
-        )
+        browser = HyflexView(appContext, HyflexProfile.ANDROID_AUTO).apply {
+            searchUrl = { query -> carSearchUrl(query) }
+            host = AppHyflexHost(appContext)
+            texts = AppHyflexTexts(appContext)
+            delegate = browserDelegate
+        }
         browser.observe(browserListener)
         pluginInjector = PluginInjector(
             evaluate = browser.scripts::evaluate,
@@ -396,6 +382,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         }
 
         override fun onPlaybackVerdict(playback: PlaybackSnapshot) = onVerdictChanged(playback)
+        override fun onEnvironmentEnded() = onCarModeExited()
 
         override fun onViewDestroying() = prepareForViewDestruction()
 
@@ -434,10 +421,9 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             }
         }
 
-        override fun onVisitedHistoryUpdated(url: String?, isReload: Boolean, isErrorDocument: Boolean) {
-            if (isErrorDocument) return
+        override fun onUrlChanged(url: String, kind: UrlChangeKind) {
             publishHistoryQueue()
-            if (url != null && !isReload) {
+            if (kind != UrlChangeKind.RELOAD) {
                 lastPositionSeconds = -1
                 stateStore.saveUrl(url)
             }

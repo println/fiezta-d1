@@ -4,7 +4,7 @@ import proto.media.fiezta.support.media.config.MediaDefaults
 import proto.media.fiezta.support.media.dto.MediaQueueDto
 import proto.media.fiezta.support.media.dto.QueueEntryDto
 import proto.media.fiezta.support.media.dto.QueueShape
-import proto.media.fiezta.hyflex.BrowserHistory
+import proto.media.hyflex.api.BrowserHistory
 
 object QueueResolution {
 

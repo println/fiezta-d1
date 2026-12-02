@@ -1,8 +1,8 @@
 import { adb, pidOf } from './adb.mjs';
 import { config } from './config.mjs';
 
-export async function pageSession(urlPattern = /youtube/) {
-  const pid = await pidOf();
+export async function pageSession(urlPattern = /youtube/, packageName = config.packageName) {
+  const pid = await pidOf(packageName);
   if (!pid) throw new Error('the app is not running');
   await adb('forward', `tcp:${config.devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`);
   const pages = await (await fetch(`http://127.0.0.1:${config.devtoolsPort}/json`)).json();
@@ -37,12 +37,12 @@ class PageSession {
     });
   }
 
-  evaluate(expression) {
+  evaluate(expression, { userGesture = false } = {}) {
     const id = this.nextId++;
     this.socket.send(JSON.stringify({
       id,
       method: 'Runtime.evaluate',
-      params: { expression, returnByValue: true, awaitPromise: true }
+      params: { expression, returnByValue: true, awaitPromise: true, userGesture }
     }));
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }

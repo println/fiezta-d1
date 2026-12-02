@@ -2,7 +2,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace "proto.media.fiezta.hyflex"
+    namespace "proto.media.hyflex"
     compileSdkVersion 36
     defaultConfig {
         minSdkVersion 23

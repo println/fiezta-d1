@@ -1,4 +1,4 @@
-package proto.media.fiezta.hyflex.navigation
+package proto.media.hyflex.navigation
 
 import proto.media.fiezta.support.search.testEngine
 import org.junit.Assert.assertEquals

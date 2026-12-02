@@ -55,8 +55,8 @@ pacote para o contrato que ele espera de fora.
 
 Nenhuma lib tem `if (isCar)`. Onde o ambiente muda o comportamento, o pacote define uma interface
 com implementação padrão vazia ou neutra (`HyflexGearhead` em `hyflex`) e quem quer
-comportamento de carro passa uma implementação concreta (`AndroidAutoHyflexGearhead`) — a lib
-nunca sabe que "carro" existe, só conhece a interface.
+comportamento de carro escolhe o perfil (`HyflexProfile.ANDROID_AUTO`), que monta por dentro a
+implementação concreta — a raiz da lib só conhece a interface.
 
 ## Testes
 

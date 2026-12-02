@@ -3,8 +3,8 @@ package proto.media.fiezta.features.domain.core.media
 import proto.media.fiezta.support.media.dto.MediaQueueDto
 import proto.media.fiezta.support.media.dto.QueueEntryDto
 import proto.media.fiezta.support.media.dto.QueueShape
-import proto.media.fiezta.hyflex.BrowserHistory
-import proto.media.fiezta.hyflex.HistoryEntry
+import proto.media.hyflex.api.BrowserHistory
+import proto.media.hyflex.api.HistoryEntry
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

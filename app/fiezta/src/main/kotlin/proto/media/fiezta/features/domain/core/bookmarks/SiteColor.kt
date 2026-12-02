@@ -1,7 +1,7 @@
 package proto.media.fiezta.features.domain.core.bookmarks
 
 import proto.media.fiezta.features.domain.core.settings.SettingsStorage
-import proto.media.fiezta.hyflex.navigation.HostName
+import proto.media.hyflex.navigation.HostName
 
 object SiteColor {
     private const val OPAQUE_ALPHA = 128

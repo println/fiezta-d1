@@ -1,4 +1,4 @@
--keep class proto.media.fiezta.hyflex.video.JavascriptCallback {
+-keep class proto.media.hyflex.media.fullscreen.JavascriptCallback {
     public *;
 }
 -keepclassmembers class * {

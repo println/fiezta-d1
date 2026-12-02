@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyflex media lab</title>
+<link rel="icon" href="/icon.png">
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+  video { width: 100%; height: 180px; background: #233; }
+</style>
+</head>
+<body>
+<h3>Media</h3>
+<video id="player" preload="auto" playsinline></video>
+<script>
+  var params = new URLSearchParams(location.search);
+  var player = document.getElementById('player');
+  player.src = params.get('src') || '/tone.wav';
+
+  if (params.has('session')) {
+    window.sessionCalls = [];
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Lab tone', artist: 'Hyflex lab', artwork: [{ src: '/art.png' }] });
+    ['nexttrack', 'previoustrack', 'seekforward', 'seekbackward'].forEach(function(action) {
+      navigator.mediaSession.setActionHandler(action, function() { window.sessionCalls.push(action); });
+    });
+    ['play', 'pause', 'seekto'].forEach(function(action) {
+      navigator.mediaSession.setActionHandler(action, function(details) {
+        window.sessionCalls.push(action);
+        if (action === 'play') player.play();
+        if (action === 'pause') player.pause();
+        if (action === 'seekto') player.currentTime = details.seekTime;
+      });
+    });
+  }
+</script>
+</body>
+</html>

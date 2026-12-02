@@ -1,2 +1,2 @@
-include ':fiezta', ':hyflex'
+include ':fiezta', ':hyflex', ':hyflex-sample'
 rootProject.name = 'fiezta'

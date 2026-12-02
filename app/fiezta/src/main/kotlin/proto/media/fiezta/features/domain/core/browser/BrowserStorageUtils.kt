@@ -3,7 +3,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
-import proto.media.fiezta.hyflex.navigation.HostName
+import proto.media.hyflex.navigation.HostName
 
 object BrowserStorageUtils {
 

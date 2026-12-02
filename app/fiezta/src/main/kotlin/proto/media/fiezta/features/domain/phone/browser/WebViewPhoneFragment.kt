@@ -40,10 +40,9 @@ import proto.media.fiezta.features.domain.phone.warnings.AppWarningRows
 import proto.media.fiezta.features.domain.phone.warnings.PhoneSetupProbe
 import proto.media.fiezta.features.domain.car.browser.CarCastUtils
 import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
-import proto.media.fiezta.hyflex.VideoWebView
-import proto.media.fiezta.hyflex.HyflexView
-import proto.media.fiezta.hyflex.HyflexChromeClient
-import proto.media.fiezta.hyflex.navigation.HostName
+import proto.media.hyflex.HyflexView
+import proto.media.hyflex.HyflexChromeClient
+import proto.media.hyflex.navigation.HostName
 import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.features.domain.core.browser.AutocompleteUtils
 import proto.media.fiezta.features.domain.core.browser.SearchSuggestClient
@@ -52,13 +51,12 @@ import proto.media.fiezta.support.plugins.model.PluginEnv
 import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.injection.PluginInjector
 import proto.media.fiezta.shared.plugins.AppPlugins
-import proto.media.fiezta.hyflex.HyflexConfig
-import proto.media.fiezta.hyflex.HyflexDelegate
-import proto.media.fiezta.hyflex.LoadingState
-import proto.media.fiezta.hyflex.HyflexListener
-import proto.media.fiezta.hyflex.document.DocumentStage
-import proto.media.fiezta.hyflex.navigation.NavigationFailure
-import proto.media.fiezta.hyflex.navigation.NavigationTransaction
+import proto.media.hyflex.api.LoadingState
+import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.pagescripts.DocumentStage
+import proto.media.hyflex.navigation.NavigationFailure
+import proto.media.hyflex.navigation.NavigationTransaction
+import proto.media.hyflex.navigation.UrlChangeKind
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.shared.plugins.AndroidPluginLog
 import proto.media.fiezta.shared.plugins.toPageStage
@@ -68,7 +66,7 @@ import proto.media.fiezta.shared.hyflex.AppHyflexTexts
 class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
 
     private val TAG = "WebViewPhoneFragment"
-    private lateinit var browser: HyflexView<VideoWebView>
+    private lateinit var browser: HyflexView
     private val webView: View
         get() = browser.screenView!!
     private lateinit var pluginInjector: PluginInjector
@@ -144,14 +142,12 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         val pluginSource = AppPlugins.source(requireActivity())
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
-        browser = HyflexView(
-            context = requireContext(),
-            config = HyflexConfig.phone { query -> googleSearchEngine.searchUrl(query) },
-            host = AppHyflexHost(requireContext()) { blockedCount.incrementAndGet() },
-            texts = AppHyflexTexts(requireContext()),
-            delegate = object : HyflexDelegate {},
-            webViewFactory = { context -> VideoWebView(context) }
-        )
+        browser = HyflexView(requireContext()).apply {
+            searchUrl = { query -> googleSearchEngine.searchUrl(query) }
+            allowUniversalFileAccess = true
+            host = AppHyflexHost(requireContext()) { blockedCount.incrementAndGet() }
+            texts = AppHyflexTexts(requireContext())
+        }
         browser.observe(browserListener)
         browser.attach(view.findViewById(R.id.web_view_slot), requireActivity())
         webView.id = R.id.web_view
@@ -593,6 +589,12 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
             ) {
                 browser.flushCookies()
             }
+        }
+
+        override fun onUrlChanged(url: String, kind: UrlChangeKind) {
+            if ("about:blank" == url || editText.hasFocus()) return
+            editText.setText(url)
+            updateShieldIcon(url, pageHadError)
         }
 
         override fun onNavigationFailed(transaction: NavigationTransaction, failure: NavigationFailure) {

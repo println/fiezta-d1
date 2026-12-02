@@ -1,6 +1,6 @@
 (function() {
   var documentId = '__DOCUMENT_ID__';
-  if (window.__hyflexDocument === documentId) { return; }
+  if (location.protocol === 'chrome-error:' || window.__hyflexDocument === documentId) { return; }
   window.__hyflexDocument = documentId;
 
   var IDLE_QUIET_MILLIS = 400;
@@ -12,13 +12,13 @@
   function report(stage) {
     if (!bridge || (stage !== 'route' && reported[stage])) { return; }
     reported[stage] = true;
-    try { bridge.onStage(documentId, stage); } catch (e) {}
+    try { bridge.onStage(documentId, stage, location.href); } catch (e) {}
   }
 
   function trackReadyState() {
     var state = document.readyState;
     if (state === 'interactive' || state === 'complete') { report('domReady'); startIdleWatch(); }
-    if (state === 'complete') { report('loaded'); }
+    if (state === 'complete') { report('loaded'); publishMediaState(); }
   }
 
   var idleTimer = null;
@@ -43,6 +43,10 @@
   }
 
   function hookRoutes() {
+    if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+      window.navigation.addEventListener('currententrychange', function() { report('route'); });
+      return;
+    }
     ['pushState', 'replaceState'].forEach(function(name) {
       var original = history[name];
       history[name] = function() {
@@ -91,11 +95,14 @@
     }
   };
 
-  var mediaActionHandlers = {};
-  if (navigator.mediaSession && navigator.mediaSession.setActionHandler) {
+  var mediaActionHandlers = window.__hyflexMediaHandlers || {};
+  window.__hyflexOnMediaSessionChange = function() { publishMediaState(); };
+
+  if (!window.__hyflexMediaHandlers && navigator.mediaSession && navigator.mediaSession.setActionHandler) {
     var originalSetActionHandler = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
     navigator.mediaSession.setActionHandler = function(action, handler) {
       if (handler) { mediaActionHandlers[action] = handler; } else { delete mediaActionHandlers[action]; }
+      publishMediaState();
       return originalSetActionHandler(action, handler);
     };
   }
@@ -107,12 +114,15 @@
     function area(media) { var rect = media.getBoundingClientRect(); return rect.width * rect.height; }
     function audible(media) { return !media.paused && !media.muted && media.volume > 0; }
     function largest(list) { return list.reduce(function(best, media) { return (!best || area(media) > area(best)) ? media : best; }, null); }
-    var elected = largest(all.filter(audible)) || largest(all.filter(function(media) { return media.readyState > 0; }));
+    var elected = largest(all.filter(audible)) ||
+      largest(all.filter(function(media) { return media.readyState > 0; })) ||
+      largest(all.filter(function(media) { return media.currentSrc || media.src; }));
     window.__hyflexActiveMedia = elected;
     return elected;
   }
 
   window.__hyflexMedia = {
+    element: electMedia,
     play: function() {
       var handler = mediaActionHandlers.play;
       if (handler) { handler(); return; }
@@ -132,8 +142,24 @@
       if (media) { media.currentTime = seconds; }
     },
     seekBy: function(seconds) {
+      var handler = mediaActionHandlers[seconds < 0 ? 'seekbackward' : 'seekforward'];
+      if (handler) { handler({ action: seconds < 0 ? 'seekbackward' : 'seekforward', seekOffset: Math.abs(seconds) }); return; }
       var media = electMedia();
-      window.__hyflexMedia.seekTo((media ? media.currentTime : 0) + seconds);
+      window.__hyflexMedia.seekTo(Math.max(0, (media ? media.currentTime : 0) + seconds));
+    },
+    stop: function() {
+      var handler = mediaActionHandlers.stop;
+      if (handler) { handler(); return; }
+      var media = electMedia();
+      if (media) { media.pause(); media.currentTime = 0; }
+    },
+    nextTrack: function() {
+      var handler = mediaActionHandlers.nexttrack;
+      if (handler) { handler(); }
+    },
+    previousTrack: function() {
+      var handler = mediaActionHandlers.previoustrack;
+      if (handler) { handler(); }
     },
     markInterrupted: function() {
       window.__hyflexInterrupted = true;
@@ -152,7 +178,7 @@
     }
   };
 
-  var MEDIA_EVENTS = ['emptied', 'loadstart', 'loadedmetadata', 'seeked', 'waiting', 'playing', 'pause', 'ended', 'timeupdate'];
+  var MEDIA_EVENTS = ['emptied', 'loadstart', 'loadedmetadata', 'seeked', 'waiting', 'playing', 'pause', 'ended', 'timeupdate', 'canplay'];
   var TIME_UPDATE_INTERVAL_MILLIS = 2000;
   var lastTimeUpdate = 0;
 
@@ -165,6 +191,67 @@
       lastTimeUpdate = now;
     }
     try { bridge.onMediaEvent(documentId, event.type, media.currentTime || 0); } catch (e) {}
+    publishMediaState(event.type === 'seeked');
+  }
+
+  var ELEMENT_ACTIONS = ['play', 'pause', 'stop', 'seekto', 'seekbackward', 'seekforward'];
+  var lastMediaKey = null;
+  var lastPositionReport = 0;
+
+  function presenceOf(media) {
+    if (!media) { return 'none'; }
+    if (media.tagName === 'VIDEO' && (media.videoWidth > 0 || media.readyState === 0)) { return 'video'; }
+    return 'audio';
+  }
+
+  function playbackOf(media) {
+    if (!media) { return 'idle'; }
+    if (media.ended) { return 'ended'; }
+    if (!media.paused) { return media.readyState < 3 ? 'buffering' : 'playing'; }
+    return media.readyState === 0 && media.networkState === 2 ? 'loading' : 'paused';
+  }
+
+  function absoluteUrl(address) {
+    try { return new URL(address, location.href).href; } catch (e) { return ''; }
+  }
+
+  function pageIcon() {
+    var icon = document.querySelector('link[rel~="icon"]');
+    return icon ? icon.href : '';
+  }
+
+  function mediaSnapshot() {
+    var media = electMedia();
+    var metadata = (navigator.mediaSession && navigator.mediaSession.metadata) || {};
+    var artwork = metadata.artwork && metadata.artwork.length ? absoluteUrl(metadata.artwork[metadata.artwork.length - 1].src) : '';
+    var actions = media ? ELEMENT_ACTIONS.slice() : [];
+    Object.keys(mediaActionHandlers).forEach(function(action) { if (actions.indexOf(action) < 0) { actions.push(action); } });
+    return {
+      presence: presenceOf(media),
+      playback: playbackOf(media),
+      position: media ? media.currentTime || 0 : 0,
+      duration: media && media.duration > 0 ? media.duration : -1,
+      title: metadata.title || document.title || '',
+      artist: metadata.artist || location.host,
+      album: metadata.album || '',
+      artwork: artwork || pageIcon(),
+      actions: actions.join(',')
+    };
+  }
+
+  function publishMediaState(positionChanged) {
+    if (!bridge || !bridge.onMediaState) { return; }
+    var state = mediaSnapshot();
+    var key = [state.presence, state.playback, state.duration, state.title, state.artist, state.album, state.artwork, state.actions].join('|');
+    var now = Date.now();
+    var positionDue = state.playback === 'playing' && now - lastPositionReport >= TIME_UPDATE_INTERVAL_MILLIS;
+    if (key === lastMediaKey && !positionDue && !positionChanged) { return; }
+    lastMediaKey = key;
+    lastPositionReport = now;
+    try {
+      bridge.onMediaState(documentId, state.presence, state.playback, state.position, state.duration,
+        state.title, state.artist, state.album, state.artwork, state.actions);
+    } catch (e) {}
   }
 
   MEDIA_EVENTS.forEach(function(name) { document.addEventListener(name, reportMedia, true); });
@@ -188,6 +275,72 @@
   }
 
   ['waiting', 'progress'].forEach(function(name) { document.addEventListener(name, skipGapAhead, true); });
+
+  var KEYBOARD_SETTLE_MILLIS = 500;
+
+  function isTextInput(element) {
+    return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
+  }
+
+  function fullScreenUnavailable() {
+    if (window.nativecallbacks) { window.nativecallbacks.onFullScreenUnavailable(); }
+  }
+
+  function fullScreenTarget() {
+    function area(video) { var rect = video.getBoundingClientRect(); return rect.width * rect.height; }
+    function playable(video) { return area(video) > 0 && video.readyState > 0; }
+    function largest(list) { return list.reduce(function(best, video) { return (!best || area(video) > area(best)) ? video : best; }, null); }
+    var active = electMedia();
+    if (active && active.tagName === 'VIDEO' && playable(active)) { return active; }
+    var all = Array.prototype.slice.call(document.querySelectorAll('video'));
+    return largest(all.filter(function(video) { return !video.paused && playable(video); })) || largest(all.filter(playable));
+  }
+
+  window.__hyflexPage = {
+    showKeyboardIfInput: function() {
+      setTimeout(function() {
+        var element = document.activeElement;
+        if (!window.nativecallbacks || !element) { return; }
+        if (isTextInput(element)) {
+          window.nativecallbacks.showKeyboard(element.value);
+        } else if (element.getAttribute('contenteditable') === 'true') {
+          window.nativecallbacks.showKeyboard(element.innerText);
+        }
+      }, KEYBOARD_SETTLE_MILLIS);
+    },
+    enterText: function(text) {
+      var element = document.activeElement;
+      if (!element) { return; }
+      if (element.isContentEditable) { element.innerText = text; } else { element.value = text; }
+      element.dispatchEvent(new Event('change'));
+    },
+    sendEnter: function() {
+      var element = document.activeElement;
+      if (!element) { return; }
+      var options = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
+      element.dispatchEvent(new KeyboardEvent('keydown', options));
+      element.dispatchEvent(new KeyboardEvent('keyup', options));
+    },
+    scrollActiveElementIntoView: function() {
+      setTimeout(function() {
+        var element = document.activeElement;
+        if (!element) { return; }
+        var top = element.getBoundingClientRect().top + window.pageYOffset;
+        window.scrollTo(0, top - window.innerHeight / 2);
+      }, KEYBOARD_SETTLE_MILLIS);
+    },
+    setAspectRatio: function(mode) {
+      var media = electMedia();
+      if (media) { media.style.objectFit = mode; }
+    },
+    requestFullScreen: function() {
+      var target = fullScreenTarget();
+      var request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+      if (!request) { fullScreenUnavailable(); return; }
+      var result = request.call(target);
+      if (result && result.catch) { result.catch(fullScreenUnavailable); }
+    }
+  };
 
   hookRoutes();
   trackReadyState();

@@ -51,8 +51,8 @@ import android.view.ViewTreeObserver
 import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
-import proto.media.fiezta.hyflex.speech.PageSpeechErrors
-import proto.media.fiezta.hyflex.speech.PageSpeechRecognizer
+import proto.media.hyflex.microphone.PageSpeechErrors
+import proto.media.hyflex.microphone.PageSpeechRecognizer
 import proto.media.fiezta.config.wiring.MyApplication
 import proto.media.fiezta.features.domain.core.media.OverlayKey
 import proto.media.fiezta.features.domain.core.media.AutoFullscreenFailures
@@ -88,8 +88,8 @@ import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.fiezta.support.media.contract.ClientHandle
 import proto.media.fiezta.support.media.contract.MediaClient
 import proto.media.fiezta.support.media.dto.MediaEventDto
-import proto.media.fiezta.hyflex.navigation.HostName
-import proto.media.fiezta.hyflex.HyflexChromeClient
+import proto.media.hyflex.navigation.HostName
+import proto.media.hyflex.HyflexChromeClient
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.support.system.DrmDiagnostics
 import io.realm.OrderedRealmCollectionChangeListener
@@ -1470,7 +1470,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         layoutParams.height =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 150f, resources.displayMetrics).toInt()
         webView.layoutParams = layoutParams
-        CarPlayer.browser.scrollActiveElementIntoView(true)
+        CarPlayer.browser.scrollActiveElementIntoView()
     }
 
     override fun onHideKeyboardFromJS() {
