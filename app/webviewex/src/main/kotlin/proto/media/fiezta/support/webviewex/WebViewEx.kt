@@ -12,10 +12,6 @@ import android.content.Context
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.http.SslError
 import android.os.Handler
 import android.os.Looper
@@ -71,6 +67,8 @@ import proto.media.fiezta.support.webviewex.navigation.SchemePolicy
 import proto.media.fiezta.support.webviewex.navigation.WindowAction
 import proto.media.fiezta.support.webviewex.navigation.WindowPolicy
 import proto.media.fiezta.support.webviewex.presentation.RenderMode
+import proto.media.fiezta.support.webviewex.recovery.FailureRecovery
+import proto.media.fiezta.support.webviewex.recovery.RecoveryHost
 
 class WebViewEx<W : VideoWebView>(
     context: Context,
@@ -94,9 +92,6 @@ class WebViewEx<W : VideoWebView>(
     private val lifecycle = DocumentLifecycle()
     private val externalHandler = ExternalSchemeHandler(appContext)
     private val allowsExternalApps = gearhead?.allowsExternalApps ?: true
-    private val errorPage = ErrorPageRenderer(
-        appContext, texts, gearhead?.errorPageStyle ?: ErrorPageStyle.DETAILED, ::onErrorAction
-    )
     private val bootstrapSource: String by lazy {
         appContext.assets.open(BOOTSTRAP_ASSET).bufferedReader().use { it.readText() }
     }
@@ -116,8 +111,8 @@ class WebViewEx<W : VideoWebView>(
         override fun onPageFinished(view: WebView, url: String?) = handlePageFinished(view, url)
         override fun onVisitedHistoryUpdated(url: String?, isReload: Boolean) = handleVisitedHistory(url, isReload)
         override fun onMainFrameError(url: String, errorCode: Int, description: String) =
-            handleMainFrameError(url, errorCode, description)
-        override fun onSslError(handler: SslErrorHandler, error: SslError) = handleSslError(handler, error)
+            failures.onMainFrameError(url, errorCode, description)
+        override fun onSslError(handler: SslErrorHandler, error: SslError) = failures.onSslError(handler, error)
         override fun shouldBlockRequest(url: String) = shouldBlock(url)
         override fun onMainFrameLink(url: String, isRedirect: Boolean, method: String) =
             handleMainFrameLink(url, isRedirect, method)
@@ -135,6 +130,24 @@ class WebViewEx<W : VideoWebView>(
 
     private val hooks = Hooks()
     private val historyNavigator = HistoryNavigator({ webView }, ::applyUserAgentFor, logPrefix)
+    private val failures = FailureRecovery(
+        appContext, texts, gearhead?.errorPageStyle ?: ErrorPageStyle.DETAILED, handler, tracker, schemeMemory,
+        recoveryPolicy, externalHandler, listeners, RecoveryBrowser(), logPrefix
+    )
+
+    private inner class RecoveryBrowser : RecoveryHost {
+        override val view: WebView? get() = webView
+        override fun start(
+            origin: NavigationOrigin,
+            input: String,
+            url: String,
+            schemeGuessed: Boolean,
+            fellBackToHttp: Boolean,
+            recoveryAttempts: Int
+        ) = this@WebViewEx.start(origin, input, url, schemeGuessed, fellBackToHttp, recoveryAttempts)
+        override fun goBack() = this@WebViewEx.goBack()
+        override fun publishLoading() = this@WebViewEx.publishLoading()
+    }
     private var webView: W? = null
     private var contextWrapper: MutableContextWrapper? = null
     private var container: ViewGroup? = null
@@ -142,13 +155,6 @@ class WebViewEx<W : VideoWebView>(
     private var currentDocumentIsError = false
     private var lastProgress = 0
     private var publishedLoading = LoadingState.IDLE
-    private var errorDocumentPending = false
-    private var failedTransaction: NavigationTransaction? = null
-    private var currentFailure: NavigationFailure? = null
-
-    private var pendingRecovery: Runnable? = null
-    private var networkCallback: ConnectivityManager.NetworkCallback? = null
-    private var networkWakeups = 0
     private val renderRecoveries = mutableListOf<Long>()
 
     private var lastAttachedWidth = 0
@@ -198,14 +204,13 @@ class WebViewEx<W : VideoWebView>(
         get() {
             val view = webView
             val pageUrl = view?.url
-            val current = tracker.current
             return BrowserSession(
                 url = pageUrl,
                 host = hostOf(pageUrl),
                 title = title,
                 isSecure = pageUrl != null && Scheme.of(pageUrl) == Scheme.HTTPS,
                 isLoading = loading.isLoading,
-                failure = currentFailure,
+                failure = failures.failure,
                 isErrorDocument = currentDocumentIsError
             )
         }
@@ -277,7 +282,7 @@ class WebViewEx<W : VideoWebView>(
 
     fun destroy() {
         val current = webView ?: return
-        cancelRecovery()
+        failures.reset()
         tracker.abort()
         (current.parent as? ViewGroup)?.removeView(current)
         gearhead?.onViewDestroyed(current)
@@ -287,10 +292,6 @@ class WebViewEx<W : VideoWebView>(
         contextWrapper = null
         currentHost = null
         currentDocumentIsError = false
-        errorDocumentPending = false
-        currentFailure = null
-        failedTransaction = null
-        errorPage.invalidate()
         lifecycle.begin()
         publishLoading()
     }
@@ -339,7 +340,7 @@ class WebViewEx<W : VideoWebView>(
     }
 
     fun stopLoading() {
-        cancelRecovery()
+        failures.cancel()
         tracker.abort()
         webView?.stopLoading()
         publishLoading()
@@ -495,9 +496,7 @@ class WebViewEx<W : VideoWebView>(
         headers: Map<String, String> = emptyMap()
     ): NavigationTransaction {
         val current = webView ?: createView(container?.context ?: appContext, loadInitial = false, onScreen = container != null)
-        cancelRecovery()
-        if (origin != NavigationOrigin.RECOVERY) networkWakeups = 0
-        currentFailure = null
+        failures.onNavigationStarting(origin)
         Log.d(TAG, "$logPrefix navigate[$origin] $url attempt=$recoveryAttempts")
         val transaction = tracker.begin(origin, input, url, "GET", schemeGuessed, fellBackToHttp, recoveryAttempts)
         applyUserAgentFor(url)
@@ -517,7 +516,7 @@ class WebViewEx<W : VideoWebView>(
         created.webViewClient = BrowserClients(hooks)
         created.webChromeClient = chrome
         created.addJavascriptInterface(DocumentBridge(::onDocumentStage, ::onMediaElementEvent), DocumentBridge.NAME)
-        created.addJavascriptInterface(errorPage.bridge, ErrorPageRenderer.BRIDGE_NAME)
+        created.addJavascriptInterface(failures.errorPage.bridge, ErrorPageRenderer.BRIDGE_NAME)
         created.addJavascriptInterface(PageSpeechBridge(::startPageSpeech, ::stopPageSpeech), PageSpeechScript.BRIDGE_NAME)
         bridges.forEach { (name, bridge) -> created.addJavascriptInterface(bridge, name) }
         applyUserAgentFor("")
@@ -613,8 +612,7 @@ class WebViewEx<W : VideoWebView>(
 
     private fun handlePageStarted(view: WebView, url: String?, favicon: Bitmap?) {
         val address = url ?: ""
-        if (errorDocumentPending) {
-            errorDocumentPending = false
+        if (failures.takeErrorDocumentPending()) {
             currentDocumentIsError = true
             lifecycle.begin()
             val transaction = tracker.current ?: tracker.begin(NavigationOrigin.PAGE, address, address)
@@ -623,7 +621,7 @@ class WebViewEx<W : VideoWebView>(
             return
         }
         currentDocumentIsError = false
-        errorPage.invalidate()
+        failures.errorPage.invalidate()
         val transaction = tracker.onPageStarted(address)
         currentHost = hostOf(address)
         val documentId = lifecycle.begin()
@@ -653,21 +651,6 @@ class WebViewEx<W : VideoWebView>(
 
     private fun handleVisitedHistory(url: String?, isReload: Boolean) {
         listeners.forEach { it.onVisitedHistoryUpdated(url, isReload, currentDocumentIsError) }
-    }
-
-    private fun handleMainFrameError(url: String, errorCode: Int, description: String) {
-        Log.w(TAG, "$logPrefix main frame error url=$url code=$errorCode desc=$description")
-        if (ABORT_MARKER in description) return
-        val transaction = tracker.mainFrameFailure(url) ?: return
-        val failure = NavigationFailure.classify(errorCode, description, isOnline())
-        handleFailure(transaction, failure, url, listOf("code $errorCode", description))
-    }
-
-    private fun handleSslError(handler: SslErrorHandler, error: SslError) {
-        Log.w(TAG, "$logPrefix SSL error ${error.primaryError} on ${error.url}")
-        handler.cancel()
-        val transaction = tracker.strictFailure(error.url) ?: return
-        handleFailure(transaction, NavigationFailure.SslError, error.url, listOf("ssl error ${error.primaryError}"))
     }
 
     private fun shouldBlock(url: String): Boolean {
@@ -798,148 +781,6 @@ class WebViewEx<W : VideoWebView>(
         listeners.forEach { it.onDocumentStage(stage, documentId, url) }
     }
 
-    private fun handleFailure(
-        transaction: NavigationTransaction,
-        failure: NavigationFailure,
-        failingUrl: String,
-        details: List<String>
-    ) {
-        val fallback = SchemePolicy.fallbackUrl(transaction, failure, schemeMemory.isPinnedToHttps(hostOf(failingUrl)))
-        if (fallback != null) {
-            listeners.forEach { it.onSchemeFallback(fallback, hostOf(fallback)) }
-            start(transaction.origin, transaction.input, fallback, schemeGuessed = true, fellBackToHttp = true)
-            return
-        }
-        failedTransaction = transaction
-        currentFailure = failure
-        Log.w(TAG, "$logPrefix navigation ${transaction.id} failed on $failingUrl: ${failure.kind} ${details.joinToString()}")
-        publishLoading()
-        listeners.forEach { it.onNavigationFailed(transaction, failure) }
-        val recovery = scheduleRecovery(transaction, failure)
-        showErrorPage(failingUrl, failure, offersHttpRetry(failingUrl, failure), details + failingUrl, recovery)
-    }
-
-    private fun showErrorPage(
-        failingUrl: String,
-        failure: NavigationFailure,
-        offersHttpRetry: Boolean,
-        details: List<String>,
-        recovery: ErrorPageRenderer.Recovery?
-    ) {
-        val current = webView ?: return
-        errorDocumentPending = true
-        errorPage.render(current, failingUrl, failure, offersHttpRetry, details, recovery)
-    }
-
-    private fun offersHttpRetry(url: String, failure: NavigationFailure): Boolean =
-        Scheme.of(url) == Scheme.HTTPS && (failure.isConnectionLevel || failure == NavigationFailure.Timeout)
-
-    private fun scheduleRecovery(transaction: NavigationTransaction, failure: NavigationFailure): ErrorPageRenderer.Recovery? {
-        val context = RecoveryPolicy.Context(
-            requestedUrlStillCurrent = tracker.current?.id == transaction.id,
-            viewAlive = webView != null,
-            online = isOnline(),
-            networkWakeups = networkWakeups
-        )
-        val decision = recoveryPolicy.decide(failure, transaction, context)
-        Log.d(TAG, "$logPrefix recovery for ${transaction.id}: $decision")
-        return when (decision) {
-            is RecoveryPolicy.Decision.RetryAfter -> {
-                val runnable = Runnable { replay(transaction, decision.attempt) }
-                pendingRecovery = runnable
-                handler.postDelayed(runnable, decision.millis)
-                ErrorPageRenderer.Recovery(decision.attempt, (decision.millis / 1000).toInt(), waitingForNetwork = false)
-            }
-            RecoveryPolicy.Decision.WaitForNetwork -> {
-                waitForNetwork(transaction)
-                ErrorPageRenderer.Recovery(transaction.recoveryAttempts, 0, waitingForNetwork = true)
-            }
-            is RecoveryPolicy.Decision.GiveUp -> null
-        }
-    }
-
-    private fun replay(transaction: NavigationTransaction, attempt: Int) {
-        pendingRecovery = null
-        if (webView == null || tracker.current?.id != transaction.id) return
-        start(
-            NavigationOrigin.RECOVERY, transaction.input, transaction.requestedUrl,
-            transaction.schemeGuessed, transaction.fellBackToHttp, attempt
-        )
-    }
-
-    private fun waitForNetwork(transaction: NavigationTransaction) {
-        if (networkCallback != null) return
-        val manager = appContext.getSystemService(ConnectivityManager::class.java) ?: return
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                handler.post {
-                    stopWatchingNetwork()
-                    networkWakeups++
-                    replay(transaction, 0)
-                }
-            }
-        }
-        networkCallback = callback
-        try {
-            manager.registerNetworkCallback(
-                NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),
-                callback
-            )
-        } catch (e: SecurityException) {
-            Log.w(TAG, "$logPrefix Cannot watch the network", e)
-            networkCallback = null
-        }
-    }
-
-    private fun stopWatchingNetwork() {
-        val callback = networkCallback ?: return
-        networkCallback = null
-        try {
-            appContext.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback)
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "$logPrefix Network callback was already gone", e)
-        }
-    }
-
-    private fun cancelRecovery() {
-        pendingRecovery?.let(handler::removeCallbacks)
-        pendingRecovery = null
-        stopWatchingNetwork()
-    }
-
-    private fun isOnline(): Boolean = try {
-        val manager = appContext.getSystemService(ConnectivityManager::class.java)
-        val network = manager?.activeNetwork
-        when {
-            manager == null -> true
-            network == null -> false
-            else -> manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        }
-    } catch (e: SecurityException) {
-        true
-    }
-
-    private fun onErrorAction(action: ErrorAction) {
-        val failed = failedTransaction ?: return
-        when (action) {
-            ErrorAction.RETRY -> start(
-                NavigationOrigin.RETRY, failed.input, failed.requestedUrl,
-                failed.schemeGuessed, failed.fellBackToHttp
-            )
-            ErrorAction.RETRY_HTTP -> start(
-                NavigationOrigin.RETRY, failed.input,
-                Scheme.HTTP.prefix + failed.requestedUrl.removePrefix(Scheme.HTTPS.prefix),
-                schemeGuessed = true, fellBackToHttp = true
-            )
-            ErrorAction.GO_BACK -> goBack()
-            ErrorAction.OPEN_EXTERNALLY -> externalHandler.openInSystemBrowser(failed.requestedUrl)
-            ErrorAction.CANCEL_RECOVERY -> {
-                cancelRecovery()
-                webView?.let { errorPage.updateRecovery(it, null, offersHttpRetry(failed.requestedUrl, currentFailure ?: return)) }
-            }
-        }
-    }
-
     private fun recoverFromRenderProcessGone(gone: WebView) {
         if (gone !== webView) return
         val response = delegate.onRenderProcessGone()
@@ -972,7 +813,6 @@ class WebViewEx<W : VideoWebView>(
         }
 
         private const val TAG = "WebViewEx"
-        private const val ABORT_MARKER = "ERR_ABORTED"
         private const val BLANK = "about:blank"
         private const val BOOTSTRAP_ASSET = "webviewex/bootstrap.js"
         private const val SPEECH_ASSET = "webviewex/speech.js"
