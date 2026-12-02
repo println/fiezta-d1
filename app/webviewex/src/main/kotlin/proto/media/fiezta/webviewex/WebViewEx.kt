@@ -25,9 +25,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CopyOnWriteArrayList
@@ -41,7 +39,7 @@ import proto.media.fiezta.webviewex.external.ExternalSchemeHandler
 import proto.media.fiezta.webviewex.external.ExternalFollowUp
 import proto.media.fiezta.webviewex.external.ExternalSchemePolicy
 import proto.media.fiezta.webviewex.external.FallbackTarget
-import proto.media.fiezta.webviewex.external.UrlKind
+import proto.media.fiezta.webviewex.external.PopupsAndExternalApps
 import proto.media.fiezta.webviewex.gearhead.GuardAction
 import proto.media.fiezta.webviewex.gearhead.ObservedCommandKind
 import proto.media.fiezta.webviewex.gearhead.PlaybackSnapshot
@@ -54,7 +52,6 @@ import proto.media.fiezta.webviewex.media.MediaElementEvent
 import proto.media.fiezta.webviewex.media.MediaSessionCommands
 import proto.media.fiezta.webviewex.navigation.AddressResolver
 import proto.media.fiezta.webviewex.navigation.HostName
-import proto.media.fiezta.webviewex.navigation.NavigationFailure
 import proto.media.fiezta.webviewex.navigation.NavigationOrigin
 import proto.media.fiezta.webviewex.navigation.NavigationState
 import proto.media.fiezta.webviewex.navigation.NavigationTracker
@@ -64,8 +61,6 @@ import proto.media.fiezta.webviewex.navigation.RecoveryPolicy
 import proto.media.fiezta.webviewex.navigation.Scheme
 import proto.media.fiezta.webviewex.navigation.SchemeMemory
 import proto.media.fiezta.webviewex.navigation.SchemePolicy
-import proto.media.fiezta.webviewex.navigation.WindowAction
-import proto.media.fiezta.webviewex.navigation.WindowPolicy
 import proto.media.fiezta.webviewex.presentation.RenderMode
 import proto.media.fiezta.webviewex.recovery.FailureRecovery
 import proto.media.fiezta.webviewex.recovery.RecoveryHost
@@ -91,7 +86,9 @@ class WebViewEx<W : VideoWebView>(
     private val tracker = NavigationTracker()
     private val lifecycle = DocumentLifecycle()
     private val externalHandler = ExternalSchemeHandler(appContext)
-    private val allowsExternalApps = gearhead?.allowsExternalApps ?: true
+    private val externalApps = PopupsAndExternalApps(
+        appContext, handler, externalHandler, config.windowMode, gearhead?.allowsExternalApps ?: true, listeners
+    ) { url -> open(url) }
     private val bootstrapSource: String by lazy {
         appContext.assets.open(BOOTSTRAP_ASSET).bufferedReader().use { it.readText() }
     }
@@ -123,7 +120,7 @@ class WebViewEx<W : VideoWebView>(
             if (!currentDocumentIsError) listeners.forEach { it.onIconReceived(url, icon) }
         }
         override fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message) =
-            handleCreateWindow(view, isUserGesture, resultMsg)
+            externalApps.createWindow(isUserGesture, resultMsg)
     }
 
     private val logPrefix = "[${config.name}]"
@@ -661,8 +658,8 @@ class WebViewEx<W : VideoWebView>(
 
     private fun handleMainFrameLink(url: String, isRedirect: Boolean, method: String): Boolean {
         listeners.forEach { it.onMainFrameRequested(url) }
-        if (ExternalSchemePolicy.classify(url) != UrlKind.WEB) {
-            handleExternal(url)
+        if (externalApps.isExternal(url)) {
+            externalApps.openExternal(url)
             return true
         }
         if (isRedirect) {
@@ -694,67 +691,6 @@ class WebViewEx<W : VideoWebView>(
         Log.d(TAG, "$logPrefix loading=${state.isLoading} progress=${state.progress}")
         listeners.forEach { it.onLoadingChanged(state) }
     }
-
-    private fun handleCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message): Boolean {
-        if (WindowPolicy.decide(config.windowMode, isUserGesture) == WindowAction.DENY) return false
-        val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
-        val popup = WebView(appContext)
-        popup.webViewClient = PopupClient(popup)
-        transport.webView = popup
-        resultMsg.sendToTarget()
-        return true
-    }
-
-    private inner class PopupClient(private val popup: WebView) : WebViewClient() {
-        private var delivered = false
-
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-            deliver(request.url.toString())
-            return true
-        }
-
-        private fun handlePageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-            deliver(url)
-            view.stopLoading()
-        }
-
-        private fun deliver(url: String?) {
-            if (delivered || url.isNullOrBlank() || url == BLANK) return
-            delivered = true
-            handler.post {
-                openFromPopup(url)
-                popup.destroy()
-            }
-        }
-    }
-
-    private fun openFromPopup(url: String) {
-        when {
-            ExternalSchemePolicy.isWebUrl(url) -> open(url)
-            ExternalSchemePolicy.classify(url) != UrlKind.WEB -> handleExternal(url)
-        }
-    }
-
-    private fun handleExternal(url: String) {
-        if (!allowsExternalApps) {
-            listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.UnsupportedScheme) }
-            return
-        }
-        launchExternal(url, FallbackTarget.PAGE)
-    }
-
-    private fun launchExternal(url: String, fallbackTarget: FallbackTarget) {
-        when (val next = ExternalSchemePolicy.followUp(externalHandler.handle(url), fallbackTarget)) {
-            ExternalFollowUp.None -> Unit
-            ExternalFollowUp.AppMissing -> notifyAppMissing(url)
-            is ExternalFollowUp.LoadInPage -> open(next.url)
-            is ExternalFollowUp.OpenInSystemBrowser ->
-                if (!externalHandler.openInSystemBrowser(next.url)) notifyAppMissing(url)
-        }
-    }
-
-    private fun notifyAppMissing(url: String) =
-        listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.AppNotInstalled) }
 
     private fun onMediaElementEvent(documentId: String, event: MediaElementEvent, positionSeconds: Double) {
         if (documentId != lifecycle.documentId) return
@@ -813,7 +749,6 @@ class WebViewEx<W : VideoWebView>(
         }
 
         private const val TAG = "WebViewEx"
-        private const val BLANK = "about:blank"
         private const val BOOTSTRAP_ASSET = "webviewex/bootstrap.js"
         private const val SPEECH_ASSET = "webviewex/speech.js"
         private const val DOCUMENT_ID_PLACEHOLDER = "__DOCUMENT_ID__"
