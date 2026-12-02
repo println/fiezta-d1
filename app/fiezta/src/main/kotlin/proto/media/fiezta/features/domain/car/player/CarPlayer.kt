@@ -8,7 +8,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
-import android.view.ViewGroup
 import proto.media.fiezta.R
 import proto.media.fiezta.features.domain.car.app.CarScreenLauncher
 import proto.media.fiezta.features.domain.car.settings.showCarToast
@@ -30,8 +29,9 @@ import proto.media.fiezta.shared.plugins.PluginHandlersBridge
 import proto.media.fiezta.shared.plugins.toPageStage
 import proto.media.fiezta.shared.plugins.toPageVisibility
 import proto.media.fiezta.shared.search.SearchEngineSource
-import proto.media.fiezta.shared.hyflex.AppHyflexHost
+import proto.media.fiezta.shared.hyflex.AppHyflexPolicy
 import proto.media.fiezta.shared.hyflex.AppHyflexTexts
+import proto.media.fiezta.shared.hyflex.appHyflexTheme
 import proto.media.fiezta.support.media.contract.MediaRenderer
 import proto.media.fiezta.support.media.dto.MediaAction
 import proto.media.fiezta.support.media.dto.MediaCommandDto
@@ -53,10 +53,13 @@ import proto.media.fiezta.support.plugins.voice.VoiceLanding
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.api.LoadingState
 import proto.media.hyflex.api.RenderGoneResponse
+import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
 import proto.media.hyflex.microphone.PageSpeechRecognizer
-import proto.media.hyflex.api.HyflexDelegate
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.BrowserListener
+import proto.media.hyflex.api.MediaListener
+import proto.media.hyflex.api.NavigationListener
+import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.pagescripts.DocumentStage
 import proto.media.hyflex.api.HyflexProfile
 import proto.media.hyflex.api.ObservedCommandKind
@@ -67,9 +70,9 @@ import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind
 import proto.media.hyflex.rendering.RenderMode
-import proto.media.hyflex.media.fullscreen.JavascriptCallback
+import proto.media.hyflex.media.fullscreen.PageCallbacks
 
-object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks, PlaybackSession.Host, MediaRenderer {
+object CarPlayer : PageCallbacks.JSCallbacks, MediaControlBridge.Callbacks, PlaybackSession.Host, MediaRenderer {
 
     interface UiCallbacks {
         fun onShowKeyboardFromJS(oldText: String)
@@ -126,13 +129,14 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     private lateinit var mediaSession: MediaSession
     private val handler = Handler(Looper.getMainLooper())
 
-    lateinit var browser: HyflexView
+    lateinit var browser: HyflexBrowser
+    private var screen: HyflexView? = null
         private set
     private lateinit var pluginInjector: PluginInjector
     private var resumeAfterRenderProcessGone = false
     private val plugins: PluginSource by lazy {
         AppPlugins.source(appContext).also { source ->
-            source.addStackListener { browser.url?.let { pluginInjector.onStackChanged(it) } }
+            source.addStackListener { browser.navigation.url?.let { pluginInjector.onStackChanged(it) } }
         }
     }
     private var ui: UiCallbacks = NullUiCallbacks
@@ -198,13 +202,13 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         get() = mediaSession.state.audible
 
     val host: String?
-        get() = browser.session.host
+        get() = browser.navigation.session.host
 
     val isScreenAttached: Boolean
         get() = browser.isAttached
 
     private val currentPlayback: PlaybackSnapshot
-        get() = browser.playback
+        get() = browser.media.playback
 
     fun bind(context: Context, server: MediaServer) {
         appContext = context.applicationContext
@@ -223,7 +227,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun syncLoadingIndicator() {
-        ui.onPageLoadingChanged(browser.loading.isLoading)
+        ui.onPageLoadingChanged(browser.navigation.loading.isLoading)
     }
 
     private fun availability() = when {
@@ -246,10 +250,11 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         mediaSession.report(RendererEventDto.QueueRead(queue))
     }
 
-    fun attach(container: ViewGroup, activity: Context, ui: UiCallbacks) {
+    fun attach(screen: HyflexView, activity: Context, ui: UiCallbacks) {
         PlaybackBrowserService.onCarEntered(activity)
         handler.removeCallbacks(destroyWhenIdle)
-        browser.attach(container, activity)
+        screen.attach(browser, activity)
+        this.screen = screen
         this.ui = ui
         syncLoadingIndicator()
         Log.d(TAG, "attach")
@@ -258,11 +263,11 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     fun detach() {
         val hadView = browser.hasView
         ui = NullUiCallbacks
-        if (browser.isVideoFullscreen()) {
-            browser.exitFullScreen()
+        if (browser.page.isVideoFullscreen()) {
+            browser.page.exitFullScreen()
         }
-        browser.unbindVideoChrome()
-        browser.detach()
+        screen?.detach()
+        screen = null
         if (!hadView) return
         saveState()
         scheduleIdleDestroy()
@@ -292,7 +297,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         handler.removeCallbacks(saveWhilePlaying)
         handler.removeCallbacks(giveUpPendingPlay)
         saveState()
-        browser.flushCookies()
+        browser.page.flushCookies()
     }
 
     private fun resetAfterViewDestroyed() {
@@ -315,13 +320,16 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun createBrowser() {
-        browser = HyflexView(appContext, HyflexProfile.ANDROID_AUTO).apply {
+        browser = HyflexBrowser(appContext, HyflexProfile.ANDROID_AUTO).apply {
             searchUrl = { query -> carSearchUrl(query) }
-            host = AppHyflexHost(appContext)
+            policy = browserPolicy
             texts = AppHyflexTexts(appContext)
-            delegate = browserDelegate
+            theme = appHyflexTheme(appContext)
         }
-        browser.observe(browserListener)
+        browser.addListener(browserListener)
+        browser.navigation.addListener(browserListener)
+        browser.page.addListener(browserListener)
+        browser.media.addListener(browserListener)
         pluginInjector = PluginInjector(
             evaluate = browser.scripts::evaluate,
             source = plugins,
@@ -339,9 +347,9 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             log = AndroidPluginLog("PluginInjector")
         )
         pluginInjector.voiceSearchProgressListener = ::onVoiceSearchProgress
-        browser.addBridge(JAVASCRIPT_INTERFACE, JavascriptCallback(this))
-        browser.addBridge(MEDIA_CONTROL_INTERFACE, MediaControlBridge(this))
-        browser.addBridge(
+        browser.scripts.addBridge(JAVASCRIPT_INTERFACE, PageCallbacks(this))
+        browser.scripts.addBridge(MEDIA_CONTROL_INTERFACE, MediaControlBridge(this))
+        browser.scripts.addBridge(
             PLUGIN_HANDLERS_INTERFACE,
             PluginHandlersBridge(pluginInjector, ::toast, ::feedback)
         )
@@ -349,10 +357,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
 
     private fun carSearchUrl(query: String): String {
         val engines = searchEngines ?: error("Search engines are not configured")
-        return engines.forUrl(browser.url).searchUrl(query)
+        return engines.forUrl(browser.navigation.url).searchUrl(query)
     }
 
-    private val browserDelegate = object : HyflexDelegate {
+    private val browserPolicy = object : AppHyflexPolicy(appContext) {
         override fun initialUrl(): String = this@CarPlayer.initialUrl()
 
         override fun fallbackUrl(): String = SettingsUtils.getHomeUrl(appContext)
@@ -374,7 +382,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         }
     }
 
-    private val browserListener = object : HyflexListener {
+    private val browserListener = object : NavigationListener, PageListener, MediaListener, BrowserListener {
         override fun onViewCreated() {
             positionRestorePending = true
             publishAvailability()
@@ -410,14 +418,14 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             if (isErrorDocument) return
             if (url != null) stateStore.saveUrl(url)
             BrowserStorageUtils.recordHost(appContext, url)
-            browser.observeMedia()
+            browser.media.observe()
             publishHistoryQueue()
             if (pendingPlay) armGiveUpPendingPlay()
             if (url != null && (url.contains("accounts.google.com") ||
                     url.contains("youtube.com") ||
                     url.contains("google.com"))
             ) {
-                browser.flushCookies()
+                browser.page.flushCookies()
             }
         }
 
@@ -457,7 +465,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun toast(text: String) {
-        browser.screenView?.let { showCarToast(it, text) }
+        screen?.pageView?.let { showCarToast(it, text) }
     }
 
     private fun feedback(defaultText: String) {
@@ -471,7 +479,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     fun saveState() {
-        val session = browser.session
+        val session = browser.navigation.session
         val url = session.url?.takeUnless { session.isErrorDocument } ?: return
         stateStore.saveUrl(url)
         val positionBelongsToPage = lastPositionUrl == url && !positionRestorePending
@@ -504,13 +512,13 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         pluginInjector.dispatch(event, argument)
 
     override fun onVideoElementDiscovered() {
-        browser.evaluateJavascript(plugins.runtime())
-        val savedSeconds = stateStore.takeVideoTimeFor(browser.url)
-        Log.d(TAG, "video discovered at ${browser.url}, restoring ${savedSeconds ?: "nothing"}")
-        savedSeconds?.let { browser.mediaSeekTo(it) }
+        browser.scripts.evaluate(plugins.runtime())
+        val savedSeconds = stateStore.takeVideoTimeFor(browser.navigation.url)
+        Log.d(TAG, "video discovered at ${browser.navigation.url}, restoring ${savedSeconds ?: "nothing"}")
+        savedSeconds?.let { browser.media.seekTo(it) }
         positionRestorePending = false
         if (pendingPlay) {
-            browser.mediaPlay()
+            browser.media.play()
         }
         ui.onVideoElementDiscovered()
     }
@@ -671,7 +679,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     override fun admits(command: MediaCommandDto, caller: String): Boolean {
         commandAdmittedWithOrigin = null
         val kind = observedKind(command) ?: return true
-        val admitted = browser.observeCommand(kind, caller)
+        val admitted = browser.media.observeCommand(kind, caller)
         if (admitted) commandAdmittedWithOrigin = command
         return admitted
     }
@@ -688,7 +696,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             commandAdmittedWithOrigin = null
             return
         }
-        observedKind(command)?.let { browser.observeCommand(it, APP_ORIGIN) }
+        observedKind(command)?.let { browser.media.observeCommand(it, APP_ORIGIN) }
     }
 
     override fun execute(command: MediaCommandDto) {
@@ -717,10 +725,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         }
         if (dispatch(CarEvent.PLAY)) return
         if (pageHasMedia()) {
-            browser.mediaPlay()
+            browser.media.play()
             return
         }
-        if (pageLoadingComplete) browser.reload()
+        if (pageLoadingComplete) browser.navigation.reload()
     }
 
     private fun pause() {
@@ -729,10 +737,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         if (!browser.hasView) return
         if (dispatch(CarEvent.PAUSE)) return
         if (pageHasMedia()) {
-            browser.mediaPause()
+            browser.media.pause()
             return
         }
-        browser.stopLoading()
+        browser.navigation.stop()
     }
 
     private fun stop() {
@@ -781,28 +789,28 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
 
     private fun fastForward() {
         if (!browser.hasView) return
-        if (!dispatch(CarEvent.NEXT_LONG_PRESS)) browser.mediaSeekBy(10)
+        if (!dispatch(CarEvent.NEXT_LONG_PRESS)) browser.media.seekBy(10)
     }
 
     private fun rewind() {
         if (!browser.hasView) return
-        if (!dispatch(CarEvent.PREVIOUS_LONG_PRESS)) browser.mediaSeekBy(-10)
+        if (!dispatch(CarEvent.PREVIOUS_LONG_PRESS)) browser.media.seekBy(-10)
     }
 
     private fun seekTo(positionMillis: Long) {
         if (!browser.hasView) return
         val seconds = (positionMillis / 1000).toInt()
         if (dispatch(CarEvent.SEEK_TO, seconds.toString())) return
-        browser.mediaSeekTo(seconds)
+        browser.media.seekTo(seconds)
     }
 
     private fun restart() {
         if (!browser.hasView) return
         if (dispatch(CarEvent.RESTART)) return
         if (pageHasMedia()) {
-            browser.mediaSeekTo(0)
+            browser.media.seekTo(0)
         } else {
-            browser.reload()
+            browser.navigation.reload()
         }
     }
 
@@ -810,10 +818,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         if (!browser.hasView) return
         if (id < 0) {
             if (id == previousPageId()) {
-                browser.goBack()
+                browser.navigation.goBack()
                 return
             }
-            recentlyPlayed.pageUrlFor(id)?.let { browser.open(it) }
+            recentlyPlayed.pageUrlFor(id)?.let { browser.navigation.open(it) }
             return
         }
         if (mediaSession.state.queue.shape == QueueShape.NONE) {
@@ -827,7 +835,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
 
     private fun browsingHistory(): MediaQueueDto {
         if (!browser.hasView) return MediaQueueDto.EMPTY
-        val history = QueueResolution.toMediaOnly(browser.history, mediaUrls)
+        val history = QueueResolution.toMediaOnly(browser.navigation.history, mediaUrls)
         val entries = history.entries.map { entry ->
             val host = hostOf(entry.url) ?: ""
             QueueEntryDto(
@@ -856,7 +864,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun previousPageId(): Long? {
-        val history = browser.history
+        val history = browser.navigation.history
         val previous = history.entries.getOrNull(history.currentPosition - 1) ?: return null
         return RecentlyPlayed.idFor(previous.url)
     }
@@ -867,7 +875,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun goToHistoryItem(id: Long) {
-        browser.goToHistoryEntry(id.toInt())
+        browser.navigation.goTo(id.toInt())
     }
 
     fun resumeInterruptedPlayback() {
@@ -889,7 +897,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         handler.postDelayed(voiceSearchTimeout, VoiceSearchRequest.TOTAL_TIMEOUT_MILLIS)
         val landing = voiceLanding(query)
         pendingVoiceScript = landing.pluginId?.let { id -> landing.script?.let { id to it } }
-        browser.open(landing.url)
+        browser.navigation.open(landing.url)
     }
 
     private fun voiceLanding(query: String): VoiceLanding {
@@ -898,7 +906,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             stack = plugins.stack(),
             selectedPluginId = SettingsUtils.getVoicePluginId(appContext),
             query = query,
-            contextUrl = browser.url ?: initialUrl()
+            contextUrl = browser.navigation.url ?: initialUrl()
         )
     }
 

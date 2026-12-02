@@ -4,7 +4,7 @@ Análise com a skill clean-architecture em 2026-12-02 (nota 6/10). Arquivo tempo
 quando os itens acabarem.
 
 - [x] **1. O núcleo define a porta; `gearhead/` é feature e a implementa.** Foram para `api/`:
-  `HyflexGearhead`, `KeepsPageVisible`, `GuardAction` e `PlaybackSnapshot` (com
+  `HyflexGearhead`, `KeepsPageVisible`, `ScreenTransitionAction` e `PlaybackSnapshot` (com
   `PlaybackVerdict`, `AudioOutputState`, `ObservedCommand` e `ObservedCommandKind`). Os sinais
   da feature (`AudioOutputSignal`, `CarConnectionSignal`, `CarModeExitSignal`) continuam em
   `gearhead/`. Nada fora de `gearhead/` importa `gearhead/`; só o app importa, ao montar o
@@ -18,7 +18,7 @@ quando os itens acabarem.
   primeiro, e mover `RenderMode` para `api/` resolve o segundo.
 - [ ] **3. Tirar a montagem de dentro do `HyflexView`.** Com 654 linhas, ele é fachada e raiz
   de composição ao mesmo tempo: cria `PreferencesSchemeStore`, `FailureRecovery`,
-  `PageMicrophone` e `BrowserClients`. A montagem vai para uma fábrica e a fachada só delega.
+  `PageMicrophone` e `WebViewClients`. A montagem vai para uma fábrica e a fachada só delega.
 - [ ] **4. Tirar o adaptador de `navigation/`.** `PreferencesSchemeStore`
   (`SharedPreferences`) está em `navigation/SchemeMemory.kt`, junto da porta `SchemeStore` e
   da regra. `HistoryNavigator` e `PageSpeechBridge` têm a mesma mistura de Android com regra.

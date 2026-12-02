@@ -3,7 +3,7 @@ package proto.media.hyflex.media.fullscreen
 import android.os.Handler
 import android.webkit.JavascriptInterface
 
-class JavascriptCallback(private val callbacks: JSCallbacks) {
+class PageCallbacks(private val callbacks: JSCallbacks) {
 
     private val handler = Handler()
 

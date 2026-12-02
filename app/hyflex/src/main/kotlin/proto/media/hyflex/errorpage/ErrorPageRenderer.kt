@@ -17,6 +17,7 @@ import java.util.UUID
 internal class ErrorPageRenderer(
     private val context: Context,
     private val currentTexts: () -> HyflexTexts,
+    private val currentTheme: () -> HyflexTheme,
     private val style: ErrorPageStyle,
     private val onAction: (ErrorAction) -> Unit
 ) {
@@ -44,7 +45,7 @@ internal class ErrorPageRenderer(
         val payload = JSONObject()
             .put("token", newToken)
             .put("style", style.name.lowercase())
-            .put("theme", themeJson(currentTexts().theme()))
+            .put("theme", themeJson(currentTheme()))
             .put("failure", failure.kind)
             .put("title", currentTexts().title(failure))
             .put("message", currentTexts().message(failure))

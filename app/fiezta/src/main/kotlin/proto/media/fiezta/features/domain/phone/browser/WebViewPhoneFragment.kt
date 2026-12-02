@@ -40,8 +40,8 @@ import proto.media.fiezta.features.domain.phone.warnings.AppWarningRows
 import proto.media.fiezta.features.domain.phone.warnings.PhoneSetupProbe
 import proto.media.fiezta.features.domain.car.browser.CarCastUtils
 import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
+import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
-import proto.media.hyflex.HyflexChromeClient
 import proto.media.hyflex.navigation.HostName
 import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.features.domain.core.browser.AutocompleteUtils
@@ -52,7 +52,8 @@ import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.injection.PluginInjector
 import proto.media.fiezta.shared.plugins.AppPlugins
 import proto.media.hyflex.api.LoadingState
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.NavigationListener
+import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.pagescripts.DocumentStage
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
@@ -60,15 +61,17 @@ import proto.media.hyflex.navigation.UrlChangeKind
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.shared.plugins.AndroidPluginLog
 import proto.media.fiezta.shared.plugins.toPageStage
-import proto.media.fiezta.shared.hyflex.AppHyflexHost
+import proto.media.fiezta.shared.hyflex.AppHyflexPolicy
 import proto.media.fiezta.shared.hyflex.AppHyflexTexts
+import proto.media.fiezta.shared.hyflex.appHyflexTheme
 
 class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
 
     private val TAG = "WebViewPhoneFragment"
-    private lateinit var browser: HyflexView
+    private lateinit var browser: HyflexBrowser
+    private lateinit var screen: HyflexView
     private val webView: View
-        get() = browser.screenView!!
+        get() = screen.pageView!!
     private lateinit var pluginInjector: PluginInjector
     private val googleSearchEngine: SearchEngine by lazy { SearchEngineSource(requireContext()).selector().fallback }
     private lateinit var editText: UrlEditText
@@ -142,17 +145,20 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         val pluginSource = AppPlugins.source(requireActivity())
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
-        browser = HyflexView(requireContext()).apply {
+        browser = HyflexBrowser(requireContext()).apply {
             searchUrl = { query -> googleSearchEngine.searchUrl(query) }
             allowUniversalFileAccess = true
-            host = AppHyflexHost(requireContext()) { blockedCount.incrementAndGet() }
+            policy = AppHyflexPolicy(requireContext())
             texts = AppHyflexTexts(requireContext())
+            theme = appHyflexTheme(requireContext())
         }
-        browser.observe(browserListener)
-        browser.attach(view.findViewById(R.id.web_view_slot), requireActivity())
+        browser.navigation.addListener(browserListener)
+        browser.page.addListener(browserListener)
+        screen = view.findViewById(R.id.web_view_slot)
+        screen.attach(browser, requireActivity())
         webView.id = R.id.web_view
-        val videoEnabledWebChromeClient = browser.chromeClient as HyflexChromeClient
-        browser.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
+        val videoEnabledWebChromeClient = screen.chromeClient!!
+        screen.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
         videoEnabledWebChromeClient.protectedContentAllowed = {
             SettingsUtils.isProtectedContentAllowed(requireContext())
         }
@@ -176,8 +182,8 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         webView.setOnKeyListener { v, keyCode, event ->
             if (event.action == KeyEvent.ACTION_DOWN) {
                 if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    if (browser.canGoBack()) {
-                        browser.goBack()
+                    if (browser.navigation.canGoBack()) {
+                        browser.navigation.goBack()
                         return@setOnKeyListener true
                     } else if (webView.visibility == View.VISIBLE) {
                         showHome()
@@ -233,8 +239,8 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
                 updateClearButtonVisibility()
             } else {
                 clearButton.visibility = View.GONE
-                if (browser.url != null && "about:blank" != browser.url) {
-                    editText.setText(browser.url)
+                if (browser.navigation.url != null && "about:blank" != browser.navigation.url) {
+                    editText.setText(browser.navigation.url)
                 }
             }
         }
@@ -243,12 +249,12 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
             editText.requestFocus()
         }
         shieldView.setOnClickListener {
-            SiteInfoPopup.show(requireActivity(), browser.url, currentFavicon, blockedCount.get()) {
+            SiteInfoPopup.show(requireActivity(), browser.navigation.url, currentFavicon, blockedCount.get()) {
                 updateShieldIcon()
             }
         }
         castButton.setOnClickListener {
-            val url = browser.url
+            val url = browser.navigation.url
             if (url != null) {
                 CarCastUtils.probeCar(requireActivity(), object : CarCastUtils.Callback {
                     override fun onResult(carActive: Boolean) {
@@ -278,10 +284,10 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
             webView.requestFocus()
         }
         eraseButton.setOnClickListener {
-            browser.stopLoading()
-            browser.open("about:blank")
-            browser.clearHistory()
-            browser.clearFormData()
+            browser.navigation.stop()
+            browser.navigation.open("about:blank")
+            browser.navigation.clearHistory()
+            browser.page.clearFormData()
             sharedPrefs.edit().remove(HOME_URL).apply()
             showHome()
             Toast.makeText(activity, R.string.browser_erase_done, Toast.LENGTH_SHORT).show()
@@ -357,7 +363,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         }
     }
 
-    private fun updateShieldIcon() = updateShieldIcon(browser.url, false)
+    private fun updateShieldIcon() = updateShieldIcon(browser.navigation.url, false)
 
     private fun updateShieldIcon(url: String?, isError: Boolean = false) {
         val iconRes = if (url == null || !url.startsWith("https://")) {
@@ -427,7 +433,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
     override fun onDestroyView() {
         super.onDestroyView()
         searchSuggestClient.shutdown()
-        browser.unbindVideoChrome()
+        screen.detach()
         browser.destroy()
     }
 
@@ -441,11 +447,11 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
     }
 
     private fun onDone(editText: EditText) {
-        browser.navigate(editText.text.toString())
+        browser.navigation.load(editText.text.toString())
     }
 
     private fun open(url: String) {
-        browser.open(url)
+        browser.navigation.open(url)
     }
 
     override fun onResume() {
@@ -463,7 +469,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
 
     override fun onPause() {
         super.onPause()
-        browser.flushCookies()
+        browser.page.flushCookies()
     }
 
     override fun onBookmarkSelected(bookmark: Bookmark) {
@@ -553,7 +559,11 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         }
     }
 
-    private val browserListener = object : HyflexListener {
+    private val browserListener = object : NavigationListener, PageListener {
+
+        override fun onRequestBlocked(url: String) {
+            blockedCount.incrementAndGet()
+        }
 
         override fun onMainFrameRequested(url: String) {
             editText.setText(url)
@@ -587,7 +597,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
                     url.contains("youtube.com") ||
                     url.contains("google.com"))
             ) {
-                browser.flushCookies()
+                browser.page.flushCookies()
             }
         }
 
@@ -616,8 +626,8 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
             AlertDialog.Builder(requireActivity(), R.style.DialogStyle)
                 .setMessage(R.string.browser_http_fallback_notice)
                 .setPositiveButton(R.string.browser_http_fallback_keep_https) { _, _ ->
-                    browser.pinToHttps(host)
-                    browser.open(Uri.parse(url).buildUpon().scheme("https").build().toString())
+                    browser.navigation.pinToHttps(host)
+                    browser.navigation.open(Uri.parse(url).buildUpon().scheme("https").build().toString())
                 }
                 .setNegativeButton(android.R.string.ok, null)
                 .show()

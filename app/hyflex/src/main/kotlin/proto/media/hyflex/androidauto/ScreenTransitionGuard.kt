@@ -1,6 +1,6 @@
 package proto.media.hyflex.androidauto
 
-import proto.media.hyflex.api.GuardAction
+import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.ObservedCommand
 import proto.media.hyflex.media.MediaElementEvent
@@ -42,22 +42,22 @@ class ScreenTransitionGuard(
         return true
     }
 
-    fun onEvent(event: MediaElementEvent, positionSeconds: Double, trustedPositionSeconds: Double): GuardAction {
+    fun onEvent(event: MediaElementEvent, positionSeconds: Double, trustedPositionSeconds: Double): ScreenTransitionAction {
         if (!isArmed) {
             armed = false
-            return GuardAction.None
+            return ScreenTransitionAction.None
         }
         if (trustedPositionSeconds > 0) savedPositionSeconds = trustedPositionSeconds
         return when (event) {
             MediaElementEvent.EMPTIED -> {
                 discarded = true
                 windowStartMillis = clockMillis()
-                GuardAction.None
+                ScreenTransitionAction.None
             }
-            MediaElementEvent.PAUSE -> if (discarded) GuardAction.None else resume(positionSeconds)
+            MediaElementEvent.PAUSE -> if (discarded) ScreenTransitionAction.None else resume(positionSeconds)
             MediaElementEvent.LOADED_METADATA, MediaElementEvent.SEEKED ->
-                if (discarded) resume(positionSeconds) else GuardAction.None
-            else -> GuardAction.None
+                if (discarded) resume(positionSeconds) else ScreenTransitionAction.None
+            else -> ScreenTransitionAction.None
         }
     }
 
@@ -67,11 +67,11 @@ class ScreenTransitionGuard(
             !automaticPauseSwallowed &&
             command.atMillis - armedAtMillis <= AUTOMATIC_PAUSE_WINDOW_MILLIS
 
-    private fun resume(currentPositionSeconds: Double): GuardAction {
-        if (actions >= MAX_ACTIONS) return GuardAction.None
+    private fun resume(currentPositionSeconds: Double): ScreenTransitionAction {
+        if (actions >= MAX_ACTIONS) return ScreenTransitionAction.None
         actions++
         val wentBack = currentPositionSeconds + SEEK_TOLERANCE_SECONDS < savedPositionSeconds
-        return if (wentBack) GuardAction.PlayFrom(savedPositionSeconds) else GuardAction.Play
+        return if (wentBack) ScreenTransitionAction.PlayFrom(savedPositionSeconds) else ScreenTransitionAction.Play
     }
 
     companion object {

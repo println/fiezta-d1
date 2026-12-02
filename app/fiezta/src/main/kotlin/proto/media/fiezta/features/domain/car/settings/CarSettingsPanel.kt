@@ -12,12 +12,12 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
 import proto.media.fiezta.features.domain.core.settings.ZoomStep
-import proto.media.hyflex.HyflexView
+import proto.media.hyflex.HyflexBrowser
 import io.realm.Realm
 
 class CarSettingsPanel(
     private val panelView: View,
-    private val browser: HyflexView,
+    private val browser: HyflexBrowser,
     private val currentHost: () -> String?,
     private val callbacks: Callbacks
 ) {
@@ -99,7 +99,7 @@ class CarSettingsPanel(
     }
 
     private fun toggleFavorite() {
-        val url = browser.url
+        val url = browser.navigation.url
         val realm = Realm.getDefaultInstance()
         val existing = BookmarkUtils.findByUrl(realm, url)
         val preventDelete = existing?.isPreventDelete == true
@@ -122,7 +122,7 @@ class CarSettingsPanel(
 
     private fun refreshFavoriteIcon() {
         val realm = Realm.getDefaultInstance()
-        val isBookmarked = BookmarkUtils.findByUrl(realm, browser.url) != null
+        val isBookmarked = BookmarkUtils.findByUrl(realm, browser.navigation.url) != null
         realm.close()
         val icon = if (isBookmarked) R.drawable.ic_car_favorite_filled else R.drawable.ic_car_favorite
         favoriteButton.setCompoundDrawablesWithIntrinsicBounds(0, icon, 0, 0)
@@ -160,7 +160,7 @@ class CarSettingsPanel(
         SettingsStorage.setDesktopOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_desktop_on else R.string.car_settings_desktop_off
         showCarToast(panelView, context.getString(message))
-        browser.reload()
+        browser.navigation.reload()
     }
 
     private fun toggleAdBlock() {
@@ -169,7 +169,7 @@ class CarSettingsPanel(
         SettingsStorage.setAdBlockOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_adblock_on else R.string.car_settings_adblock_off
         showCarToast(panelView, context.getString(message))
-        browser.reload()
+        browser.navigation.reload()
     }
 
     private fun refreshHostSwitches() {

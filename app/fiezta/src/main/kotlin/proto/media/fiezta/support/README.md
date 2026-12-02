@@ -46,7 +46,7 @@ Kotlin puro (sem `android.*`), e por isso rodam em JUnit puro, sem Robolectric.
 `SharedPreferences`, de `AdBlockUtils` — coisas que só existem no app. Essa ligação é
 responsabilidade de `shared/`: cada lib com necessidade de cola tem uma contraparte do mesmo nome
 em `shared/` (`shared/hyflex`, `shared/media`, `shared/search`, `shared/plugins`) que
-implementa os contratos que a lib expõe (`HyflexHost`, `HyflexTexts`, `MediaLog`,
+implementa os contratos que a lib expõe (`HyflexPolicy`, `HyflexTexts`, `MediaLog`,
 `SessionStore`, `PluginFiles`, `PluginStateStore`, ...) usando `R` e
 o resto do app. Quem monta os dois lados é `config/wiring/MyApplication`. Ver o README de cada
 pacote para o contrato que ele espera de fora.

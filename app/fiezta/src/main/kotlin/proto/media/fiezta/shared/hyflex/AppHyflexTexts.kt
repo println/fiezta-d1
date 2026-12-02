@@ -4,7 +4,6 @@ import android.content.Context
 import proto.media.fiezta.R
 import proto.media.hyflex.api.ErrorAction
 import proto.media.hyflex.api.HyflexTexts
-import proto.media.hyflex.api.HyflexTheme
 import proto.media.hyflex.navigation.NavigationFailure
 
 class AppHyflexTexts(private val context: Context) : HyflexTexts {
@@ -42,20 +41,6 @@ class AppHyflexTexts(private val context: Context) : HyflexTexts {
     override fun reconnecting(): String = context.getString(R.string.error_reconnecting)
 
     override fun waitingForNetwork(): String = context.getString(R.string.error_waiting_network)
-
-    override fun theme() = HyflexTheme(
-        background = color(R.color.brandBackground),
-        surface = color(R.color.brandBackgroundElevated),
-        text = color(R.color.primaryText),
-        mutedText = color(R.color.secondaryText),
-        accent = color(R.color.brandPrimary),
-        accentText = color(R.color.primaryText),
-        secondaryAccent = color(R.color.brandSecondary),
-        statusText = color(R.color.brandAuxAmber),
-        iconTint = color(R.color.brandAuxPurple)
-    )
-
-    private fun color(id: Int) = context.resources.getColor(id, context.theme)
 
     override fun microphoneQuestion(host: String): String = context.getString(R.string.microphone_prompt_title, host)
 

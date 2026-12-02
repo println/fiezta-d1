@@ -12,7 +12,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
 
-internal interface BrowserClientHooks {
+internal interface WebViewClientHooks {
     fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?)
     fun onContentPainted(url: String?)
     fun onPageFinished(view: WebView, url: String?)
@@ -26,7 +26,7 @@ internal interface BrowserClientHooks {
     fun onRenderProcessGone(view: WebView)
 }
 
-internal class BrowserClients(private val hooks: BrowserClientHooks) : WebViewClient() {
+internal class WebViewClients(private val hooks: WebViewClientHooks) : WebViewClient() {
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         hooks.onRenderProcessGone(view)

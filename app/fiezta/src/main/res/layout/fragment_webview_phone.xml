@@ -161,7 +161,7 @@
 
             </RelativeLayout>
 
-            <FrameLayout
+            <proto.media.hyflex.HyflexView
                 android:id="@+id/web_view_slot"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />

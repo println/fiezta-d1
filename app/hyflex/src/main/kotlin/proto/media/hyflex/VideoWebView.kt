@@ -10,13 +10,12 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import proto.media.hyflex.api.KeepsPageVisible
 
 open class VideoWebView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = android.R.attr.webViewStyle
-) : WebView(context, attrs, defStyle), KeepsPageVisible {
+) : WebView(context, attrs, defStyle) {
 
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -29,7 +28,7 @@ open class VideoWebView @JvmOverloads constructor(
     private var lastDownY = 0f
     private var lastDownX = 0f
 
-    override var keepPageVisible = false
+    var keepPageVisible = false
 
     var carInputHooks: ((WebView) -> Unit)? = null
 

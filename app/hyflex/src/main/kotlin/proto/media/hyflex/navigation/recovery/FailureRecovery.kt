@@ -7,7 +7,8 @@ import android.util.Log
 import android.webkit.SslErrorHandler
 import android.webkit.WebView
 import proto.media.hyflex.api.ErrorAction
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.NavigationListener
+import proto.media.hyflex.api.HyflexTheme
 import proto.media.hyflex.api.HyflexTexts
 import proto.media.hyflex.errorpage.ErrorPageRenderer
 import proto.media.hyflex.errorpage.ErrorPageStyle
@@ -39,18 +40,19 @@ internal interface RecoveryHost {
 internal class FailureRecovery(
     context: Context,
     texts: () -> HyflexTexts,
+    theme: () -> HyflexTheme,
     style: ErrorPageStyle,
     private val handler: Handler,
     private val tracker: NavigationTracker,
     private val schemeMemory: SchemeMemory,
     private val recoveryPolicy: RecoveryPolicy,
     private val externalHandler: ExternalSchemeHandler,
-    private val listeners: List<HyflexListener>,
+    private val listeners: List<NavigationListener>,
     private val browser: RecoveryHost,
     private val logPrefix: String
 ) {
 
-    val errorPage = ErrorPageRenderer(context, texts, style, ::onErrorAction)
+    val errorPage = ErrorPageRenderer(context, texts, theme, style, ::onErrorAction)
 
     var failure: NavigationFailure? = null
         private set

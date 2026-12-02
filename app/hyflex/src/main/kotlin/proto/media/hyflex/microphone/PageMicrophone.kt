@@ -2,17 +2,15 @@ package proto.media.hyflex.microphone
 
 import android.app.AlertDialog
 import android.content.Context
-import proto.media.hyflex.api.HyflexDelegate
-import proto.media.hyflex.api.HyflexHost
+import proto.media.hyflex.api.HyflexPolicy
 import proto.media.hyflex.api.HyflexTexts
-import proto.media.hyflex.pagescripts.ScriptHost
+import proto.media.hyflex.scripts.PageScripts
 
 internal class PageMicrophone(
     appContext: Context,
-    private val host: () -> HyflexHost,
+    private val policy: () -> HyflexPolicy,
     private val texts: () -> HyflexTexts,
-    private val delegate: () -> HyflexDelegate,
-    private val scripts: ScriptHost,
+    private val scripts: PageScripts,
     private val pageUrl: () -> String?,
     private val currentDocumentId: () -> String
 ) {
@@ -23,11 +21,11 @@ internal class PageMicrophone(
     private var activeSpeech: PageSpeechRecognizer? = null
 
     fun request(answer: (Boolean) -> Unit) {
-        when (val decision = MicrophonePolicy.decide(pageUrl(), { url -> host().microphoneAllowed(url) })) {
+        when (val decision = MicrophonePolicy.decide(pageUrl(), { url -> policy().microphoneAllowed(url) })) {
             MicrophoneDecision.Deny -> answer(false)
             MicrophoneDecision.Allow -> answer(true)
             is MicrophoneDecision.Ask -> ask(decision.host) { allowed ->
-                if (allowed) host().rememberMicrophoneAllowed(decision.host)
+                if (allowed) policy().rememberMicrophoneAllowed(decision.host)
                 answer(allowed)
             }
         }
@@ -35,10 +33,10 @@ internal class PageMicrophone(
 
     fun startSpeech(language: String) {
         val documentId = currentDocumentId()
-        val deliver = { script: String -> scripts.evaluate(script, documentId); Unit }
+        val deliver = { script: String -> scripts.evaluateFor(script, documentId); Unit }
         request { allowed ->
             if (!allowed) return@request deliver(PageSpeechScript.failed(PageSpeechErrors.NOT_ALLOWED))
-            val recognizer = delegate().pageSpeechRecognizer() ?: systemSpeech
+            val recognizer = policy().pageSpeechRecognizer() ?: systemSpeech
             activeSpeech = recognizer
             recognizer.listen(
                 language,
@@ -54,7 +52,7 @@ internal class PageMicrophone(
     }
 
     private fun ask(site: String, answer: (Boolean) -> Unit) {
-        if (delegate().askMicrophone(site, answer)) return
+        if (policy().askMicrophone(site, answer)) return
         val context = screenContext ?: return answer(false)
         var allowed = false
         AlertDialog.Builder(context)

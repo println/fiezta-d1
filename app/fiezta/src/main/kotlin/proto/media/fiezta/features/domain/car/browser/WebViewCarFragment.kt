@@ -90,6 +90,7 @@ import proto.media.fiezta.support.media.contract.MediaClient
 import proto.media.fiezta.support.media.dto.MediaEventDto
 import proto.media.hyflex.navigation.HostName
 import proto.media.hyflex.HyflexChromeClient
+import proto.media.hyflex.HyflexView
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.support.system.DrmDiagnostics
 import io.realm.OrderedRealmCollectionChangeListener
@@ -131,7 +132,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private lateinit var confirmPrompt: CarConfirmPrompt
     private var car: Car? = null
     private val webView: View
-        get() = CarPlayer.browser.screenView!!
+        get() = webViewSlot.pageView!!
     private var webViewBound = false
     private val searchEngines: SearchEngineSelector by lazy { SearchEngineSource(context!!).selector() }
     private var speechRecognizer: SpeechRecognizer? = null
@@ -173,7 +174,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private lateinit var container: LinearLayout
     private lateinit var toolbarWrapper: View
     private lateinit var webViewContainer: View
-    private lateinit var webViewSlot: FrameLayout
+    private lateinit var webViewSlot: HyflexView
     private lateinit var rootLayout: FrameLayout
     private lateinit var menuBubble: CarMenuBubble
     private lateinit var menuBubbleView: ImageView
@@ -287,7 +288,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 val pendingUrl = sharedPrefs.getString(CarCastUtils.KEY_CAST_PENDING_URL, null)
                 if (pendingUrl != null) {
                     sharedPrefs.edit().remove(CarCastUtils.KEY_CAST_PENDING_URL).apply()
-                    CarPlayer.browser.open(pendingUrl)
+                    CarPlayer.browser.navigation.open(pendingUrl)
                 }
             }
         }
@@ -348,7 +349,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         carSettingsPanel = CarSettingsPanel(
             settingsPanel, CarPlayer.browser, { CarPlayer.host },
             object : CarSettingsPanel.Callbacks {
-                override fun isFullScreen(): Boolean = CarPlayer.browser.isVideoFullscreen()
+                override fun isFullScreen(): Boolean = CarPlayer.browser.page.isVideoFullscreen()
                 override fun toggleFullScreen() = this@WebViewCarFragment.toggleFullScreen()
             }
         )
@@ -366,9 +367,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             settingsNavigator.open(
                 BookmarksScreen(
                     context!!,
-                    currentUrl = { CarPlayer.browser.url },
+                    currentUrl = { CarPlayer.browser.navigation.url },
                     onAddCurrentSite = { BookmarkUtils.addBookmark(CarPlayer.browser) },
-                    onBookmarkSelected = { url -> CarPlayer.browser.open(url); settingsNavigator.closeAll() }
+                    onBookmarkSelected = { url -> CarPlayer.browser.navigation.open(url); settingsNavigator.closeAll() }
                 )
             )
         }
@@ -376,7 +377,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             openSearchScreen(searchEngines.fallback, startWithVoice = false)
         }
         val homeButton = view.findViewById<ImageButton>(R.id.home_button)
-        homeButton.setOnClickListener { CarPlayer.browser.open(SettingsUtils.getHomeUrl(context!!)) }
+        homeButton.setOnClickListener { CarPlayer.browser.navigation.open(SettingsUtils.getHomeUrl(context!!)) }
         cornerControls = view.findViewById(R.id.fullscreen_corner_controls)
         cornerControlsHandle = view.findViewById(R.id.fullscreen_controls_handle)
         cornerControlsHandle.setOnTouchListener { _, event -> onCornerControlsHandleTouch(event) }
@@ -395,7 +396,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             option.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
         }
         val exitFullscreenButton = view.findViewById<View>(R.id.exit_fullscreen_button)
-        exitFullscreenButton.setOnClickListener { CarPlayer.browser.exitFullScreen() }
+        exitFullscreenButton.setOnClickListener { CarPlayer.browser.page.exitFullScreen() }
         exitFullscreenButton.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
         autoFullscreenButton = view.findViewById(R.id.auto_fullscreen_button)
         autoFullscreenButton.setOnClickListener {
@@ -407,10 +408,10 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             enlargeTopIcon(view.findViewById(it))
         }
         val refreshButton = view.findViewById<ImageButton>(R.id.refresh_button)
-        refreshButton.setOnClickListener { CarPlayer.browser.reload() }
+        refreshButton.setOnClickListener { CarPlayer.browser.navigation.reload() }
         val voiceButton = view.findViewById<ImageButton>(R.id.voice_button)
         this.voiceButton = voiceButton
-        voiceButton.setOnClickListener { openSearchScreen(searchEngines.forUrl(CarPlayer.browser.url), startWithVoice = true) }
+        voiceButton.setOnClickListener { openSearchScreen(searchEngines.forUrl(CarPlayer.browser.navigation.url), startWithVoice = true) }
 
         handleVoiceVisibility()
         toolbar = view.findViewById(R.id.toolbar)
@@ -435,7 +436,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         favoritesBar = view.findViewById(R.id.car_favorites_bar)
         favoritesBar.layoutManager = LinearLayoutManager(context)
         favoritesBarAdapter = CarFavoritesBarAdapter(emptyList())
-        favoritesBarAdapter.setOnBookmarkSelected { bookmark -> bookmark.url?.let { CarPlayer.browser.open(it) } }
+        favoritesBarAdapter.setOnBookmarkSelected { bookmark -> bookmark.url?.let { CarPlayer.browser.navigation.open(it) } }
         favoritesBar.adapter = favoritesBarAdapter
         SiteColorStore.registerChangeListener(context!!, siteColorListener)
         val favoritesRealm = Realm.getDefaultInstance()
@@ -523,13 +524,13 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private fun bindWebView() {
         webView.id = R.id.web_view
         val fullScreenVideoView = view!!.findViewById<ViewGroup>(R.id.full_screen_view)
-        val videoEnabledWebChromeClient = CarPlayer.browser.chromeClient as HyflexChromeClient
-        CarPlayer.browser.bindVideoChrome(webViewContainer, fullScreenVideoView, ProgressBar(context))
+        val videoEnabledWebChromeClient = webViewSlot.chromeClient!!
+        webViewSlot.bindVideoChrome(webViewContainer, fullScreenVideoView, ProgressBar(context))
         videoEnabledWebChromeClient.protectedContentAllowed = {
             SettingsUtils.isProtectedContentAllowed(context!!)
         }
         appliedZoomPercent = SettingsUtils.getZoomPercent(context!!)
-        CarPlayer.browser.setInitialScale(appliedZoomPercent)
+        CarPlayer.browser.page.setInitialScale(appliedZoomPercent)
         if (resources.getBoolean(R.bool.isNight)) {
             webView.setBackgroundColor(Color.BLACK)
         }
@@ -548,7 +549,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                         if (settingsNavigator.back()) return@setOnKeyListener true
                         if (goBack()) return@setOnKeyListener true
                     }
-                    KeyEvent.KEYCODE_DPAD_UP -> if (CarPlayer.browser.isVideoFullscreen()) {
+                    KeyEvent.KEYCODE_DPAD_UP -> if (CarPlayer.browser.page.isVideoFullscreen()) {
                         showAndHideToolbarAnimation()
                         showAndHideCornerControlsAnimation()
                         return@setOnKeyListener true
@@ -646,15 +647,15 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private fun openVoiceCommand() {
         val prompt = view?.findViewById<View>(R.id.voice_command_prompt) ?: return
-        val engine = searchEngines.forUrl(CarPlayer.browser.url)
+        val engine = searchEngines.forUrl(CarPlayer.browser.navigation.url)
         startVoiceInput(
             VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
             onResult = { candidates ->
                 val command = voiceCommands.command(candidates)
                 if (BuildConfig.DEBUG) Log.d(TAG, "voice command heard $candidates -> ${command ?: "search"}")
-                if (command != null) runCommand(command) else CarPlayer.browser.navigate(candidates.first()) { engine.searchUrl(it) }
+                if (command != null) runCommand(command) else CarPlayer.browser.navigation.load(candidates.first()) { engine.searchUrl(it) }
             },
-            onInterrupted = { CarPlayer.browser.resumeMediaIfInterrupted() }
+            onInterrupted = { CarPlayer.browser.media.resumeIfInterrupted() }
         )
         prompt.bringToFront()
         startVoiceCommandCountdown(prompt.findViewById(R.id.voice_command_countdown))
@@ -687,12 +688,12 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
                 onResult = { candidates ->
                     abandonPageSpeech = null
-                    CarPlayer.browser.resumeMediaIfInterrupted()
+                    CarPlayer.browser.media.resumeIfInterrupted()
                     onResult(candidates)
                 },
                 onInterrupted = {
                     abandonPageSpeech = null
-                    CarPlayer.browser.resumeMediaIfInterrupted()
+                    CarPlayer.browser.media.resumeIfInterrupted()
                     onFailure(PageSpeechErrors.ABORTED)
                 }
             )
@@ -720,7 +721,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             }
 
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-                CarPlayer.browser.enterKeyboardText(fakeEditText.text.toString())
+                CarPlayer.browser.page.enterText(fakeEditText.text.toString())
             }
 
             override fun afterTextChanged(s: Editable) {
@@ -738,7 +739,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER &&
                     event.action == KeyEvent.ACTION_DOWN)
             if (isConfirmAction) {
-                CarPlayer.browser.sendKeyboardEnter()
+                CarPlayer.browser.page.sendEnter()
                 onHideKeyboardFromJS()
             }
             false
@@ -757,7 +758,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 context!!,
                 engine = engine,
                 engines = searchEngines.engines,
-                currentUrl = { CarPlayer.browser.url },
+                currentUrl = { CarPlayer.browser.navigation.url },
                 onTitleChanged = { settingsNavigator.setTitle(it) },
                 startWithVoice = startWithVoice,
                 bindKeyboard = { editText -> mainCarActivity.a().startInput(editText) },
@@ -766,8 +767,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                     startVoiceInput(overlay, { candidates -> if (!runVoiceCommand(candidates)) onResult(candidates.first()) }, onInterrupted)
                 },
                 stopVoiceInput = { stopVoiceInput(resumeVideo = false) },
-                onClosedWithoutNavigation = { CarPlayer.browser.resumeMediaIfInterrupted() },
-                onAddressConfirmed = { input, search -> CarPlayer.browser.navigate(input, search); settingsNavigator.closeAll() }
+                onClosedWithoutNavigation = { CarPlayer.browser.media.resumeIfInterrupted() },
+                onAddressConfirmed = { input, search -> CarPlayer.browser.navigation.load(input, search); settingsNavigator.closeAll() }
             )
         )
     }
@@ -807,19 +808,19 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         Log.d(TAG, "command $command run, hasWindowFocus=${view?.hasWindowFocus()}")
         hidePendingCommand()
         when (command) {
-            VoiceCommand.HOME -> CarPlayer.browser.open(SettingsUtils.getHomeUrl(context!!))
+            VoiceCommand.HOME -> CarPlayer.browser.navigation.open(SettingsUtils.getHomeUrl(context!!))
             VoiceCommand.BACK -> when {
-                CarPlayer.browser.isVideoFullscreen() -> CarPlayer.browser.exitFullScreen()
-                CarPlayer.browser.canGoBack() -> CarPlayer.browser.goBack()
+                CarPlayer.browser.page.isVideoFullscreen() -> CarPlayer.browser.page.exitFullScreen()
+                CarPlayer.browser.navigation.canGoBack() -> CarPlayer.browser.navigation.goBack()
             }
             VoiceCommand.PLAY -> mediaHandle?.play()
             VoiceCommand.PAUSE -> mediaHandle?.pause()
             VoiceCommand.PLAY_PAUSE -> if (isPlaying) mediaHandle?.pause() else mediaHandle?.play()
             VoiceCommand.FULL_SCREEN -> {
                 toggleFullScreen()
-                CarPlayer.browser.resumeMediaIfInterrupted()
+                CarPlayer.browser.media.resumeIfInterrupted()
             }
-            VoiceCommand.EXIT_FULL_SCREEN -> if (CarPlayer.browser.isVideoFullscreen()) CarPlayer.browser.exitFullScreen()
+            VoiceCommand.EXIT_FULL_SCREEN -> if (CarPlayer.browser.page.isVideoFullscreen()) CarPlayer.browser.page.exitFullScreen()
         }
     }
 
@@ -839,20 +840,20 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun refreshMenuBubbleVisibility() {
-        if (autoHideEnabled && !CarPlayer.browser.isVideoFullscreen()) menuBubble.show() else menuBubble.hide()
+        if (autoHideEnabled && !CarPlayer.browser.page.isVideoFullscreen()) menuBubble.show() else menuBubble.hide()
     }
 
     private fun toggleFullScreen() {
         fullScreenToggleFromPanel = true
         toolbar.removeCallbacks(panelToggleExpiryRunnable)
         toolbar.postDelayed(panelToggleExpiryRunnable, PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS)
-        if (CarPlayer.browser.isVideoFullscreen()) CarPlayer.browser.exitFullScreen() else CarPlayer.browser.requestFullScreen()
+        if (CarPlayer.browser.page.isVideoFullscreen()) CarPlayer.browser.page.exitFullScreen() else CarPlayer.browser.page.requestFullScreen()
     }
 
     private fun pauseForVoiceInput() {
         if (!isPlaying) return
         mediaHandle?.pause()
-        CarPlayer.browser.markMediaInterrupted()
+        CarPlayer.browser.media.markInterrupted()
     }
 
     private fun startVoiceInput(overlay: VoiceOverlay, onResult: (List<String>) -> Unit, onInterrupted: () -> Unit) {
@@ -949,17 +950,17 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         activeVoiceOverlay?.visibility = View.GONE
         activeVoiceOverlay = null
         if (resumeVideo) {
-            CarPlayer.browser.resumeMediaIfInterrupted()
+            CarPlayer.browser.media.resumeIfInterrupted()
         }
     }
 
     private fun goBack(): Boolean {
-        if (CarPlayer.browser.isVideoFullscreen()) {
-            CarPlayer.browser.exitFullScreen()
+        if (CarPlayer.browser.page.isVideoFullscreen()) {
+            CarPlayer.browser.page.exitFullScreen()
             return true
         }
-        if (CarPlayer.browser.canGoBack() && webView.hasFocus()) {
-            CarPlayer.browser.goBack()
+        if (CarPlayer.browser.navigation.canGoBack() && webView.hasFocus()) {
+            CarPlayer.browser.navigation.goBack()
             return true
         }
         return false
@@ -1005,7 +1006,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             warningScreenOpen || speechRecognizer != null
 
     private fun canAutoHideNow(): Boolean =
-        CarToolbarAutoHide.canHide(autoHideEnabled, isOverlayScreenOpen(), CarPlayer.browser.isVideoFullscreen())
+        CarToolbarAutoHide.canHide(autoHideEnabled, isOverlayScreenOpen(), CarPlayer.browser.page.isVideoFullscreen())
 
     private fun scheduleAutoHide() {
         toolbar.removeCallbacks(toolbarHideRunnable)
@@ -1016,7 +1017,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private fun hideCornerControls(animated: Boolean) {
         cornerControls.clearFocus()
-        if (!CarPlayer.browser.isVideoFullscreen()) {
+        if (!CarPlayer.browser.page.isVideoFullscreen()) {
             cornerControls.animate().cancel()
             cornerControls.visibility = View.INVISIBLE
             moveCornerControlsTo(cornerControlsHiddenOffset())
@@ -1066,7 +1067,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         cornerControls.translationX == 0f && cornerControls.translationY == 0f
 
     private fun showCornerControls() {
-        if (!CarPlayer.browser.isVideoFullscreen()) return
+        if (!CarPlayer.browser.page.isVideoFullscreen()) return
         cornerControls.visibility = View.VISIBLE
         cornerControls.removeCallbacks(cornerControlsHideRunnable)
         cornerControls.clearAnimation()
@@ -1159,7 +1160,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         if (!::favoritesBar.isInitialized) return
         val onLeft = favoritesBarOnLeft(position)
         val width = favoritesBarWidth()
-        favoritesBar.visibility = if (bookmarksBarEnabled && !CarPlayer.browser.isVideoFullscreen()) View.VISIBLE else View.GONE
+        favoritesBar.visibility = if (bookmarksBarEnabled && !CarPlayer.browser.page.isVideoFullscreen()) View.VISIBLE else View.GONE
         favoritesBar.layoutParams = (favoritesBar.layoutParams as FrameLayout.LayoutParams).apply {
             gravity = if (onLeft) Gravity.START else Gravity.END
         }
@@ -1170,8 +1171,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
 
     private fun applyZoom(percent: Int) {
-        CarPlayer.browser.setInitialScale(percent)
-        CarPlayer.browser.zoomBy(percent.toFloat() / appliedZoomPercent)
+        CarPlayer.browser.page.setInitialScale(percent)
+        CarPlayer.browser.page.zoomBy(percent.toFloat() / appliedZoomPercent)
         appliedZoomPercent = percent
     }
 
@@ -1343,28 +1344,28 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     override fun onMediaAdvancing() = requestAutoFullscreen()
 
     private fun requestAutoFullscreen() {
-        if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || CarPlayer.browser.isVideoFullscreen()) return
+        if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || CarPlayer.browser.page.isVideoFullscreen()) return
         autoFullscreenRequested = true
-        CarPlayer.browser.requestFullScreen()
+        CarPlayer.browser.page.requestFullScreen()
     }
 
     private fun isAutoFullscreenBlockedHere(): Boolean =
-        autoFullscreenFailures.gaveUpOn(CarPlayer.browser.url)
+        autoFullscreenFailures.gaveUpOn(CarPlayer.browser.navigation.url)
 
     private fun isAutoFullscreenOnHere(): Boolean =
         SettingsStorage.isAutoFullscreenEnabledForHost(context!!, currentHost())
 
-    private fun currentHost(): String? = HostName.of(CarPlayer.browser.url)
+    private fun currentHost(): String? = HostName.of(CarPlayer.browser.navigation.url)
 
     override fun onStop() {
         super.onStop()
         Log.d(TAG, "LIFECYCLE[$instanceId] onStop")
-        CarPlayer.browser.flushCookies()
+        CarPlayer.browser.page.flushCookies()
     }
 
     fun resumePlayback() {
         if (webViewBound && SettingsUtils.isResumeOnFocus(context!!)) {
-            CarPlayer.browser.resumeMediaIfInterrupted()
+            CarPlayer.browser.media.resumeIfInterrupted()
         }
         handleVoiceVisibility()
     }
@@ -1379,7 +1380,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         mediaHandle?.disconnect()
         mediaHandle = null
         CarPlayer.saveState()
-        CarPlayer.browser.flushCookies()
+        CarPlayer.browser.page.flushCookies()
     }
 
     override fun onDetach() {
@@ -1448,7 +1449,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         fullScreenToggleFromPanel = false
         if (autoFullscreenRequested) {
             autoFullscreenRequested = false
-            autoFullscreenFailures = autoFullscreenFailures.failedAt(CarPlayer.browser.url)
+            autoFullscreenFailures = autoFullscreenFailures.failedAt(CarPlayer.browser.navigation.url)
             return
         }
         if (!isAdded) return
@@ -1457,7 +1458,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     override fun onVideoElementDiscovered() {
         currentAspectRatio?.let {
-            CarPlayer.browser.setAspectRatio(it.name.lowercase(Locale.getDefault()))
+            CarPlayer.browser.page.setAspectRatio(it.name.lowercase(Locale.getDefault()))
         }
     }
 
@@ -1470,7 +1471,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         layoutParams.height =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 150f, resources.displayMetrics).toInt()
         webView.layoutParams = layoutParams
-        CarPlayer.browser.scrollActiveElementIntoView()
+        CarPlayer.browser.page.scrollActiveElementIntoView()
     }
 
     override fun onHideKeyboardFromJS() {
@@ -1684,7 +1685,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     fun setAspectRatio(aspectRatio: AspectRatio) {
         currentAspectRatio = aspectRatio
         aspectRatioGroup.check(ASPECT_RATIO_OPTIONS.first { it.second == aspectRatio }.first)
-        CarPlayer.browser.setAspectRatio(aspectRatio.name.lowercase(Locale.getDefault()))
+        CarPlayer.browser.page.setAspectRatio(aspectRatio.name.lowercase(Locale.getDefault()))
         sharedPrefs.edit().putInt(ASPECT_RATIO_KEY, aspectRatio.ordinal).apply()
     }
 
@@ -1717,7 +1718,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             onReadyToExitSafetyInstructions(null)
             return
         }
-        if (!CarPlayer.browser.isVideoFullscreen()) return
+        if (!CarPlayer.browser.page.isVideoFullscreen()) return
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 showToolbar()
@@ -1730,8 +1731,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
                 hideCornerControls(true)
             }
             KeyEvent.KEYCODE_DPAD_CENTER -> if (isPlaying) mediaHandle?.pause() else mediaHandle?.play()
-            KeyEvent.KEYCODE_DPAD_RIGHT -> CarPlayer.browser.mediaSeekBy(10)
-            KeyEvent.KEYCODE_DPAD_LEFT -> CarPlayer.browser.mediaSeekBy(-10)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> CarPlayer.browser.media.seekBy(10)
+            KeyEvent.KEYCODE_DPAD_LEFT -> CarPlayer.browser.media.seekBy(-10)
         }
     }
 

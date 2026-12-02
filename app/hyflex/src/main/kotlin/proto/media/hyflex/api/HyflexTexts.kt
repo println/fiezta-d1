@@ -18,7 +18,6 @@ interface HyflexTexts {
     fun recovering(attempt: Int, seconds: Int): String
     fun reconnecting(): String
     fun waitingForNetwork(): String
-    fun theme(): HyflexTheme
     fun microphoneQuestion(host: String): String
     fun allowLabel(): String
     fun cancelLabel(): String

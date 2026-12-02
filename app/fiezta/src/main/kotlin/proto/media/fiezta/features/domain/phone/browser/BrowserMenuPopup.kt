@@ -16,7 +16,7 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.bookmarks.BookmarkUtils
 import proto.media.fiezta.features.domain.phone.settings.SettingsPhoneActivity
 import proto.media.fiezta.features.domain.phone.warnings.WarningsPhoneActivity
-import proto.media.hyflex.HyflexView
+import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.navigation.HostName
 import io.realm.Realm
 
@@ -27,7 +27,7 @@ object BrowserMenuPopup {
     }
 
     @JvmStatic
-    fun show(context: Context, anchor: View, browser: HyflexView, hasPage: Boolean, listener: Listener) {
+    fun show(context: Context, anchor: View, browser: HyflexBrowser, hasPage: Boolean, listener: Listener) {
         val content = LayoutInflater.from(context).inflate(R.layout.popup_browser_menu, null)
 
         val navRow = content.findViewById<View>(R.id.menu_nav_row)
@@ -49,50 +49,50 @@ object BrowserMenuPopup {
         if (hasPage) {
             val back = content.findViewById<View>(R.id.menu_back)
             val forward = content.findViewById<View>(R.id.menu_forward)
-            back.isEnabled = browser.canGoBack()
-            back.alpha = if (browser.canGoBack()) 1f else 0.4f
-            forward.isEnabled = browser.canGoForward()
-            forward.alpha = if (browser.canGoForward()) 1f else 0.4f
+            back.isEnabled = browser.navigation.canGoBack()
+            back.alpha = if (browser.navigation.canGoBack()) 1f else 0.4f
+            forward.isEnabled = browser.navigation.canGoForward()
+            forward.alpha = if (browser.navigation.canGoForward()) 1f else 0.4f
 
             back.setOnClickListener {
-                browser.goBack()
+                browser.navigation.goBack()
                 popupWindow.dismiss()
             }
             forward.setOnClickListener {
-                browser.goForward()
+                browser.navigation.goForward()
                 popupWindow.dismiss()
             }
             content.findViewById<View>(R.id.menu_refresh).setOnClickListener {
-                browser.reload()
+                browser.navigation.reload()
                 popupWindow.dismiss()
             }
             content.findViewById<View>(R.id.menu_share).setOnClickListener {
                 popupWindow.dismiss()
                 val shareIntent = Intent(Intent.ACTION_SEND)
                 shareIntent.type = "text/plain"
-                shareIntent.putExtra(Intent.EXTRA_TEXT, browser.url)
+                shareIntent.putExtra(Intent.EXTRA_TEXT, browser.navigation.url)
                 context.startActivity(Intent.createChooser(shareIntent, null))
             }
-            val isFavorite = isFavorite(browser.url)
+            val isFavorite = isFavorite(browser.navigation.url)
             showFavoriteState(content.findViewById(R.id.menu_add_bookmark_icon), isFavorite)
             addBookmark.setOnClickListener {
                 popupWindow.dismiss()
-                if (isFavorite) BookmarkUtils.removeByUrl(browser.url) else BookmarkUtils.addBookmark(browser)
+                if (isFavorite) BookmarkUtils.removeByUrl(browser.navigation.url) else BookmarkUtils.addBookmark(browser)
             }
             openIn.setOnClickListener {
                 popupWindow.dismiss()
                 val viewIntent = Intent(Intent.ACTION_VIEW)
-                viewIntent.data = Uri.parse(browser.url)
+                viewIntent.data = Uri.parse(browser.navigation.url)
                 context.startActivity(Intent.createChooser(viewIntent, null))
             }
 
-            val url = browser.url
+            val url = browser.navigation.url
             val host = HostName.of(url)
             val desktopSwitch = content.findViewById<SwitchCompat>(R.id.menu_desktop_site_switch)
             desktopSwitch.isChecked = SettingsStorage.isDesktopEnabledForHost(context, host)
             desktopSwitch.setOnCheckedChangeListener { _, isChecked ->
                 SettingsStorage.setDesktopOverride(context, host, isChecked)
-                browser.reload()
+                browser.navigation.reload()
             }
         }
 

@@ -1,16 +1,25 @@
 (function() {
   var documentId = '__DOCUMENT_ID__';
-  if (location.protocol === 'chrome-error:' || window.__hyflexDocument === documentId) { return; }
-  window.__hyflexDocument = documentId;
+  if (location.protocol === 'chrome-error:') { return; }
+  if (window.__hyflexBoot) {
+    if (documentId) { window.__hyflexBoot.adopt(documentId); }
+    return;
+  }
+  if (!documentId && window.top !== window) { return; }
 
   var IDLE_QUIET_MILLIS = 400;
   var IDLE_MAX_WAIT_MILLIS = 8000;
   var bridge = window.hyflexdoc;
   var reported = {};
+  var pending = [];
   var once = {};
 
   function report(stage) {
     if (!bridge || (stage !== 'route' && reported[stage])) { return; }
+    if (!documentId) {
+      if (stage !== 'route' && pending.indexOf(stage) < 0) { pending.push(stage); }
+      return;
+    }
     reported[stage] = true;
     try { bridge.onStage(documentId, stage, location.href); } catch (e) {}
   }
@@ -84,7 +93,7 @@
   }
 
   window.__hyflex = {
-    documentId: documentId,
+    get documentId() { return documentId; },
     waitFor: waitFor,
     waitUntil: waitUntil,
     once: function(key, fn) {
@@ -184,7 +193,7 @@
 
   function reportMedia(event) {
     var media = event.target;
-    if (!bridge || !media || !bridge.onMediaEvent || !/^(VIDEO|AUDIO)$/.test(media.tagName)) { return; }
+    if (!documentId || !bridge || !media || !bridge.onMediaEvent || !/^(VIDEO|AUDIO)$/.test(media.tagName)) { return; }
     if (event.type === 'timeupdate') {
       var now = Date.now();
       if (now - lastTimeUpdate < TIME_UPDATE_INTERVAL_MILLIS) { return; }
@@ -240,7 +249,7 @@
   }
 
   function publishMediaState(positionChanged) {
-    if (!bridge || !bridge.onMediaState) { return; }
+    if (!documentId || !bridge || !bridge.onMediaState) { return; }
     var state = mediaSnapshot();
     var key = [state.presence, state.playback, state.duration, state.title, state.artist, state.album, state.artwork, state.actions].join('|');
     var now = Date.now();
@@ -339,6 +348,18 @@
       if (!request) { fullScreenUnavailable(); return; }
       var result = request.call(target);
       if (result && result.catch) { result.catch(fullScreenUnavailable); }
+    }
+  };
+
+  window.__hyflexBoot = {
+    adopt: function(id) {
+      if (id === documentId) { return; }
+      documentId = id;
+      reported = {};
+      lastMediaKey = null;
+      pending.splice(0).forEach(report);
+      trackReadyState();
+      publishMediaState();
     }
   };
 

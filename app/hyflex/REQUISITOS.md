@@ -38,7 +38,7 @@ Fora do Hyflex: manter a mídia tocando, retomar depois de uma queda e tudo que 
 
 ## G3 — Estado exposto para fora
 
-Cada estado é publicado no `HyflexListener` só quando muda, pronto para gatilho, sem que o app
+Cada estado é publicado no `MediaListener` só quando muda, pronto para gatilho, sem que o app
 precise juntar eventos.
 
 - **STA-1** Navegação: começou, comitou, terminou, falhou (com o tipo, inclusive status HTTP),
@@ -71,7 +71,7 @@ carregando", "pausou", "terminou", "trocou de faixa".
   scripts de quem usa.
 - **BRW-5** https primeiro, com uma queda para http lembrada por host.
 - **BRW-6** Tela de erro própria, com a ação de tentar de novo.
-- **BRW-7** O que é por site entra só por porta (`HyflexHost`): user agent, bloqueio, http
+- **BRW-7** O que é por site entra só por porta (`HyflexPolicy`): user agent, bloqueio, http
   lembrado, permissões.
 
 ## Verificação

@@ -1,8 +1,8 @@
 package proto.media.hyflex.androidauto
 
 import proto.media.hyflex.api.HyflexGearhead
-import proto.media.hyflex.api.KeepsPageVisible
-import proto.media.hyflex.api.GuardAction
+import proto.media.hyflex.VideoWebView
+import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.api.PlaybackSnapshot
 import proto.media.hyflex.api.ObservedCommand
 import android.content.Context
@@ -27,7 +27,7 @@ internal class AndroidAutoHyflexGearhead(
 
     private val appContext = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
-    private var state = AutoHostState.NO_VIEW
+    private var state = CarHostState.NO_VIEW
     private var backgroundWindow: BackgroundWindow? = null
     private var screenSpec = DisplaySpec.CAR_DEFAULT
     private val shrinkBackgroundWindow = Runnable {
@@ -57,21 +57,21 @@ internal class AndroidAutoHyflexGearhead(
     }
 
     override fun onRenderModeChanged(view: WebView, mode: RenderMode) {
-        (view as? KeepsPageVisible)?.keepPageVisible = true
+        (view as? VideoWebView)?.keepPageVisible = true
         handler.removeCallbacks(shrinkBackgroundWindow)
         if (mode == RenderMode.BACKGROUND) {
             handler.postDelayed(shrinkBackgroundWindow, backgroundPolicy.shrinkAfterMillis)
         }
     }
 
-    override fun hostWithoutScreen(view: WebView): Context? = perform(AutoHostEvent.LEFT_WITHOUT_SCREEN, view)
+    override fun hostWithoutScreen(view: WebView): Context? = perform(CarHostEvent.LEFT_WITHOUT_SCREEN, view)
 
     override fun onAttachedToScreen(view: WebView, container: ViewGroup, playback: PlaybackSnapshot) {
-        val cameFromBackgroundWindow = state == AutoHostState.IN_BACKGROUND_WINDOW
+        val cameFromBackgroundWindow = state == CarHostState.IN_BACKGROUND_WINDOW
         val metrics = container.resources.displayMetrics
         screenSpec = DisplaySpec(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
         backgroundWindow().resize(screenSpec)
-        perform(AutoHostEvent.ATTACHED_TO_SCREEN, view)
+        perform(CarHostEvent.ATTACHED_TO_SCREEN, view)
         if (cameFromBackgroundWindow) {
             transitionGuard.armIfPlaying(playback.expectsPlayback, playback.trustedPositionSeconds)
         }
@@ -79,7 +79,7 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun onViewDestroyed(view: WebView) {
         handler.removeCallbacks(shrinkBackgroundWindow)
-        perform(AutoHostEvent.VIEW_DESTROYED, view)
+        perform(CarHostEvent.VIEW_DESTROYED, view)
     }
 
     override fun admits(command: ObservedCommand): Boolean {
@@ -88,10 +88,10 @@ internal class AndroidAutoHyflexGearhead(
         return admitted
     }
 
-    override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): GuardAction {
+    override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): ScreenTransitionAction {
         if (event != MediaElementEvent.TIME_UPDATE) Log.d(TAG, "element $event at $positionSeconds")
         val action = transitionGuard.onEvent(event, positionSeconds, playback.trustedPositionSeconds)
-        if (action != GuardAction.None) Log.d(TAG, "$event at $positionSeconds -> $action")
+        if (action != ScreenTransitionAction.None) Log.d(TAG, "$event at $positionSeconds -> $action")
         return action
     }
 
@@ -99,17 +99,17 @@ internal class AndroidAutoHyflexGearhead(
         view.showCarKeyboardIfInput()
     }
 
-    private fun perform(event: AutoHostEvent, view: WebView): Context? {
-        val transition = AutoHostMachine.next(state, event)
+    private fun perform(event: CarHostEvent, view: WebView): Context? {
+        val transition = CarHostMachine.next(state, event)
         Log.d(TAG, "$state --$event--> ${transition.state} (${transition.effect})")
         state = transition.state
         return when (transition.effect) {
-            AutoHostEffect.HOST_IN_BACKGROUND_WINDOW -> hostInBackgroundWindow(view)
-            AutoHostEffect.RELEASE_BACKGROUND_WINDOW -> {
+            CarHostEffect.HOST_IN_BACKGROUND_WINDOW -> hostInBackgroundWindow(view)
+            CarHostEffect.RELEASE_BACKGROUND_WINDOW -> {
                 releaseBackgroundWindow()
                 null
             }
-            AutoHostEffect.NONE -> null
+            CarHostEffect.NONE -> null
         }
     }
 

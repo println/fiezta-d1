@@ -3,13 +3,13 @@ package proto.media.hyflex.rendering
 import android.content.Context
 import android.view.View
 import android.webkit.WebView
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexGearhead
 
 internal class RenderSurface(
     private val appContext: Context,
     private val gearhead: HyflexGearhead?,
-    private val listeners: List<HyflexListener>
+    private val listeners: List<BrowserListener>
 ) {
 
     var mode: RenderMode = RenderMode.BACKGROUND

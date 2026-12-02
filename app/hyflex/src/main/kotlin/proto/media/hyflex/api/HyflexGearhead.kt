@@ -29,8 +29,8 @@ internal interface HyflexGearhead {
 
     fun admits(command: ObservedCommand): Boolean = true
 
-    fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): GuardAction =
-        GuardAction.None
+    fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): ScreenTransitionAction =
+        ScreenTransitionAction.None
 
     fun onDpadCenterOrTap(view: WebView) = Unit
 }

@@ -5,14 +5,14 @@ import android.content.Context
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
-import proto.media.hyflex.api.HyflexHost
+import proto.media.hyflex.api.HyflexPolicy
 import proto.media.hyflex.api.HyflexGearhead
 import proto.media.hyflex.navigation.UserAgentPolicy
 
 internal object BrowserSettings {
 
     @SuppressLint("SetJavaScriptEnabled")
-    fun apply(view: WebView, allowUniversalFileAccess: Boolean, host: HyflexHost, gearhead: HyflexGearhead?) {
+    fun apply(view: WebView, allowUniversalFileAccess: Boolean, policy: HyflexPolicy, gearhead: HyflexGearhead?) {
         with(view.settings) {
             javaScriptEnabled = true
             allowFileAccess = true
@@ -27,8 +27,8 @@ internal object BrowserSettings {
         gearhead?.configure(view.settings)
         val cookies = CookieManager.getInstance()
         cookies.setAcceptCookie(true)
-        cookies.setAcceptThirdPartyCookies(view, host.thirdPartyCookiesAllowed())
-        WebView.setWebContentsDebuggingEnabled(host.isDebuggable())
+        cookies.setAcceptThirdPartyCookies(view, policy.thirdPartyCookiesAllowed())
+        WebView.setWebContentsDebuggingEnabled(policy.isDebuggable())
     }
 
     fun applyUserAgent(context: Context, view: WebView, wantDesktop: Boolean, stripWebViewMarker: Boolean) {

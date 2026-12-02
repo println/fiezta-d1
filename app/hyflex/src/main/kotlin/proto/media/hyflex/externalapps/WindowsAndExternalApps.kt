@@ -6,19 +6,19 @@ import android.os.Message
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.WindowAction
 import proto.media.hyflex.navigation.WindowMode
 import proto.media.hyflex.navigation.WindowPolicy
 
-internal class PopupsAndExternalApps(
+internal class WindowsAndExternalApps(
     private val context: Context,
     private val handler: Handler,
     private val externalHandler: ExternalSchemeHandler,
     private val windowMode: () -> WindowMode,
     private val allowsExternalApps: Boolean,
-    private val listeners: List<HyflexListener>,
+    private val listeners: List<NavigationListener>,
     private val openInPage: (String) -> Unit
 ) {
 

@@ -17,18 +17,23 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
-import proto.media.hyflex.api.HyflexHost
-import proto.media.hyflex.api.HyflexListener
+import proto.media.hyflex.api.HyflexPolicy
+import proto.media.hyflex.api.MediaListener
+import proto.media.hyflex.api.NavigationListener
+import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.api.LoadingState
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PlaybackSnapshot
 import proto.media.hyflex.media.MediaElementEvent
-import proto.media.hyflex.media.fullscreen.JavascriptCallback
+import proto.media.hyflex.media.fullscreen.PageCallbacks
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind
 import proto.media.hyflex.pagescripts.DocumentStage
+import proto.media.hyflex.scripts.PageScript
+import proto.media.hyflex.scripts.RunAt
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -36,7 +41,7 @@ import java.util.Locale
 
 class SampleActivity : Activity() {
 
-    private lateinit var browser: HyflexView
+    private lateinit var browser: HyflexBrowser
     private lateinit var address: EditText
     private lateinit var log: TextView
     private lateinit var lab: LabServer
@@ -45,7 +50,7 @@ class SampleActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lab = LabServer(assets).apply { start() }
-        val slot = FrameLayout(this)
+        val slot = HyflexView(this)
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(addressBar())
@@ -57,14 +62,16 @@ class SampleActivity : Activity() {
             addView(page)
             addView(fullScreenSlot)
         })
-        browser = HyflexView(this).apply {
+        browser = HyflexBrowser(this).apply {
             searchUrl = { query -> "https://duckduckgo.com/?q=" + URLEncoder.encode(query, "UTF-8") }
-            host = SampleHost
+            policy = SamplePolicy
         }
-        browser.observe(listener)
-        browser.addBridge("nativecallbacks", JavascriptCallback(videoCallbacks))
-        browser.attach(slot, this)
-        browser.bindVideoChrome(page, fullScreenSlot, null)
+        browser.navigation.addListener(listener)
+        browser.page.addListener(listener)
+        browser.media.addListener(listener)
+        browser.scripts.addBridge("nativecallbacks", PageCallbacks(videoCallbacks))
+        slot.attach(browser)
+        slot.bindVideoChrome(page, fullScreenSlot, null)
         record("lab ${lab.origin}")
         openLab()
     }
@@ -75,25 +82,34 @@ class SampleActivity : Activity() {
         val argument = intent.getStringExtra("argument")
         record("command $command ${argument.orEmpty()}")
         when (command) {
-            "navigate" -> browser.navigate(argument ?: return)
-            "open" -> browser.open(lab.origin + (argument ?: "/lab"))
-            "back" -> browser.goBack()
-            "forward" -> browser.goForward()
-            "reload" -> browser.reload()
-            "stop" -> browser.stopLoading()
-            "play" -> browser.mediaPlay()
-            "pause" -> browser.mediaPause()
-            "seekTo" -> browser.mediaSeekTo(argument?.toInt() ?: 0)
-            "seekBy" -> browser.mediaSeekBy(argument?.toInt() ?: 0)
-            "mediaStop" -> browser.mediaStop()
-            "next" -> browser.mediaNextTrack()
-            "previous" -> browser.mediaPreviousTrack()
-            "observe" -> browser.observeMedia()
-            "type" -> browser.enterKeyboardText(argument.orEmpty())
-            "enter" -> browser.sendKeyboardEnter()
-            "aspect" -> browser.setAspectRatio(argument ?: "contain")
-            "fullscreen" -> browser.requestFullScreen()
+            "navigate" -> browser.navigation.load(argument ?: return)
+            "open" -> browser.navigation.open(lab.origin + (argument ?: "/lab"))
+            "back" -> browser.navigation.goBack()
+            "forward" -> browser.navigation.goForward()
+            "reload" -> browser.navigation.reload()
+            "stop" -> browser.navigation.stop()
+            "play" -> browser.media.play()
+            "pause" -> browser.media.pause()
+            "seekTo" -> browser.media.seekTo(argument?.toInt() ?: 0)
+            "seekBy" -> browser.media.seekBy(argument?.toInt() ?: 0)
+            "mediaStop" -> browser.media.stop()
+            "next" -> browser.media.nextTrack()
+            "previous" -> browser.media.previousTrack()
+            "observe" -> browser.media.observe()
+            "type" -> browser.page.enterText(argument.orEmpty())
+            "enter" -> browser.page.sendEnter()
+            "aspect" -> browser.page.setAspectRatio(argument ?: "contain")
+            "fullscreen" -> browser.page.requestFullScreen()
+            "addScript" -> addScript(RunAt.valueOf(argument ?: return))
+            "removeScript" -> addedScripts.remove(RunAt.valueOf(argument ?: return))?.remove()
         }
+    }
+
+    private val addedScripts = mutableMapOf<RunAt, PageScript>()
+
+    private fun addScript(runAt: RunAt) {
+        val source = "(window.scriptRuns = window.scriptRuns || []).push('${runAt.name} ' + document.readyState)"
+        addedScripts[runAt] = browser.scripts.add(source, runAt)
     }
 
     override fun onDestroy() {
@@ -103,7 +119,7 @@ class SampleActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && browser.goBack()) return true
+        if (keyCode == KeyEvent.KEYCODE_BACK && browser.navigation.goBack()) return true
         return super.onKeyDown(keyCode, event)
     }
 
@@ -113,7 +129,7 @@ class SampleActivity : Activity() {
             setSingleLine()
             imeOptions = EditorInfo.IME_ACTION_GO
             setOnEditorActionListener { _, _, _ ->
-                browser.navigate(text.toString())
+                browser.navigation.load(text.toString())
                 true
             }
         }
@@ -121,10 +137,10 @@ class SampleActivity : Activity() {
         addView(HorizontalScrollView(context).apply {
             addView(LinearLayout(context).apply {
                 addView(button("Lab") { openLab() })
-                addView(button("◀") { browser.goBack() })
-                addView(button("▶") { browser.goForward() })
-                addView(button("⟳") { browser.reload() })
-                addView(button("YouTube") { browser.navigate("m.youtube.com") })
+                addView(button("◀") { browser.navigation.goBack() })
+                addView(button("▶") { browser.navigation.goForward() })
+                addView(button("⟳") { browser.navigation.reload() })
+                addView(button("YouTube") { browser.navigation.load("m.youtube.com") })
                 addView(button("Clear log") { log.text = "" })
             })
         })
@@ -147,7 +163,7 @@ class SampleActivity : Activity() {
     }
 
     private fun openLab() {
-        browser.navigate("${lab.origin}/lab")
+        browser.navigation.load("${lab.origin}/lab")
     }
 
     private fun record(event: String) {
@@ -158,7 +174,7 @@ class SampleActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private val listener = object : HyflexListener {
+    private val listener = object : NavigationListener, PageListener, MediaListener {
         override fun onUrlChanged(url: String, kind: UrlChangeKind) {
             if (!address.hasFocus()) address.setText(url)
             record("url $kind $url")
@@ -204,14 +220,14 @@ class SampleActivity : Activity() {
 
     private var loading = false
 
-    private val videoCallbacks = object : JavascriptCallback.JSCallbacks {
+    private val videoCallbacks = object : PageCallbacks.JSCallbacks {
         override fun onVideoElementDiscovered() = record("media discovered")
         override fun onFullScreenUnavailable() = record("fullscreen unavailable")
         override fun onShowKeyboardFromJS(oldText: String) = Unit
         override fun onHideKeyboardFromJS() = Unit
     }
 
-    private object SampleHost : HyflexHost {
+    private object SamplePolicy : HyflexPolicy {
         override fun stripWebViewMarker() = true
         override fun isDebuggable() = true
     }

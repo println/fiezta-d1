@@ -1,6 +1,6 @@
 package proto.media.hyflex.androidauto
 
-import proto.media.hyflex.api.GuardAction
+import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.ObservedCommand
 import org.junit.Assert.assertEquals
@@ -20,8 +20,8 @@ class ScreenTransitionGuardTest {
     fun discardThenMetadataResumesFromSavedPosition() {
         guard.armIfPlaying(true, 140.7)
 
-        assertEquals(GuardAction.None, guard.onEvent(EMPTIED, 0.0, 0.0))
-        assertEquals(GuardAction.PlayFrom(140.7), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(EMPTIED, 0.0, 0.0))
+        assertEquals(ScreenTransitionAction.PlayFrom(140.7), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
     }
 
     @Test
@@ -30,7 +30,7 @@ class ScreenTransitionGuardTest {
         guard.onEvent(TIME_UPDATE, 200.9, 200.9)
         guard.onEvent(EMPTIED, 0.0, 200.9)
 
-        assertEquals(GuardAction.PlayFrom(200.9), guard.onEvent(LOADED_METADATA, 0.0, 200.9))
+        assertEquals(ScreenTransitionAction.PlayFrom(200.9), guard.onEvent(LOADED_METADATA, 0.0, 200.9))
     }
 
     @Test
@@ -40,7 +40,7 @@ class ScreenTransitionGuardTest {
         guard.onEvent(EMPTIED, 0.0, 52.0)
         now = 1_800 + ScreenTransitionGuard.WINDOW_MILLIS - 1
 
-        assertEquals(GuardAction.Play, guard.onEvent(SEEKED, 52.0, 52.0))
+        assertEquals(ScreenTransitionAction.Play, guard.onEvent(SEEKED, 52.0, 52.0))
     }
 
     @Test
@@ -52,7 +52,7 @@ class ScreenTransitionGuardTest {
         now = 1_500
         guard.onEvent(EMPTIED, 0.0, 0.0)
 
-        assertEquals(GuardAction.Play, guard.onEvent(LOADED_METADATA, 0.0, 0.0))
+        assertEquals(ScreenTransitionAction.Play, guard.onEvent(LOADED_METADATA, 0.0, 0.0))
     }
 
     @Test
@@ -60,14 +60,14 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(true, 140.7)
         guard.onEvent(EMPTIED, 0.0, 0.0)
 
-        assertEquals(GuardAction.Play, guard.onEvent(SEEKED, 140.7, 0.0))
+        assertEquals(ScreenTransitionAction.Play, guard.onEvent(SEEKED, 140.7, 0.0))
     }
 
     @Test
     fun sizePauseWithoutDiscardPlaysAgain() {
         guard.armIfPlaying(true, 30.0)
 
-        assertEquals(GuardAction.Play, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.Play, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -77,7 +77,7 @@ class ScreenTransitionGuardTest {
         now = 550
 
         assertFalse(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.PlayFrom(65.3), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
+        assertEquals(ScreenTransitionAction.PlayFrom(65.3), guard.onEvent(LOADED_METADATA, 0.0, 0.0))
     }
 
     @Test
@@ -86,7 +86,7 @@ class ScreenTransitionGuardTest {
         guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD))
 
         assertTrue(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -95,7 +95,7 @@ class ScreenTransitionGuardTest {
         now = ScreenTransitionGuard.AUTOMATIC_PAUSE_WINDOW_MILLIS + 1
 
         assertTrue(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -103,7 +103,7 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(true, 30.0)
 
         assertTrue(guard.admits(command(ObservedCommandKind.PAUSE, "com.android.systemui")))
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -111,7 +111,7 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(true, 30.0)
 
         assertTrue(guard.admits(command(ObservedCommandKind.PLAY, GEARHEAD)))
-        assertEquals(GuardAction.Play, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.Play, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -120,7 +120,7 @@ class ScreenTransitionGuardTest {
         now = ScreenTransitionGuard.WINDOW_MILLIS + 1
 
         assertTrue(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -128,7 +128,7 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(false, 30.0)
 
         assertTrue(guard.admits(command(ObservedCommandKind.PAUSE, GEARHEAD)))
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     @Test
@@ -136,7 +136,7 @@ class ScreenTransitionGuardTest {
         guard.armIfPlaying(true, 30.0)
         repeat(3) { guard.onEvent(PAUSE, 30.0, 0.0) }
 
-        assertEquals(GuardAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(PAUSE, 30.0, 0.0))
     }
 
     private companion object {

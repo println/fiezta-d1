@@ -8,12 +8,9 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.shared.plugins.AppPlugins
 import proto.media.fiezta.support.plugins.injection.PluginResolver
-import proto.media.hyflex.api.HyflexHost
+import proto.media.hyflex.api.HyflexPolicy
 
-class AppHyflexHost(
-    private val context: Context,
-    private val onBlocked: (String) -> Unit = {}
-) : HyflexHost {
+open class AppHyflexPolicy(private val context: Context) : HyflexPolicy {
 
     override fun prefersDesktop(host: String?): Boolean = SettingsStorage.isDesktopEnabledForHost(context, host)
 
@@ -25,8 +22,6 @@ class AppHyflexHost(
 
     override fun isRequestBlocked(url: String, pageHost: String?): Boolean =
         SettingsStorage.isAdBlockEnabledForHost(context, pageHost) && AdBlockUtils.isBlocked(url)
-
-    override fun onRequestBlocked(url: String) = onBlocked(url)
 
     override fun microphoneAllowed(pageUrl: String): Boolean =
         PluginResolver(AppPlugins.source(context).stack()).allowsMicrophone(pageUrl) ||
