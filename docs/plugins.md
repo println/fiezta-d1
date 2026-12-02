@@ -5,13 +5,13 @@ Referência para quem escreve um plugin do Fiezta D1. Histórico da decisão:
 
 ## O que é um plugin
 
-Uma pasta em `app/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
+Uma pasta em `app/fiezta/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
 `filesDir/plugins/<id>/` no aparelho (plugin instalado pelo usuário), contendo um
 `manifest.json` e os scripts que ele referencia. A URL da página decide qual plugin (e qual
 script dentro dele) roda — não há detecção de site por outro meio.
 
 ```
-app/src/main/assets/plugins/youtube/
+app/fiezta/src/main/assets/plugins/youtube/
   manifest.json
   watch.events.js
   shorts.events.js
@@ -421,9 +421,9 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 
 | O quê | Onde |
 |---|---|
-| plugins padrão | `app/src/main/assets/plugins/<id>/` |
-| runtime | `app/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
-| ordem de primeiro contato dos padrão | `app/src/main/assets/plugins/defaults.json` |
+| plugins padrão | `app/fiezta/src/main/assets/plugins/<id>/` |
+| runtime | `app/fiezta/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
+| ordem de primeiro contato dos padrão | `app/fiezta/src/main/assets/plugins/defaults.json` |
 | plugins instalados | `filesDir/plugins/<id>/` |
 | índice dos instalados | `filesDir/plugins/index.json` |
 | pilha de ativação | preferências `pref_plugin_activation_order`, `pref_plugin_seen_defaults`,
@@ -434,7 +434,7 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 - `support/plugins/` — lib autocontida, em subpacotes (`contract`, `model`, `manifest`,
   `archive`, `activation`, `injection`, `voice`; ver o README dela): o modelo puro
   (`PluginManifest`, `UrlMatch`, `PluginResolver`, `PluginActivationStack`,
-  `PluginManifestValidator`, ...), com testes JUnit em `app/src/test/.../support/plugins/`, o
+  `PluginManifestValidator`, ...), com testes JUnit em `app/fiezta/src/test/.../support/plugins/`, o
   `PluginManifestJson` (parse + validação), `PluginSource` (resolve a pilha, instala/remove, por
   portas), `PluginInjector` (decide o que injetar a cada evento do `WebView`) e
   `ZipPluginArchive` (extrai o pacote `.zip`).

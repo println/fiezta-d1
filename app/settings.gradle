@@ -1,0 +1,2 @@
+include ':fiezta', ':webviewex'
+rootProject.name = 'fiezta'
