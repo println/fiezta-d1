@@ -1,5 +1,13 @@
 package proto.media.fiezta.support.webviewex
 
+import android.app.AlertDialog
+import proto.media.fiezta.support.webviewex.permission.MicrophoneDecision
+import proto.media.fiezta.support.webviewex.permission.MicrophonePolicy
+import proto.media.fiezta.support.webviewex.speech.PageSpeechBridge
+import proto.media.fiezta.support.webviewex.speech.PageSpeechErrors
+import proto.media.fiezta.support.webviewex.speech.PageSpeechRecognizer
+import proto.media.fiezta.support.webviewex.speech.PageSpeechScript
+import proto.media.fiezta.support.webviewex.speech.SystemPageSpeechRecognizer
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
@@ -69,7 +77,7 @@ class WebViewEx<W : VideoWebView>(
     context: Context,
     val config: WebViewExConfig,
     private val host: WebViewExHost,
-    texts: WebViewExTexts,
+    private val texts: WebViewExTexts,
     private val delegate: WebViewExDelegate,
     private val webViewFactory: (Context) -> W,
     private val chromeClientFactory: () -> WebViewExChromeClient = { WebViewExChromeClient() },
@@ -93,6 +101,12 @@ class WebViewEx<W : VideoWebView>(
     private val bootstrapSource: String by lazy {
         appContext.assets.open(BOOTSTRAP_ASSET).bufferedReader().use { it.readText() }
     }
+    private val speechSource: String by lazy {
+        appContext.assets.open(SPEECH_ASSET).bufferedReader().use { it.readText() }
+    }
+    private val systemSpeech by lazy { SystemPageSpeechRecognizer(appContext) }
+    private var activeSpeech: PageSpeechRecognizer? = null
+    private var screenContext: Context? = null
 
     private inner class Hooks : BrowserClientHooks, ChromeHooks {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = handlePageStarted(view, url, favicon)
@@ -245,6 +259,7 @@ class WebViewEx<W : VideoWebView>(
     fun attach(container: ViewGroup, windowContext: Context) {
         val created = webView ?: createView(windowContext, loadInitial = true, onScreen = true)
         contextWrapper?.baseContext = windowContext
+        screenContext = windowContext
         this.container = container
         addTo(container, created)
         gearhead?.onAttachedToScreen(created, container)
@@ -255,6 +270,7 @@ class WebViewEx<W : VideoWebView>(
     fun detach() {
         val current = webView
         container = null
+        screenContext = null
         if (current == null) return
         rememberForegroundSize(current)
         (current.parent as? ViewGroup)?.removeView(current)
@@ -527,11 +543,13 @@ class WebViewEx<W : VideoWebView>(
         created.carInputHooks = gearhead?.let { g -> { view: WebView -> g.onDpadCenterOrTap(view) } }
         val chrome = chromeClientFactory()
         chrome.hooks = hooks
+        chrome.microphoneRequested = ::requestMicrophone
         chromeClient = chrome
         created.webViewClient = BrowserClients(hooks)
         created.webChromeClient = chrome
         created.addJavascriptInterface(DocumentBridge(::onDocumentStage, ::onMediaElementEvent), DocumentBridge.NAME)
         created.addJavascriptInterface(errorPage.bridge, ErrorPageRenderer.BRIDGE_NAME)
+        created.addJavascriptInterface(PageSpeechBridge(::startPageSpeech, ::stopPageSpeech), PageSpeechScript.BRIDGE_NAME)
         bridges.forEach { (name, bridge) -> created.addJavascriptInterface(bridge, name) }
         applyUserAgentFor("")
     }
@@ -604,6 +622,49 @@ class WebViewEx<W : VideoWebView>(
     private fun foregroundHeight(): Int =
         if (lastAttachedHeight > 0) lastAttachedHeight else appContext.resources.displayMetrics.heightPixels
 
+    private fun requestMicrophone(answer: (Boolean) -> Unit) {
+        when (val decision = MicrophonePolicy.decide(url, host::microphoneAllowed)) {
+            MicrophoneDecision.Deny -> answer(false)
+            MicrophoneDecision.Allow -> answer(true)
+            is MicrophoneDecision.Ask -> askMicrophone(decision.host) { allowed ->
+                if (allowed) host.rememberMicrophoneAllowed(decision.host)
+                answer(allowed)
+            }
+        }
+    }
+
+    private fun askMicrophone(site: String, answer: (Boolean) -> Unit) {
+        if (delegate.askMicrophone(site, answer)) return
+        val context = screenContext ?: return answer(false)
+        var allowed = false
+        AlertDialog.Builder(context)
+            .setMessage(texts.microphoneQuestion(site))
+            .setNegativeButton(texts.cancelLabel(), null)
+            .setPositiveButton(texts.allowLabel()) { _, _ -> allowed = true }
+            .setOnDismissListener { answer(allowed) }
+            .show()
+    }
+
+    private fun startPageSpeech(language: String) {
+        val documentId = lifecycle.documentId
+        val deliver = { script: String -> scripts.evaluate(script, documentId); Unit }
+        requestMicrophone { allowed ->
+            if (!allowed) return@requestMicrophone deliver(PageSpeechScript.failed(PageSpeechErrors.NOT_ALLOWED))
+            val recognizer = delegate.pageSpeechRecognizer() ?: systemSpeech
+            activeSpeech = recognizer
+            recognizer.listen(
+                language,
+                { transcripts -> deliver(PageSpeechScript.heard(transcripts)) },
+                { error -> deliver(PageSpeechScript.failed(error)) }
+            )
+        }
+    }
+
+    private fun stopPageSpeech() {
+        activeSpeech?.stop()
+        activeSpeech = null
+    }
+
     private fun handlePageStarted(view: WebView, url: String?, favicon: Bitmap?) {
         val address = url ?: ""
         if (errorDocumentPending) {
@@ -621,6 +682,8 @@ class WebViewEx<W : VideoWebView>(
         currentHost = hostOf(address)
         val documentId = lifecycle.begin()
         view.evaluateJavascript(bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, documentId), null)
+        stopPageSpeech()
+        view.evaluateJavascript(speechSource, null)
         publishLoading()
         listeners.forEach { it.onNavigationStarted(transaction, address, favicon, false) }
         onDocumentStage(documentId, DocumentStage.COMMITTED, address)
@@ -966,6 +1029,7 @@ class WebViewEx<W : VideoWebView>(
         private const val ABORT_MARKER = "ERR_ABORTED"
         private const val BLANK = "about:blank"
         private const val BOOTSTRAP_ASSET = "webviewex/bootstrap.js"
+        private const val SPEECH_ASSET = "webviewex/speech.js"
         private const val DOCUMENT_ID_PLACEHOLDER = "__DOCUMENT_ID__"
     }
 }

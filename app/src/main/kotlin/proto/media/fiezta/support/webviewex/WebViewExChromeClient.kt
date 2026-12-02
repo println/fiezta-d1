@@ -3,7 +3,6 @@ package proto.media.fiezta.support.webviewex
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Message
 import android.util.Log
 import android.view.KeyEvent
@@ -43,7 +42,7 @@ open class WebViewExChromeClient : WebChromeClient(),
 
     var protectedContentAllowed: () -> Boolean = { true }
 
-    var microphoneRequested: (origin: Uri, answer: (Boolean) -> Unit) -> Unit = { _, answer -> answer(false) }
+    internal var microphoneRequested: (answer: (Boolean) -> Unit) -> Unit = { answer -> answer(false) }
 
     fun bindViews(nonVideoView: View?, videoView: ViewGroup?, loadingView: View?, webView: VideoWebView?) {
         this.activityNonVideoView = nonVideoView
@@ -207,7 +206,7 @@ open class WebViewExChromeClient : WebChromeClient(),
             answer(request, granted)
             return
         }
-        microphoneRequested(request.origin) { allowed ->
+        microphoneRequested { allowed ->
             answer(request, if (allowed) granted + PermissionRequest.RESOURCE_AUDIO_CAPTURE else granted)
         }
     }

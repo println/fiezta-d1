@@ -56,4 +56,10 @@ class AppWebViewExTexts(private val context: Context) : WebViewExTexts {
     )
 
     private fun color(id: Int) = context.resources.getColor(id, context.theme)
+
+    override fun microphoneQuestion(host: String): String = context.getString(R.string.microphone_prompt_title, host)
+
+    override fun allowLabel(): String = context.getString(R.string.microphone_prompt_allow)
+
+    override fun cancelLabel(): String = context.getString(R.string.car_prompt_cancel)
 }

@@ -19,4 +19,7 @@ interface WebViewExTexts {
     fun reconnecting(): String
     fun waitingForNetwork(): String
     fun theme(): WebViewExTheme
+    fun microphoneQuestion(host: String): String
+    fun allowLabel(): String
+    fun cancelLabel(): String
 }

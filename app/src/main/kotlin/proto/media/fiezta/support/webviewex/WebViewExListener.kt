@@ -8,6 +8,7 @@ import proto.media.fiezta.support.webviewex.media.MediaElementEvent
 import proto.media.fiezta.support.webviewex.navigation.NavigationFailure
 import proto.media.fiezta.support.webviewex.navigation.NavigationTransaction
 import proto.media.fiezta.support.webviewex.presentation.RenderMode
+import proto.media.fiezta.support.webviewex.speech.PageSpeechRecognizer
 
 interface WebViewExListener {
     fun onMainFrameRequested(url: String) = Unit
@@ -36,4 +37,6 @@ interface WebViewExDelegate {
     fun initialUrl(): String? = null
     fun fallbackUrl(): String? = null
     fun onRenderProcessGone(): RenderGoneResponse = RenderGoneResponse.RECREATE
+    fun askMicrophone(host: String, answer: (Boolean) -> Unit): Boolean = false
+    fun pageSpeechRecognizer(): PageSpeechRecognizer? = null
 }

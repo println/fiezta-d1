@@ -35,7 +35,6 @@ import proto.media.fiezta.shared.webviewex.AndroidAutoConnectionSignal
 import proto.media.fiezta.shared.webviewex.AndroidCarModeExitSignal
 import proto.media.fiezta.shared.webviewex.AppWebViewExHost
 import proto.media.fiezta.shared.webviewex.AppWebViewExTexts
-import proto.media.fiezta.shared.webviewex.SiteMicrophoneAccess
 import proto.media.fiezta.support.media.contract.MediaRenderer
 import proto.media.fiezta.support.media.dto.MediaAction
 import proto.media.fiezta.support.media.dto.MediaCommandDto
@@ -59,7 +58,7 @@ import proto.media.fiezta.support.webviewex.LoadingState
 import proto.media.fiezta.support.webviewex.RenderGoneResponse
 import proto.media.fiezta.support.webviewex.VideoWebView
 import proto.media.fiezta.support.webviewex.WebViewEx
-import proto.media.fiezta.support.webviewex.WebViewExChromeClient
+import proto.media.fiezta.support.webviewex.speech.PageSpeechRecognizer
 import proto.media.fiezta.support.webviewex.WebViewExDelegate
 import proto.media.fiezta.support.webviewex.WebViewExListener
 import proto.media.fiezta.support.webviewex.document.DocumentStage
@@ -90,6 +89,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         fun onOverlayKey(key: OverlayKey)
         fun onExternalLinkRequested(url: String)
         fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit)
+        val pageSpeechRecognizer: PageSpeechRecognizer?
     }
 
     private object NullUiCallbacks : UiCallbacks {
@@ -107,6 +107,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun onOverlayKey(key: OverlayKey) = Unit
         override fun onExternalLinkRequested(url: String) = Unit
         override fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit) = answer(false)
+        override val pageSpeechRecognizer: PageSpeechRecognizer? = null
     }
 
     const val PREFS = CarPlayerStateStore.PREFS
@@ -332,13 +333,6 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
             texts = AppWebViewExTexts(appContext),
             delegate = browserDelegate,
             webViewFactory = { context -> VideoWebView(context) },
-            chromeClientFactory = {
-                WebViewExChromeClient().apply {
-                    microphoneRequested = { origin, answer ->
-                        SiteMicrophoneAccess.request(appContext, origin, { host, ask -> ui.onMicrophoneRequested(host, ask) }, answer)
-                    }
-                }
-            },
             gearhead = androidAuto
         )
         browser.observe(browserListener)
@@ -376,6 +370,13 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         override fun initialUrl(): String = this@CarPlayer.initialUrl()
 
         override fun fallbackUrl(): String = SettingsUtils.getHomeUrl(appContext)
+
+        override fun askMicrophone(host: String, answer: (Boolean) -> Unit): Boolean {
+            ui.onMicrophoneRequested(host, answer)
+            return true
+        }
+
+        override fun pageSpeechRecognizer(): PageSpeechRecognizer? = ui.pageSpeechRecognizer
 
         override fun onRenderProcessGone(): RenderGoneResponse {
             if (voiceSearch != null) {

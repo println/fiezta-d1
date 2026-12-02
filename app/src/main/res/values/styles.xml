@@ -21,6 +21,7 @@
         <item name="textAppearanceLargePopupMenu">@style/PopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/PopupMenuText</item>
         <item name="alertDialogTheme">@style/DialogStyle</item>
+        <item name="android:alertDialogTheme">@style/DialogStyle</item>
     </style>
 
     <style name="Theme.Settings" parent="Theme.AppCompat">

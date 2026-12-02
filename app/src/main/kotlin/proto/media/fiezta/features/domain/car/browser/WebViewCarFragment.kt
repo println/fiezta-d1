@@ -51,6 +51,8 @@ import android.view.ViewTreeObserver
 import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
+import proto.media.fiezta.support.webviewex.speech.PageSpeechErrors
+import proto.media.fiezta.support.webviewex.speech.PageSpeechRecognizer
 import proto.media.fiezta.config.wiring.MyApplication
 import proto.media.fiezta.features.domain.core.media.OverlayKey
 import proto.media.fiezta.features.domain.core.media.AutoFullscreenFailures
@@ -135,6 +137,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private var speechRecognizer: SpeechRecognizer? = null
     private var activeRecognitionProgressView: RecognitionProgressView? = null
     private var carMicrophone: CarMicrophone? = null
+    private var abandonPageSpeech: (() -> Unit)? = null
     private var activeVoiceOverlay: View? = null
     private lateinit var progressBar: ProgressBar
     private lateinit var toolbar: View
@@ -630,6 +633,8 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private fun closeVoiceCommand(): Boolean {
         if (!isVoiceCommandOpen) return false
         stopVoiceInput(resumeVideo = true)
+        abandonPageSpeech?.invoke()
+        abandonPageSpeech = null
         return true
     }
 
@@ -673,6 +678,33 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
             val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
             showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
         }
+
+    override val pageSpeechRecognizer = object : PageSpeechRecognizer {
+        override fun listen(language: String, onResult: (List<String>) -> Unit, onFailure: (String) -> Unit) {
+            val prompt = view?.findViewById<View>(R.id.voice_command_prompt) ?: return onFailure(PageSpeechErrors.AUDIO_CAPTURE)
+            abandonPageSpeech = { onFailure(PageSpeechErrors.NO_SPEECH) }
+            startVoiceInput(
+                VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
+                onResult = { candidates ->
+                    abandonPageSpeech = null
+                    CarPlayer.browser.resumeMediaIfInterrupted()
+                    onResult(candidates)
+                },
+                onInterrupted = {
+                    abandonPageSpeech = null
+                    CarPlayer.browser.resumeMediaIfInterrupted()
+                    onFailure(PageSpeechErrors.ABORTED)
+                }
+            )
+            prompt.bringToFront()
+            startVoiceCommandCountdown(prompt.findViewById(R.id.voice_command_countdown))
+        }
+
+        override fun stop() {
+            abandonPageSpeech = null
+            closeVoiceCommand()
+        }
+    }
 
     override fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit) =
         confirmPrompt.show(getString(R.string.microphone_prompt_title, host), getString(R.string.microphone_prompt_allow), R.drawable.ic_car_voice, answer)

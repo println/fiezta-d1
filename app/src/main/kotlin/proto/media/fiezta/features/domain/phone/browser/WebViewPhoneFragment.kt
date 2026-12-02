@@ -43,7 +43,6 @@ import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
 import proto.media.fiezta.support.webviewex.VideoWebView
 import proto.media.fiezta.support.webviewex.WebViewEx
 import proto.media.fiezta.support.webviewex.WebViewExChromeClient
-import proto.media.fiezta.shared.webviewex.SiteMicrophoneAccess
 import proto.media.fiezta.support.webviewex.navigation.HostName
 import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.features.domain.core.browser.AutocompleteUtils
@@ -151,14 +150,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
             host = AppWebViewExHost(requireContext()) { blockedCount.incrementAndGet() },
             texts = AppWebViewExTexts(requireContext()),
             delegate = object : WebViewExDelegate {},
-            webViewFactory = { context -> VideoWebView(context) },
-            chromeClientFactory = {
-                WebViewExChromeClient().apply {
-                    microphoneRequested = { origin, answer ->
-                        SiteMicrophoneAccess.request(requireContext(), origin, ::askMicrophone, answer)
-                    }
-                }
-            }
+            webViewFactory = { context -> VideoWebView(context) }
         )
         browser.observe(browserListener)
         browser.attach(view.findViewById(R.id.web_view_slot), requireActivity())
@@ -640,15 +632,5 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         private const val PREFS = "phone_prefs"
         private const val PHONE_SUGGEST_DEBOUNCE_MILLIS = 300L
         private const val PHONE_SUGGEST_MAX_RESULTS = 4
-    }
-
-    private fun askMicrophone(host: String, answer: (Boolean) -> Unit) {
-        var allowed = false
-        AlertDialog.Builder(requireContext())
-            .setMessage(getString(R.string.microphone_prompt_title, host))
-            .setNegativeButton(R.string.car_prompt_cancel, null)
-            .setPositiveButton(R.string.microphone_prompt_allow) { _, _ -> allowed = true }
-            .setOnDismissListener { answer(allowed) }
-            .show()
     }
 }
