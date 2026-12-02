@@ -2,10 +2,10 @@ package proto.media.fiezta.shared.webviewex
 
 import android.content.Context
 import proto.media.fiezta.R
-import proto.media.fiezta.support.webviewex.ErrorAction
-import proto.media.fiezta.support.webviewex.WebViewExTexts
-import proto.media.fiezta.support.webviewex.WebViewExTheme
-import proto.media.fiezta.support.webviewex.navigation.NavigationFailure
+import proto.media.fiezta.webviewex.ErrorAction
+import proto.media.fiezta.webviewex.WebViewExTexts
+import proto.media.fiezta.webviewex.WebViewExTheme
+import proto.media.fiezta.webviewex.navigation.NavigationFailure
 
 class AppWebViewExTexts(private val context: Context) : WebViewExTexts {
 

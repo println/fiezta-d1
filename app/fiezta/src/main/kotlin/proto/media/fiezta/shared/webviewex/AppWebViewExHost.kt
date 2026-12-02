@@ -8,7 +8,7 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.shared.plugins.AppPlugins
 import proto.media.fiezta.support.plugins.injection.PluginResolver
-import proto.media.fiezta.support.webviewex.WebViewExHost
+import proto.media.fiezta.webviewex.WebViewExHost
 
 class AppWebViewExHost(
     private val context: Context,

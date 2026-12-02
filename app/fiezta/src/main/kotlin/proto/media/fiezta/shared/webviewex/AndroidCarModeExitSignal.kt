@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
-import proto.media.fiezta.support.webviewex.gearhead.CarModeExitSignal
+import proto.media.fiezta.webviewex.gearhead.CarModeExitSignal
 
 class AndroidCarModeExitSignal(context: Context) : CarModeExitSignal {
 

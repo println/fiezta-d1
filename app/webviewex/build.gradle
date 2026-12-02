@@ -2,7 +2,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace "proto.media.fiezta.support.webviewex"
+    namespace "proto.media.fiezta.webviewex"
     compileSdkVersion 36
     defaultConfig {
         minSdkVersion 23

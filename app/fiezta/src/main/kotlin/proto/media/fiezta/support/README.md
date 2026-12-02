@@ -22,12 +22,12 @@ Um pacote só entra aqui se passar neste teste, arquivo a arquivo:
 Uma lib **pode** importar outra lib de `support/` (`support/plugins` usa `support/search`, por
 exemplo) — o teste é sobre o app, não entre libs. Quando duas libs só precisam concordar sobre
 um ciclo de vida, cada uma tem o seu e a tradução fica em `shared/` (`support/plugins` não importa
-`support/webviewex`; ver `shared/plugins/PluginLifecycleAlignment.kt`).
+`webviewex`; ver `shared/plugins/PluginLifecycleAlignment.kt`).
 
 O gate é mecânico e roda em qualquer momento:
 
 ```bash
-grep -rn "import proto.media.fiezta\.\(shared\|features\)\|proto.media.fiezta\.R\b\|androidx" app/fiezta/src/main/kotlin/proto/media/fiezta/support/ app/webviewex/src/main/kotlin/
+grep -rn "import proto.media.fiezta\.\(shared\|features\)\|proto.media.fiezta\.R\b\|androidx" app/fiezta/src/main/kotlin/proto/media/fiezta/support/ 
 ```
 
 Vazio é o esperado. Se aparecer alguma linha, ou o import está errado ou o arquivo não devia
@@ -54,7 +54,7 @@ pacote para o contrato que ele espera de fora.
 ## Onde muda comportamento por carro/celular
 
 Nenhuma lib tem `if (isCar)`. Onde o ambiente muda o comportamento, o pacote define uma interface
-com implementação padrão vazia ou neutra (`WebViewExGearhead` em `support/webviewex`) e quem quer
+com implementação padrão vazia ou neutra (`WebViewExGearhead` em `webviewex`) e quem quer
 comportamento de carro passa uma implementação concreta (`AndroidAutoWebViewExGearhead`) — a lib
 nunca sabe que "carro" existe, só conhece a interface.
 

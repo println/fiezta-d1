@@ -21,7 +21,7 @@ plataforma é o `org.json` do `PluginManifestJson`.
 As implementações Android dos contratos moram em `shared/plugins/` (`AndroidPluginFiles`,
 `PreferencesPluginStateStore`, `AndroidPluginLog`, `PluginZipInstaller`, montados por
 `AppPlugins.source(context)`). O ciclo de vida é da lib (`PageStage`, `PageVisibility`),
-alinhado ao de `support/webviewex` pelos mesmos `jsName`; o `PluginInjector` recebe só uma função
+alinhado ao de `webviewex` pelos mesmos `jsName`; o `PluginInjector` recebe só uma função
 `evaluate: (String) -> Boolean`. A tradução `DocumentStage → PageStage` e
 `RenderMode → PageVisibility` é cola e mora em `shared/plugins/PluginLifecycleAlignment.kt`, com
 teste que quebra se os dois ciclos divergirem.

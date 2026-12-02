@@ -13,7 +13,7 @@ import android.support.v4.app.NotificationManagerCompat
 import android.support.v4.content.ContextCompat
 import android.widget.Toast
 import proto.media.fiezta.R
-import proto.media.fiezta.support.webviewex.WebViewEx
+import proto.media.fiezta.webviewex.WebViewEx
 
 object PhoneLinkNotification {
 

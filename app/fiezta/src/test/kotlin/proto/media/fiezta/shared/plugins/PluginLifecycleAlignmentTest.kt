@@ -4,8 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import proto.media.fiezta.support.plugins.model.PageStage
 import proto.media.fiezta.support.plugins.model.PageVisibility
-import proto.media.fiezta.support.webviewex.document.DocumentStage
-import proto.media.fiezta.support.webviewex.presentation.RenderMode
+import proto.media.fiezta.webviewex.document.DocumentStage
+import proto.media.fiezta.webviewex.presentation.RenderMode
 
 class PluginLifecycleAlignmentTest {
 

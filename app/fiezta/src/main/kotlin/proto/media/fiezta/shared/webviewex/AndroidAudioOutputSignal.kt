@@ -6,8 +6,8 @@ import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import proto.media.fiezta.support.webviewex.gearhead.AudioOutputSignal
-import proto.media.fiezta.support.webviewex.gearhead.AudioOutputState
+import proto.media.fiezta.webviewex.gearhead.AudioOutputSignal
+import proto.media.fiezta.webviewex.gearhead.AudioOutputState
 
 class AndroidAudioOutputSignal(context: Context) : AudioOutputSignal {
 

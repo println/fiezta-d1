@@ -1,4 +1,4 @@
--keep class proto.media.fiezta.support.webviewex.video.JavascriptCallback {
+-keep class proto.media.fiezta.webviewex.video.JavascriptCallback {
     public *;
 }
 -keepclassmembers class * {

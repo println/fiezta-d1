@@ -12,7 +12,7 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
 import proto.media.fiezta.features.domain.core.settings.ZoomStep
-import proto.media.fiezta.support.webviewex.WebViewEx
+import proto.media.fiezta.webviewex.WebViewEx
 import io.realm.Realm
 
 class CarSettingsPanel(

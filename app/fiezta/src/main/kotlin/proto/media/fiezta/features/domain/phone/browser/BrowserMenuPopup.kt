@@ -16,8 +16,8 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.bookmarks.BookmarkUtils
 import proto.media.fiezta.features.domain.phone.settings.SettingsPhoneActivity
 import proto.media.fiezta.features.domain.phone.warnings.WarningsPhoneActivity
-import proto.media.fiezta.support.webviewex.WebViewEx
-import proto.media.fiezta.support.webviewex.navigation.HostName
+import proto.media.fiezta.webviewex.WebViewEx
+import proto.media.fiezta.webviewex.navigation.HostName
 import io.realm.Realm
 
 object BrowserMenuPopup {

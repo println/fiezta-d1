@@ -1,7 +1,7 @@
 package proto.media.fiezta.features.domain.core.bookmarks
 import android.content.Context
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
-import proto.media.fiezta.support.webviewex.WebViewEx
+import proto.media.fiezta.webviewex.WebViewEx
 import io.realm.Realm
 import io.realm.RealmResults
 

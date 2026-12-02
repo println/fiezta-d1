@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.util.Log
-import proto.media.fiezta.support.webviewex.gearhead.CarConnectionSignal
+import proto.media.fiezta.webviewex.gearhead.CarConnectionSignal
 
 class AndroidAutoConnectionSignal(context: Context) : CarConnectionSignal {
 
