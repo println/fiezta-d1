@@ -30,8 +30,6 @@ import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebResourceRequest
-import android.webkit.WebBackForwardList
-import android.webkit.WebHistoryItem
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -52,6 +50,7 @@ import proto.media.fiezta.support.webviewex.gearhead.GuardAction
 import proto.media.fiezta.support.webviewex.gearhead.ObservedCommandKind
 import proto.media.fiezta.support.webviewex.gearhead.PlaybackSnapshot
 import proto.media.fiezta.support.webviewex.gearhead.WebViewExGearhead
+import proto.media.fiezta.support.webviewex.history.HistoryNavigator
 import proto.media.fiezta.support.webviewex.internal.BrowserClientHooks
 import proto.media.fiezta.support.webviewex.internal.BrowserClients
 import proto.media.fiezta.support.webviewex.internal.BrowserSettings
@@ -135,6 +134,7 @@ class WebViewEx<W : VideoWebView>(
     private val logPrefix = "[${config.name}]"
 
     private val hooks = Hooks()
+    private val historyNavigator = HistoryNavigator({ webView }, ::applyUserAgentFor, logPrefix)
     private var webView: W? = null
     private var contextWrapper: MutableContextWrapper? = null
     private var container: ViewGroup? = null
@@ -216,14 +216,7 @@ class WebViewEx<W : VideoWebView>(
             else LoadingState.of(tracker.current, lastProgress)
 
     val history: BrowserHistory
-        get() {
-            val list = webView?.copyBackForwardList() ?: return BrowserHistory.EMPTY
-            val entries = (0 until list.size)
-                .filterNot { isSkippableEntry(list, it) }
-                .map { index -> list.getItemAtIndex(index).let { HistoryEntry(index, it.url, it.title) } }
-            val position = entries.indexOfLast { it.rawIndex <= list.currentIndex }
-            return BrowserHistory(entries, position)
-        }
+        get() = historyNavigator.history
 
     fun observe(listener: WebViewExListener) {
         listeners.add(listener)
@@ -364,39 +357,15 @@ class WebViewEx<W : VideoWebView>(
         webView?.clearFormData()
     }
 
-    fun canGoBack(): Boolean = previousEntryIndex() != null
+    fun canGoBack(): Boolean = historyNavigator.canGoBack()
 
-    fun goBack(): Boolean {
-        val current = webView ?: return false
-        val list = current.copyBackForwardList()
-        logHistory(list)
-        val target = previousEntryIndex()
-        if (target == null) {
-            Log.d(TAG, "$logPrefix goBack: no entry before ${list.currentIndex}")
-            return false
-        }
-        Log.d(TAG, "$logPrefix goBack: ${list.currentIndex} -> $target")
-        list.getItemAtIndex(target)?.url?.let(::applyUserAgentFor)
-        current.goBackOrForward(target - list.currentIndex)
-        return true
-    }
+    fun goBack(): Boolean = historyNavigator.goBack()
 
-    fun canGoForward(): Boolean = webView?.canGoForward() == true
+    fun canGoForward(): Boolean = historyNavigator.canGoForward()
 
-    fun goForward() {
-        val current = webView ?: return
-        val list = current.copyBackForwardList()
-        list.getItemAtIndex(list.currentIndex + 1)?.url?.let(::applyUserAgentFor)
-        current.goForward()
-    }
+    fun goForward() = historyNavigator.goForward()
 
-    fun goToHistoryEntry(rawIndex: Int) {
-        val current = webView ?: return
-        val list = current.copyBackForwardList()
-        if (rawIndex < 0 || rawIndex >= list.size) return
-        list.getItemAtIndex(rawIndex)?.url?.let(::applyUserAgentFor)
-        current.goBackOrForward(rawIndex - list.currentIndex)
-    }
+    fun goToHistoryEntry(rawIndex: Int) = historyNavigator.goTo(rawIndex)
 
     fun pinToHttps(host: String?) = schemeMemory.pinToHttps(host)
 
@@ -566,29 +535,6 @@ class WebViewEx<W : VideoWebView>(
     }
 
     private fun hostOf(url: String?): String? = HostName.of(url)
-
-    private fun previousEntryIndex(): Int? {
-        val list = webView?.copyBackForwardList() ?: return null
-        return (list.currentIndex - 1 downTo 0).firstOrNull { !isSkippableEntry(list, it) }
-    }
-
-    private fun isSkippableEntry(list: WebBackForwardList, index: Int): Boolean {
-        if (isErrorEntry(list.getItemAtIndex(index))) return true
-        val next = index + 1
-        return next < list.size && isErrorEntry(list.getItemAtIndex(next))
-    }
-
-    private fun isErrorEntry(item: WebHistoryItem): Boolean =
-        item.title?.startsWith(ErrorPageRenderer.TITLE_MARKER) == true
-
-    private fun logHistory(list: WebBackForwardList) {
-        val entries = (0 until list.size).joinToString(" | ") { index ->
-            val item = list.getItemAtIndex(index)
-            val mark = if (isSkippableEntry(list, index)) "skip " else ""
-            "$index:$mark${item.url}"
-        }
-        Log.d(TAG, "$logPrefix history[${list.currentIndex}] $entries")
-    }
 
     private fun applyRenderMode(mode: RenderMode, force: Boolean = false) {
         if (mode == renderMode && !force) return
