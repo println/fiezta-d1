@@ -1,13 +1,8 @@
 package proto.media.fiezta.webviewex
 
-import android.app.AlertDialog
-import proto.media.fiezta.webviewex.permission.MicrophoneDecision
-import proto.media.fiezta.webviewex.permission.MicrophonePolicy
+import proto.media.fiezta.webviewex.permission.PageMicrophone
 import proto.media.fiezta.webviewex.speech.PageSpeechBridge
-import proto.media.fiezta.webviewex.speech.PageSpeechErrors
-import proto.media.fiezta.webviewex.speech.PageSpeechRecognizer
 import proto.media.fiezta.webviewex.speech.PageSpeechScript
-import proto.media.fiezta.webviewex.speech.SystemPageSpeechRecognizer
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
@@ -95,9 +90,6 @@ class WebViewEx<W : VideoWebView>(
     private val speechSource: String by lazy {
         appContext.assets.open(SPEECH_ASSET).bufferedReader().use { it.readText() }
     }
-    private val systemSpeech by lazy { SystemPageSpeechRecognizer(appContext) }
-    private var activeSpeech: PageSpeechRecognizer? = null
-    private var screenContext: Context? = null
 
     private inner class Hooks : BrowserClientHooks, ChromeHooks {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = handlePageStarted(view, url, favicon)
@@ -165,6 +157,8 @@ class WebViewEx<W : VideoWebView>(
         view?.evaluateJavascript(script, null)
         view != null
     }
+
+    private val microphone = PageMicrophone(appContext, host, texts, delegate, scripts, { url }) { lifecycle.documentId }
 
     var renderMode: RenderMode = RenderMode.BACKGROUND
         private set
@@ -254,7 +248,7 @@ class WebViewEx<W : VideoWebView>(
     fun attach(container: ViewGroup, windowContext: Context) {
         val created = webView ?: createView(windowContext, loadInitial = true, onScreen = true)
         contextWrapper?.baseContext = windowContext
-        screenContext = windowContext
+        microphone.screenContext = windowContext
         this.container = container
         addTo(container, created)
         gearhead?.onAttachedToScreen(created, container)
@@ -265,7 +259,7 @@ class WebViewEx<W : VideoWebView>(
     fun detach() {
         val current = webView
         container = null
-        screenContext = null
+        microphone.screenContext = null
         if (current == null) return
         rememberForegroundSize(current)
         (current.parent as? ViewGroup)?.removeView(current)
@@ -508,13 +502,13 @@ class WebViewEx<W : VideoWebView>(
         created.carInputHooks = gearhead?.let { g -> { view: WebView -> g.onDpadCenterOrTap(view) } }
         val chrome = chromeClientFactory()
         chrome.hooks = hooks
-        chrome.microphoneRequested = ::requestMicrophone
+        chrome.microphoneRequested = microphone::request
         chromeClient = chrome
         created.webViewClient = BrowserClients(hooks)
         created.webChromeClient = chrome
         created.addJavascriptInterface(DocumentBridge(::onDocumentStage, ::onMediaElementEvent), DocumentBridge.NAME)
         created.addJavascriptInterface(failures.errorPage.bridge, ErrorPageRenderer.BRIDGE_NAME)
-        created.addJavascriptInterface(PageSpeechBridge(::startPageSpeech, ::stopPageSpeech), PageSpeechScript.BRIDGE_NAME)
+        created.addJavascriptInterface(PageSpeechBridge(microphone::startSpeech, microphone::stopSpeech), PageSpeechScript.BRIDGE_NAME)
         bridges.forEach { (name, bridge) -> created.addJavascriptInterface(bridge, name) }
         applyUserAgentFor("")
     }
@@ -564,49 +558,6 @@ class WebViewEx<W : VideoWebView>(
     private fun foregroundHeight(): Int =
         if (lastAttachedHeight > 0) lastAttachedHeight else appContext.resources.displayMetrics.heightPixels
 
-    private fun requestMicrophone(answer: (Boolean) -> Unit) {
-        when (val decision = MicrophonePolicy.decide(url, host::microphoneAllowed)) {
-            MicrophoneDecision.Deny -> answer(false)
-            MicrophoneDecision.Allow -> answer(true)
-            is MicrophoneDecision.Ask -> askMicrophone(decision.host) { allowed ->
-                if (allowed) host.rememberMicrophoneAllowed(decision.host)
-                answer(allowed)
-            }
-        }
-    }
-
-    private fun askMicrophone(site: String, answer: (Boolean) -> Unit) {
-        if (delegate.askMicrophone(site, answer)) return
-        val context = screenContext ?: return answer(false)
-        var allowed = false
-        AlertDialog.Builder(context)
-            .setMessage(texts.microphoneQuestion(site))
-            .setNegativeButton(texts.cancelLabel(), null)
-            .setPositiveButton(texts.allowLabel()) { _, _ -> allowed = true }
-            .setOnDismissListener { answer(allowed) }
-            .show()
-    }
-
-    private fun startPageSpeech(language: String) {
-        val documentId = lifecycle.documentId
-        val deliver = { script: String -> scripts.evaluate(script, documentId); Unit }
-        requestMicrophone { allowed ->
-            if (!allowed) return@requestMicrophone deliver(PageSpeechScript.failed(PageSpeechErrors.NOT_ALLOWED))
-            val recognizer = delegate.pageSpeechRecognizer() ?: systemSpeech
-            activeSpeech = recognizer
-            recognizer.listen(
-                language,
-                { transcripts -> deliver(PageSpeechScript.heard(transcripts)) },
-                { error -> deliver(PageSpeechScript.failed(error)) }
-            )
-        }
-    }
-
-    private fun stopPageSpeech() {
-        activeSpeech?.stop()
-        activeSpeech = null
-    }
-
     private fun handlePageStarted(view: WebView, url: String?, favicon: Bitmap?) {
         val address = url ?: ""
         if (failures.takeErrorDocumentPending()) {
@@ -623,7 +574,7 @@ class WebViewEx<W : VideoWebView>(
         currentHost = hostOf(address)
         val documentId = lifecycle.begin()
         view.evaluateJavascript(bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, documentId), null)
-        stopPageSpeech()
+        microphone.stopSpeech()
         view.evaluateJavascript(speechSource, null)
         publishLoading()
         listeners.forEach { it.onNavigationStarted(transaction, address, favicon, false) }
