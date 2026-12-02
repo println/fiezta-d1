@@ -21,13 +21,13 @@ class PendingCommandTest {
 
     @Test
     fun aStaleCommandIsNotRun() {
-        pending.hold(VoiceCommand.RELOAD, now = 0)
+        pending.hold(VoiceCommand.BACK, now = 0)
         assertNull(pending.take(now = 15_001))
     }
 
     @Test
     fun theLatestCommandReplacesTheOneWaiting() {
-        pending.hold(VoiceCommand.RELOAD, now = 0)
+        pending.hold(VoiceCommand.BACK, now = 0)
         pending.hold(VoiceCommand.HOME, now = 100)
         assertEquals(VoiceCommand.HOME, pending.take(now = 200))
     }

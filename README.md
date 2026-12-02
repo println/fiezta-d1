@@ -28,13 +28,13 @@ people who love to drive. Fewer taps. More road.
 
 ### 🎛️ The wheel is in charge
 Play, pause, next and previous straight from the car's buttons. No hunting on the screen.
-Press then hold `|<` to speak a command, or `>|` for quick actions: home, reload, full screen.
+Press then hold `|<` to speak a command, or `>|` for quick actions: back, home, play/pause, full screen.
 On a YouTube list, `|<` and `>|` walk the videos and holding opens one.
 
 ### 🎙️ Just ask
 "Gemini, play synthwave music on the Fiezta app." You ask, Fiezta D1 finds it and plays it.
-On the Fiezta mic, speak from the seat: it listens through the car's microphone. Say "home",
-"reload" or "full screen" and it just does it.
+On the Fiezta mic, speak from the seat: it listens through the car's microphone. Say "back",
+"pause" or "full screen" and it just does it.
 
 ### 🌙 Spotify mode: screen off, sound on
 Fiezta D1 plays in the background, in the Android Auto media card, with artwork, title and queue.

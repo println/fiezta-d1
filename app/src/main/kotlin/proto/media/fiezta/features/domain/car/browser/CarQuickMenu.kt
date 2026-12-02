@@ -64,7 +64,7 @@ class CarQuickMenu(private val root: View, private val onItemChosen: (QuickMenuI
     private companion object {
         const val IDLE_CLOSE_MILLIS = 8_000L
         val ITEM_VIEW_IDS = listOf(
-            R.id.quick_menu_home, R.id.quick_menu_reload, R.id.quick_menu_full_screen, R.id.quick_menu_back
+            R.id.quick_menu_back, R.id.quick_menu_home, R.id.quick_menu_play_pause, R.id.quick_menu_full_screen
         )
     }
 }

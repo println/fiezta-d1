@@ -27,13 +27,13 @@ Menos toques. Mais estrada.
 
 ### 🎛️ O volante manda
 Play, pause, próxima e anterior direto nos botões do carro. Sem procurar nada na tela.
-Aperte e segure `|<` para falar um comando, ou `>|` para as ações rápidas: início, recarregar,
-tela cheia. Numa lista do YouTube, `|<` e `>|` andam pelos vídeos e segurar abre um.
+Aperte e segure `|<` para falar um comando, ou `>|` para as ações rápidas: voltar, início,
+tocar/pausar, tela cheia. Numa lista do YouTube, `|<` e `>|` andam pelos vídeos e segurar abre um.
 
 ### 🎙️ É só pedir
 "Gemini, toque música synthwave no app Fiezta." Você pede, o Fiezta D1 encontra e toca.
-No microfone do Fiezta, fale do banco: ele ouve pelo microfone do carro. Diga "início",
-"recarregar" ou "tela cheia" e pronto.
+No microfone do Fiezta, fale do banco: ele ouve pelo microfone do carro. Diga "volta",
+"pausa" ou "tela cheia" e pronto.
 
 ### 🌙 Modo Spotify: tela fechada, som ligado
 O Fiezta D1 toca em segundo plano, no card de mídia do Android Auto, com capa, título e fila.

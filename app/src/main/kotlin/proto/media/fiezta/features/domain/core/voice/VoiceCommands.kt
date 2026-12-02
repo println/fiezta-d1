@@ -3,20 +3,31 @@ package proto.media.fiezta.features.domain.core.voice
 import java.text.Normalizer
 import java.util.Locale
 
-enum class VoiceCommand { HOME, RELOAD, FULL_SCREEN }
+enum class VoiceCommand { BACK, HOME, PLAY, PAUSE, PLAY_PAUSE, FULL_SCREEN, EXIT_FULL_SCREEN }
 
-class VoiceCommands(phrasesByCommand: Map<VoiceCommand, List<String>>) {
+class VoiceCommandRule(val command: VoiceCommand, val phrases: List<String>, val anywhere: Boolean = false)
 
-    val phrases: List<String> = phrasesByCommand.values.flatten().distinct()
+class VoiceCommands(private val rules: List<VoiceCommandRule>) {
+
+    val phrases: List<String> = rules.flatMap { it.phrases }.distinct()
 
     private val commandByPhrase: Map<String, VoiceCommand> =
-        phrasesByCommand.flatMap { (command, list) -> list.map { normalize(it) to command } }.toMap()
+        rules.flatMap { rule -> rule.phrases.map { normalize(it) to rule.command } }.toMap()
 
     fun match(candidates: List<String>): VoiceCommand? {
         val heard = candidates.map(::normalize)
         return heard.firstNotNullOfOrNull { commandByPhrase[it] }
             ?: heard.firstNotNullOfOrNull(::closeEnough)
     }
+
+    fun command(candidates: List<String>): VoiceCommand? =
+        match(candidates) ?: candidates.map { " ${normalize(it)} " }.firstNotNullOfOrNull(::ruleFor)
+
+    private fun ruleFor(heard: String): VoiceCommand? = rules.firstOrNull { rule ->
+        rule.phrases.map(::normalize).any { phrase ->
+            if (rule.anywhere) heard.contains(" $phrase ") else heard.startsWith(" $phrase ")
+        }
+    }?.command
 
     private fun closeEnough(heard: String): VoiceCommand? =
         commandByPhrase.entries.firstOrNull { (phrase, _) -> editDistance(heard, phrase) <= toleranceFor(phrase) }?.value

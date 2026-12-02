@@ -19,6 +19,7 @@
         "https://*.youtube.com/",
         "https://*.youtube.com/?*",
         "https://*.youtube.com/results?*",
+        "https://*.youtube.com/playlist?*",
         "https://*.youtube.com/@*/videos*",
         "https://*.youtube.com/channel/*/videos*",
         "https://*.youtube.com/c/*/videos*",

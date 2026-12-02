@@ -12,7 +12,8 @@
     'ytm-compact-radio-renderer a.media-item-thumbnail-container[href*="/watch?v="],' +
     'ytm-rich-item-renderer yt-lockup-view-model a.ytLockupViewModelContentImage[href*="/watch?v="]:not([href*="list="]),' +
     'ytm-rich-item-renderer yt-lockup-view-model a.ytLockupViewModelContentImage[href*="list=RD"],' +
-    'ytm-shorts-lockup-view-model > a.shortsLockupViewModelHostEndpoint[href*="/shorts/"]';
+    'ytm-shorts-lockup-view-model > a.shortsLockupViewModelHostEndpoint[href*="/shorts/"],' +
+    'yt-lockup-view-model a.ytLockupViewModelContentImage[href*="&index="]';
   var LOAD_POLL_MS = 200;
   var LOAD_WAIT_MS = 5000;
   var selected = null;
@@ -53,7 +54,7 @@
   }
 
   function cardOf(link) {
-    return link.closest(CARDS) || link;
+    return link.closest(CARDS) || link.closest('yt-lockup-view-model') || link;
   }
 
   function select(link) {

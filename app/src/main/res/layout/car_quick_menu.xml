@@ -36,29 +36,28 @@
             android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/quick_menu_back"
+                style="@style/CarQuickMenuItem"
+                android:drawableTop="@drawable/ic_car_undo"
+                android:contentDescription="@string/webview_back" />
+
+            <TextView
                 android:id="@+id/quick_menu_home"
                 style="@style/CarQuickMenuItem"
                 android:drawableTop="@drawable/ic_car_home"
                 android:contentDescription="@string/car_quick_menu_home" />
 
             <TextView
-                android:id="@+id/quick_menu_reload"
+                android:id="@+id/quick_menu_play_pause"
                 style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_refresh"
-                android:contentDescription="@string/car_quick_menu_reload" />
+                android:drawableTop="@drawable/ic_car_play_pause"
+                android:contentDescription="@string/car_quick_menu_play_pause" />
 
             <TextView
                 android:id="@+id/quick_menu_full_screen"
                 style="@style/CarQuickMenuItem"
                 android:drawableTop="@drawable/ic_car_fullscreen"
                 android:contentDescription="@string/car_quick_menu_full_screen" />
-
-            <TextView
-                android:id="@+id/quick_menu_back"
-                style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_undo"
-                android:drawableTint="@color/car_quick_menu_back_item"
-                android:contentDescription="@string/webview_back" />
         </GridLayout>
     </LinearLayout>
 

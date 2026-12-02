@@ -18,8 +18,8 @@ class QuickMenu(val items: List<QuickMenuItem> = QuickMenuItem.values().toList()
 }
 
 enum class QuickMenuItem(val command: VoiceCommand?) {
+    BACK(VoiceCommand.BACK),
     HOME(VoiceCommand.HOME),
-    RELOAD(VoiceCommand.RELOAD),
-    FULL_SCREEN(VoiceCommand.FULL_SCREEN),
-    BACK(null)
+    PLAY_PAUSE(VoiceCommand.PLAY_PAUSE),
+    FULL_SCREEN(VoiceCommand.FULL_SCREEN)
 }

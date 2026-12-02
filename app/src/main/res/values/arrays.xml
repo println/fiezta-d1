@@ -68,20 +68,31 @@
         <item>start page</item>
         <item>main page</item>
     </string-array>
-    <string-array name="voice_command_reload_english" translatable="false">
-        <item>reload</item>
-        <item>refresh</item>
-        <item>reload page</item>
-        <item>refresh page</item>
-        <item>reload the page</item>
-        <item>refresh the page</item>
+    <string-array name="voice_command_play_english" translatable="false">
+        <item>play</item>
+        <item>resume</item>
+        <item>continue</item>
+    </string-array>
+    <string-array name="voice_command_pause_english" translatable="false">
+        <item>pause</item>
+        <item>stop</item>
+    </string-array>
+    <string-array name="voice_command_back_english" translatable="false">
+        <item>back</item>
+        <item>go back</item>
+    </string-array>
+    <string-array name="voice_command_exit_full_screen_english" translatable="false">
+        <item>exit</item>
+        <item>leave</item>
+        <item>minimize</item>
+        <item>shrink</item>
+    </string-array>
+    <string-array name="voice_command_enlarge_english" translatable="false">
+        <item>maximize</item>
+        <item>enlarge</item>
+        <item>expand</item>
     </string-array>
     <string-array name="voice_command_full_screen_english" translatable="false">
         <item>full screen</item>
-        <item>fullscreen</item>
-        <item>go full screen</item>
-        <item>full screen mode</item>
-        <item>maximize</item>
-        <item>expand</item>
     </string-array>
 </resources>

@@ -155,3 +155,14 @@ test('the selected card is painted pink with a play tag', () => {
   assert.match(css, /cover::before \{ content: "\\25B6"/);
   page.close();
 });
+
+test('a playlist page is walked video by video', () => {
+  const page = listPage('https://m.youtube.com/playlist?list=PL1', `
+    <yt-lockup-view-model><a class="ytLockupViewModelContentImage" href="/watch?v=a&list=PL1&index=1">a</a></yt-lockup-view-model>
+    <yt-lockup-view-model><a class="ytLockupViewModelContentImage" href="/watch?v=b&list=PL1&index=2">b</a></yt-lockup-view-model>`);
+  page.press('nextClick');
+  assert.deepEqual(page.selected(), ['/watch?v=a&list=PL1&index=1']);
+  page.press('nextClick');
+  assert.deepEqual(page.selected(), ['/watch?v=b&list=PL1&index=2']);
+  page.close();
+});

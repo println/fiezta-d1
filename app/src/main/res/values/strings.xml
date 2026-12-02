@@ -72,8 +72,11 @@
     <string name="car_command_applying">Applying: %1$s…</string>
     <string name="car_quick_menu_title">Quick actions</string>
     <string name="car_quick_menu_home">Home</string>
-    <string name="car_quick_menu_reload">Reload</string>
     <string name="car_quick_menu_full_screen">Full screen</string>
+    <string name="car_quick_menu_play_pause">Play/pause</string>
+    <string name="car_voice_command_play">Play</string>
+    <string name="car_voice_command_pause">Pause</string>
+    <string name="car_voice_command_exit_full_screen">Exit full screen</string>
     <string name="car_voice_listening_youtube">Listening for YouTube</string>
     <string name="car_voice_listening_google">Listening for Google</string>
     <string name="car_voice_listening_duckduckgo">Listening for DuckDuckGo</string>
@@ -310,6 +313,10 @@
 
 
     <string-array name="voice_command_home" />
-    <string-array name="voice_command_reload" />
     <string-array name="voice_command_full_screen" />
+    <string-array name="voice_command_enlarge" />
+    <string-array name="voice_command_exit_full_screen" />
+    <string-array name="voice_command_back" />
+    <string-array name="voice_command_play" />
+    <string-array name="voice_command_pause" />
 </resources>

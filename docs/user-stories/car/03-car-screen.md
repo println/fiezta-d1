@@ -333,8 +333,12 @@ car. The phone's bookmark list keeps its colours by initials.
 > screen), Fiezta D1 works like any music app, Spotify for one: the keys only play, pause and go
 > to the next or previous one, and there are no extra commands — the gesture starts nothing.
 > **And** a single press or a single long press of `|<` and `>|` keeps doing what CR-2 says.
-> **And** when I say "início", "recarregar" or "tela cheia" (CR-28), it does what tapping the home,
-> reload or full screen button does; the buttons keep working by touch as before.
+> **And** what I say is a command when it starts with a command verb in the imperative — "volta"
+> (back), "toca"/"continua" (play), "pausa"/"para" (pause), "aumenta"/"maximiza" (full screen),
+> "sai"/"reduz"/"diminui" (leave full screen) — or has "início" (home) or "tela cheia" (full
+> screen) anywhere ("volta pra página anterior", "pausa aí", "vai pro início"); anything else,
+> like the name of a song or a band ("O Rappa", "Raimundos Mulher de Fases"), is a voice search,
+> which already works well and does not change; the buttons keep working by touch as before.
 > **And** a phrase that is no command is a search, as in CR-28.
 > **And** when it ends, playback goes on as it was, unless the command changed it.
 > **And** I never have to touch the microphone icon on the screen.
@@ -349,21 +353,21 @@ the app has to wait a moment after a press before going to the next or previous 
 > **As a** driver
 > **I want** a steering wheel gesture to open a small menu of quick actions that I walk with the
 > wheel keys
-> **So that** I reach home, reload and full screen without speaking and without touching the screen.
+> **So that** I reach back, home, play/pause and full screen without speaking and without touching the screen.
 
 > **Given** the Fiezta D1 browser is open on the car screen and in focus, whether a video is
 > playing, paused or nothing is open
 > **When** on the steering wheel I press `>|` and then press and hold it
 > **Then** the Quick actions modal, over the page, the same size and style as the Voice command modal of CR-29 but in the blue of
-> the active buttons, shows, in rows of four, the items home, reload, full screen and back, as icons — with more
-> items it grows taller, never wider; back is last and its
-> icon is in the Fiezta pink while it is not selected. The Voice command modal keeps the purple
+> the active buttons, shows, in rows of four, the items back, home, play/pause and full screen, as icons — with
+> more items it grows taller, never wider; back goes back like the car's Back key and play/pause
+> plays or pauses what is on the page. The Voice command modal keeps the purple
 > and its close button, which can be tapped.
 > **And** an item can also be tapped on the screen.
 > **And** a press of `|<` or `>|` moves to the item on the left or on the right.
 > **And** holding `|<` or `>|` runs the selected item; on a wheel that has a play/pause key, that
 > key runs it too.
-> **And** the modal closes when an item runs, with the back item, with the car's
+> **And** the modal closes when an item runs, with the car's
 > Back key, or by itself after 8 seconds without a key, with a pink bar at its top that empties
 > until then and fills again at every key.
 > **And** when it closes, playback goes on as it was, unless the item changed it.
@@ -386,7 +390,7 @@ walks, runs home and full screen; not tried in the car.
 > screen.
 
 > **Given** the Fiezta D1 browser is open on the car screen and in focus, on the YouTube home
-> page, a search results page or the Videos tab of a channel
+> page, a search results page, a playlist page or the Videos tab of a channel
 > **When** I press `|<` or `>|` on the steering wheel
 > **Then** the first press selects the first video visible on the screen, its whole card turning
 > Fiezta purple with light text, a thin line in the Fiezta gradient (pink, lilac, cyan) along the bottom of the thumbnail and a big ▶ in a

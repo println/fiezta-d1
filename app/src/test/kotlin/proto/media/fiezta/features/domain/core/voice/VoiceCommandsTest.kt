@@ -7,66 +7,78 @@ import org.junit.Test
 class VoiceCommandsTest {
 
     private val commands = VoiceCommands(
-        mapOf(
-            VoiceCommand.HOME to listOf("início", "home"),
-            VoiceCommand.RELOAD to listOf("recarregar", "reload"),
-            VoiceCommand.FULL_SCREEN to listOf("tela cheia", "full screen")
+        listOf(
+            VoiceCommandRule(VoiceCommand.EXIT_FULL_SCREEN, listOf("sai", "reduz", "diminui")),
+            VoiceCommandRule(VoiceCommand.HOME, listOf("início", "home"), anywhere = true),
+            VoiceCommandRule(VoiceCommand.FULL_SCREEN, listOf("tela cheia", "full screen"), anywhere = true),
+            VoiceCommandRule(VoiceCommand.FULL_SCREEN, listOf("aumenta", "maximiza")),
+            VoiceCommandRule(VoiceCommand.BACK, listOf("volta", "retorna", "back")),
+            VoiceCommandRule(VoiceCommand.PLAY, listOf("toca", "continua", "play")),
+            VoiceCommandRule(VoiceCommand.PAUSE, listOf("pausa", "para", "pause"))
         )
     )
 
-    private fun match(vararg heard: String) = commands.match(heard.toList())
+    private fun command(vararg heard: String) = commands.command(heard.toList())
 
     @Test
-    fun eachPhraseMatchesItsCommand() {
-        assertEquals(VoiceCommand.HOME, match("início"))
-        assertEquals(VoiceCommand.HOME, match("home"))
-        assertEquals(VoiceCommand.RELOAD, match("recarregar"))
-        assertEquals(VoiceCommand.FULL_SCREEN, match("full screen"))
+    fun aSentenceThatStartsWithACommandVerbIsThatCommand() {
+        assertEquals(VoiceCommand.PAUSE, command("pausa o vídeo aí"))
+        assertEquals(VoiceCommand.BACK, command("volta pra página anterior"))
+        assertEquals(VoiceCommand.PLAY, command("continua"))
+        assertEquals(VoiceCommand.FULL_SCREEN, command("aumenta a tela"))
+        assertEquals(VoiceCommand.EXIT_FULL_SCREEN, command("reduz a tela"))
     }
 
     @Test
-    fun caseAccentsPunctuationAndExtraSpacesAreIgnored() {
-        assertEquals(VoiceCommand.HOME, match("  Inicio. "))
-        assertEquals(VoiceCommand.FULL_SCREEN, match("Tela   cheia!"))
-        assertEquals(VoiceCommand.RELOAD, match("RECARREGAR"))
+    fun homeAndFullScreenCountAnywhereInTheSentence() {
+        assertEquals(VoiceCommand.HOME, command("vai pro início"))
+        assertEquals(VoiceCommand.HOME, command("volta pro início"))
+        assertEquals(VoiceCommand.FULL_SCREEN, command("coloca em tela cheia"))
+    }
+
+    @Test
+    fun leavingFullScreenWinsOverTheWordsFullScreen() {
+        assertEquals(VoiceCommand.EXIT_FULL_SCREEN, command("sai da tela cheia"))
+    }
+
+    @Test
+    fun namesOfSongsAndBandsAreNotCommands() {
+        assertNull(command("o rappa"))
+        assertNull(command("One Step Closer Linkin Park"))
+        assertNull(command("o surto"))
+        assertNull(command("Raimundos Mulher de Fases"))
+    }
+
+    @Test
+    fun aVerbInsideAWordDoesNotCount() {
+        assertNull(command("paraquedas"))
+        assertNull(command("voltaire"))
+    }
+
+    @Test
+    fun caseAccentsAndPunctuationAreIgnored() {
+        assertEquals(VoiceCommand.HOME, command("  Inicio. "))
+        assertEquals(VoiceCommand.PAUSE, command("PAUSA!"))
     }
 
     @Test
     fun anyOfTheRecognizerCandidatesCanCarryTheCommand() {
-        assertEquals(VoiceCommand.FULL_SCREEN, match("os screen", "Full Screen", "fuscreen"))
-        assertEquals(VoiceCommand.HOME, match("homem", "home"))
+        assertEquals(VoiceCommand.FULL_SCREEN, command("os screen", "Full Screen"))
     }
 
     @Test
-    fun anExactCandidateWinsOverAnEarlierNearMiss() {
-        assertEquals(VoiceCommand.HOME, match("tela cheio", "home"))
+    fun aSingleCommandWordToleratesASmallSlip() {
+        assertEquals(VoiceCommand.FULL_SCREEN, command("tela cheio"))
     }
 
     @Test
-    fun longerPhrasesTolerateSmallRecognitionSlips() {
-        assertEquals(VoiceCommand.FULL_SCREEN, match("tela cheio"))
-        assertEquals(VoiceCommand.RELOAD, match("recarrega"))
-        assertEquals(VoiceCommand.HOME, match("inicia"))
-    }
-
-    @Test
-    fun shortPhrasesMustBeExact() {
-        assertNull(match("homem"))
-        assertNull(match("hope"))
-    }
-
-    @Test
-    fun aPhraseThatOnlyContainsACommandIsASearch() {
-        assertNull(match("tela cheia do vídeo"))
-        assertNull(match("início da música"))
-        assertNull(match("recarregar celular"))
-        assertNull(match("Legião Urbana"))
-        assertNull(match(""))
-        assertNull(commands.match(emptyList()))
-    }
-
-    @Test
-    fun phrasesAreListedOnceForBiasingTheRecognizer() {
-        assertEquals(listOf("início", "home", "recarregar", "reload", "tela cheia", "full screen"), commands.phrases)
+    fun thePhrasesAreOfferedToTheRecognizerAsHints() {
+        assertEquals(
+            listOf(
+                "sai", "reduz", "diminui", "início", "home", "tela cheia", "full screen", "aumenta", "maximiza",
+                "volta", "retorna", "back", "toca", "continua", "play", "pausa", "para", "pause"
+            ),
+            commands.phrases
+        )
     }
 }

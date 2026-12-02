@@ -63,6 +63,7 @@ import proto.media.fiezta.features.domain.core.settings.ScreenSide
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
 import proto.media.fiezta.features.domain.core.voice.PendingCommand
 import proto.media.fiezta.features.domain.core.voice.VoiceCommand
+import proto.media.fiezta.features.domain.core.voice.VoiceCommandRule
 import proto.media.fiezta.features.domain.core.voice.VoiceCommands
 import proto.media.fiezta.features.domain.car.settings.CarRealtimeSettingsSync
 import proto.media.fiezta.features.domain.car.settings.VoiceOverlay
@@ -114,11 +115,14 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     }
     private val voiceCommands by lazy {
         VoiceCommands(
-            mapOf(
-                VoiceCommand.HOME to voicePhrases(R.array.voice_command_home, R.array.voice_command_home_english),
-                VoiceCommand.RELOAD to voicePhrases(R.array.voice_command_reload, R.array.voice_command_reload_english),
-                VoiceCommand.FULL_SCREEN to
-                    voicePhrases(R.array.voice_command_full_screen, R.array.voice_command_full_screen_english)
+            listOf(
+                rule(VoiceCommand.EXIT_FULL_SCREEN, R.array.voice_command_exit_full_screen, R.array.voice_command_exit_full_screen_english),
+                rule(VoiceCommand.HOME, R.array.voice_command_home, R.array.voice_command_home_english, anywhere = true),
+                rule(VoiceCommand.FULL_SCREEN, R.array.voice_command_full_screen, R.array.voice_command_full_screen_english, anywhere = true),
+                rule(VoiceCommand.FULL_SCREEN, R.array.voice_command_enlarge, R.array.voice_command_enlarge_english),
+                rule(VoiceCommand.BACK, R.array.voice_command_back, R.array.voice_command_back_english),
+                rule(VoiceCommand.PLAY, R.array.voice_command_play, R.array.voice_command_play_english),
+                rule(VoiceCommand.PAUSE, R.array.voice_command_pause, R.array.voice_command_pause_english)
             )
         )
     }
@@ -639,7 +643,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         startVoiceInput(
             VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
             onResult = { candidates ->
-                if (!runVoiceCommand(candidates)) CarPlayer.browser.navigate(candidates.first()) { engine.searchUrl(it) }
+                val command = voiceCommands.command(candidates)
+                if (BuildConfig.DEBUG) Log.d(TAG, "voice command heard $candidates -> ${command ?: "search"}")
+                if (command != null) runCommand(command) else CarPlayer.browser.navigate(candidates.first()) { engine.searchUrl(it) }
             },
             onInterrupted = { CarPlayer.browser.resumeMediaIfInterrupted() }
         )
@@ -722,6 +728,9 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         )
     }
 
+    private fun rule(command: VoiceCommand, localized: Int, english: Int, anywhere: Boolean = false) =
+        VoiceCommandRule(command, voicePhrases(localized, english), anywhere)
+
     private fun voicePhrases(localized: Int, english: Int): List<String> =
         appLanguageResources.getStringArray(localized).toList() + appLanguageResources.getStringArray(english)
 
@@ -755,11 +764,18 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         hidePendingCommand()
         when (command) {
             VoiceCommand.HOME -> CarPlayer.browser.open(SettingsUtils.getHomeUrl(context!!))
-            VoiceCommand.RELOAD -> CarPlayer.browser.reload()
+            VoiceCommand.BACK -> when {
+                CarPlayer.browser.isVideoFullscreen() -> CarPlayer.browser.exitFullScreen()
+                CarPlayer.browser.canGoBack() -> CarPlayer.browser.goBack()
+            }
+            VoiceCommand.PLAY -> mediaHandle?.play()
+            VoiceCommand.PAUSE -> mediaHandle?.pause()
+            VoiceCommand.PLAY_PAUSE -> if (isPlaying) mediaHandle?.pause() else mediaHandle?.play()
             VoiceCommand.FULL_SCREEN -> {
                 toggleFullScreen()
                 CarPlayer.browser.resumeMediaIfInterrupted()
             }
+            VoiceCommand.EXIT_FULL_SCREEN -> if (CarPlayer.browser.isVideoFullscreen()) CarPlayer.browser.exitFullScreen()
         }
     }
 
@@ -770,8 +786,12 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
 
     private fun labelOf(command: VoiceCommand): Int = when (command) {
         VoiceCommand.HOME -> R.string.car_quick_menu_home
-        VoiceCommand.RELOAD -> R.string.car_quick_menu_reload
         VoiceCommand.FULL_SCREEN -> R.string.car_quick_menu_full_screen
+        VoiceCommand.EXIT_FULL_SCREEN -> R.string.car_voice_command_exit_full_screen
+        VoiceCommand.BACK -> R.string.webview_back
+        VoiceCommand.PLAY -> R.string.car_voice_command_play
+        VoiceCommand.PAUSE -> R.string.car_voice_command_pause
+        VoiceCommand.PLAY_PAUSE -> R.string.car_quick_menu_play_pause
     }
 
     private fun refreshMenuBubbleVisibility() {
