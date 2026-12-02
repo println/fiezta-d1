@@ -12,12 +12,12 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
 import proto.media.fiezta.features.domain.core.settings.ToolbarPosition
 import proto.media.fiezta.features.domain.core.settings.ZoomStep
-import proto.media.fiezta.webviewex.WebViewEx
+import proto.media.fiezta.hyflex.HyflexView
 import io.realm.Realm
 
 class CarSettingsPanel(
     private val panelView: View,
-    private val browser: WebViewEx<*>,
+    private val browser: HyflexView<*>,
     private val currentHost: () -> String?,
     private val callbacks: Callbacks
 ) {

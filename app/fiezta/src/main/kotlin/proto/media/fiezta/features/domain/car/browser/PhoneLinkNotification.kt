@@ -13,7 +13,7 @@ import android.support.v4.app.NotificationManagerCompat
 import android.support.v4.content.ContextCompat
 import android.widget.Toast
 import proto.media.fiezta.R
-import proto.media.fiezta.webviewex.WebViewEx
+import proto.media.fiezta.hyflex.HyflexView
 
 object PhoneLinkNotification {
 
@@ -55,7 +55,7 @@ object PhoneLinkNotification {
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
             val url = intent.getStringExtra(EXTRA_URL)
-            if (url == null || !WebViewEx.openOnDevice(this, url)) {
+            if (url == null || !HyflexView.openOnDevice(this, url)) {
                 Toast.makeText(this, R.string.phone_link_app_missing, Toast.LENGTH_LONG).show()
             }
             finish()

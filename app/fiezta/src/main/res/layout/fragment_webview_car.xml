@@ -6,7 +6,7 @@
     android:background="@android:color/background_dark"
     android:clipChildren="false">
 
-    <proto.media.fiezta.webviewex.video.FullscreenVideoContainer
+    <proto.media.fiezta.hyflex.video.FullscreenVideoContainer
         android:id="@+id/full_screen_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

@@ -40,10 +40,10 @@ import proto.media.fiezta.features.domain.phone.warnings.AppWarningRows
 import proto.media.fiezta.features.domain.phone.warnings.PhoneSetupProbe
 import proto.media.fiezta.features.domain.car.browser.CarCastUtils
 import proto.media.fiezta.features.domain.core.browser.BrowserStorageUtils
-import proto.media.fiezta.webviewex.VideoWebView
-import proto.media.fiezta.webviewex.WebViewEx
-import proto.media.fiezta.webviewex.WebViewExChromeClient
-import proto.media.fiezta.webviewex.navigation.HostName
+import proto.media.fiezta.hyflex.VideoWebView
+import proto.media.fiezta.hyflex.HyflexView
+import proto.media.fiezta.hyflex.HyflexChromeClient
+import proto.media.fiezta.hyflex.navigation.HostName
 import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.features.domain.core.browser.AutocompleteUtils
 import proto.media.fiezta.features.domain.core.browser.SearchSuggestClient
@@ -52,23 +52,23 @@ import proto.media.fiezta.support.plugins.model.PluginEnv
 import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.injection.PluginInjector
 import proto.media.fiezta.shared.plugins.AppPlugins
-import proto.media.fiezta.webviewex.WebViewExConfig
-import proto.media.fiezta.webviewex.WebViewExDelegate
-import proto.media.fiezta.webviewex.LoadingState
-import proto.media.fiezta.webviewex.WebViewExListener
-import proto.media.fiezta.webviewex.document.DocumentStage
-import proto.media.fiezta.webviewex.navigation.NavigationFailure
-import proto.media.fiezta.webviewex.navigation.NavigationTransaction
+import proto.media.fiezta.hyflex.HyflexConfig
+import proto.media.fiezta.hyflex.HyflexDelegate
+import proto.media.fiezta.hyflex.LoadingState
+import proto.media.fiezta.hyflex.HyflexListener
+import proto.media.fiezta.hyflex.document.DocumentStage
+import proto.media.fiezta.hyflex.navigation.NavigationFailure
+import proto.media.fiezta.hyflex.navigation.NavigationTransaction
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.shared.plugins.AndroidPluginLog
 import proto.media.fiezta.shared.plugins.toPageStage
-import proto.media.fiezta.shared.webviewex.AppWebViewExHost
-import proto.media.fiezta.shared.webviewex.AppWebViewExTexts
+import proto.media.fiezta.shared.hyflex.AppHyflexHost
+import proto.media.fiezta.shared.hyflex.AppHyflexTexts
 
 class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
 
     private val TAG = "WebViewPhoneFragment"
-    private lateinit var browser: WebViewEx<VideoWebView>
+    private lateinit var browser: HyflexView<VideoWebView>
     private val webView: View
         get() = browser.screenView!!
     private lateinit var pluginInjector: PluginInjector
@@ -144,18 +144,18 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         val pluginSource = AppPlugins.source(requireActivity())
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
-        browser = WebViewEx(
+        browser = HyflexView(
             context = requireContext(),
-            config = WebViewExConfig.phone { query -> googleSearchEngine.searchUrl(query) },
-            host = AppWebViewExHost(requireContext()) { blockedCount.incrementAndGet() },
-            texts = AppWebViewExTexts(requireContext()),
-            delegate = object : WebViewExDelegate {},
+            config = HyflexConfig.phone { query -> googleSearchEngine.searchUrl(query) },
+            host = AppHyflexHost(requireContext()) { blockedCount.incrementAndGet() },
+            texts = AppHyflexTexts(requireContext()),
+            delegate = object : HyflexDelegate {},
             webViewFactory = { context -> VideoWebView(context) }
         )
         browser.observe(browserListener)
         browser.attach(view.findViewById(R.id.web_view_slot), requireActivity())
         webView.id = R.id.web_view
-        val videoEnabledWebChromeClient = browser.chromeClient as WebViewExChromeClient
+        val videoEnabledWebChromeClient = browser.chromeClient as HyflexChromeClient
         browser.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
         videoEnabledWebChromeClient.protectedContentAllowed = {
             SettingsUtils.isProtectedContentAllowed(requireContext())
@@ -557,7 +557,7 @@ class WebViewPhoneFragment : Fragment(), BookmarksClickCallback {
         }
     }
 
-    private val browserListener = object : WebViewExListener {
+    private val browserListener = object : HyflexListener {
 
         override fun onMainFrameRequested(url: String) {
             editText.setText(url)

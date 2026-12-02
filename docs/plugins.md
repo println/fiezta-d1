@@ -72,7 +72,7 @@ Item de `tweaks`:
 | Campo | Tipo | Padrão | Regra |
 |---|---|---|---|
 | `script` | string | — | obrigatório |
-| `runAt` | `"committed"` \| `"domReady"` \| `"loaded"` \| `"idle"` \| `"route"` | `"loaded"` | Estágio do documento em que o script roda, ver "Estágios de documento". São os estágios do `webviewex`, um para um; `"start"` e `"ready"` continuam aceitos como nomes antigos de `committed` e `loaded` |
+| `runAt` | `"committed"` \| `"domReady"` \| `"loaded"` \| `"idle"` \| `"route"` | `"loaded"` | Estágio do documento em que o script roda, ver "Estágios de documento". São os estágios do `hyflex`, um para um; `"start"` e `"ready"` continuam aceitos como nomes antigos de `committed` e `loaded` |
 | `rerun` | `"load"` \| `"urlChange"` | `"load"` | `load`: no máximo uma vez por carregamento de página. `urlChange`: de novo a cada mudança de URL que case e seja diferente da última em que rodou |
 | `requires` | `"adblock"`? | ausente | pré-condição de recurso do app; hoje só existe `adblock` (`SettingsStorage.isAdBlockEnabledForHost`) |
 | `env` | `"car"` \| `"phone"` \| `"both"` | `"both"` | onde o tweak roda |
@@ -91,7 +91,7 @@ Item de `tweaks`:
 
 ### Estágios de documento
 
-`assets/webviewex/bootstrap.js` é injetado uma vez por documento e publica os estágios reais da página, que não dependem dos callbacks do `WebViewClient` (esses mentem em SPA):
+`assets/hyflex/bootstrap.js` é injetado uma vez por documento e publica os estágios reais da página, que não dependem dos callbacks do `WebViewClient` (esses mentem em SPA):
 
 | `runAt` | Quando |
 |---|---|
@@ -101,7 +101,7 @@ Item de `tweaks`:
 | `idle` | o DOM ficou 400 ms sem mutação depois de `domReady` (teto de 8 s); é onde um SPA como o YouTube está de fato pronto |
 | `route` | `pushState`, `replaceState`, `popstate` ou `hashchange` |
 
-O vocabulário é o do `webviewex`: o plugin declara o mesmo estágio que a camada publica, sem
+O vocabulário é o do `hyflex`: o plugin declara o mesmo estágio que a camada publica, sem
 tradução no meio. O motor de plugins ouve **só** o ciclo de vida do documento — cada estágio
 chega com a URL daquele documento, e é `committed` que zera o que já rodou nesta carga. Em
 `route`, além dos tweaks de `route`, voltam a rodar os de `loaded` que declaram
@@ -109,7 +109,7 @@ chega com a URL daquele documento, e é `committed` que zera o que já rodou nes
 
 - Um script só é entregue ao documento para o qual foi pedido; se a página trocou no meio, ele é descartado.
 - Um tweak só é marcado como executado quando a injeção de fato aconteceu (`rerun: "load"` não é consumido por uma passagem que caiu no vazio).
-- O bootstrap oferece `window.__webviewex.waitFor(selector, timeoutMillis)` (Promise que resolve com o elemento ou `null`) e `window.__webviewex.once(key, fn)` (idempotência por documento).
+- O bootstrap oferece `window.__hyflex.waitFor(selector, timeoutMillis)` (Promise que resolve com o elemento ou `null`) e `window.__hyflex.once(key, fn)` (idempotência por documento).
 - `fiezta.on('renderModeChanged', fn)` é opcional: recebe `'foreground'` ou `'background'` quando a tela do carro é anexada ou destacada. Um site com modo áudio de verdade pode usá-lo; quem não implementa usa o comportamento genérico da camada.
 
 ### Padrão de URL (`UrlMatch`)

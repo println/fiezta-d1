@@ -18,7 +18,7 @@ import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import proto.media.fiezta.R
 import proto.media.fiezta.features.domain.core.settings.SettingsStorage
-import proto.media.fiezta.webviewex.navigation.HostName
+import proto.media.fiezta.hyflex.navigation.HostName
 import kotlin.math.abs
 
 object SiteInfoPopup {

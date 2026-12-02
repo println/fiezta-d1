@@ -84,7 +84,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation project(':webviewex')
+    implementation project(':hyflex')
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
 
     testImplementation 'junit:junit:4.13.2'

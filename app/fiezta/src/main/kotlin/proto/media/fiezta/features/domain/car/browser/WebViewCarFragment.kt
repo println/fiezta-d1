@@ -51,8 +51,8 @@ import android.view.ViewTreeObserver
 import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
-import proto.media.fiezta.webviewex.speech.PageSpeechErrors
-import proto.media.fiezta.webviewex.speech.PageSpeechRecognizer
+import proto.media.fiezta.hyflex.speech.PageSpeechErrors
+import proto.media.fiezta.hyflex.speech.PageSpeechRecognizer
 import proto.media.fiezta.config.wiring.MyApplication
 import proto.media.fiezta.features.domain.core.media.OverlayKey
 import proto.media.fiezta.features.domain.core.media.AutoFullscreenFailures
@@ -88,8 +88,8 @@ import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.fiezta.support.media.contract.ClientHandle
 import proto.media.fiezta.support.media.contract.MediaClient
 import proto.media.fiezta.support.media.dto.MediaEventDto
-import proto.media.fiezta.webviewex.navigation.HostName
-import proto.media.fiezta.webviewex.WebViewExChromeClient
+import proto.media.fiezta.hyflex.navigation.HostName
+import proto.media.fiezta.hyflex.HyflexChromeClient
 import proto.media.fiezta.shared.search.SearchEngineSource
 import proto.media.fiezta.support.system.DrmDiagnostics
 import io.realm.OrderedRealmCollectionChangeListener
@@ -523,7 +523,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
     private fun bindWebView() {
         webView.id = R.id.web_view
         val fullScreenVideoView = view!!.findViewById<ViewGroup>(R.id.full_screen_view)
-        val videoEnabledWebChromeClient = CarPlayer.browser.chromeClient as WebViewExChromeClient
+        val videoEnabledWebChromeClient = CarPlayer.browser.chromeClient as HyflexChromeClient
         CarPlayer.browser.bindVideoChrome(webViewContainer, fullScreenVideoView, ProgressBar(context))
         videoEnabledWebChromeClient.protectedContentAllowed = {
             SettingsUtils.isProtectedContentAllowed(context!!)
@@ -561,7 +561,7 @@ class WebViewCarFragment : CarFragment(), MainCarActivity.ActivityCallbacks,
         }
 
         val carUiController = (context as MainCarActivity).carUiController
-        videoEnabledWebChromeClient.setOnToggledFullscreen(object : WebViewExChromeClient.ToggledFullscreenCallback {
+        videoEnabledWebChromeClient.setOnToggledFullscreen(object : HyflexChromeClient.ToggledFullscreenCallback {
             override fun toggledFullscreen(fullscreen: Boolean) {
                 if (fullscreen) {
                     carUiController.statusBarController.hideAppHeader()

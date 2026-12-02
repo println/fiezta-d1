@@ -1,2 +1,2 @@
-include ':fiezta', ':webviewex'
+include ':fiezta', ':hyflex'
 rootProject.name = 'fiezta'

@@ -30,11 +30,11 @@ import proto.media.fiezta.shared.plugins.PluginHandlersBridge
 import proto.media.fiezta.shared.plugins.toPageStage
 import proto.media.fiezta.shared.plugins.toPageVisibility
 import proto.media.fiezta.shared.search.SearchEngineSource
-import proto.media.fiezta.shared.webviewex.AndroidAudioOutputSignal
-import proto.media.fiezta.shared.webviewex.AndroidAutoConnectionSignal
-import proto.media.fiezta.shared.webviewex.AndroidCarModeExitSignal
-import proto.media.fiezta.shared.webviewex.AppWebViewExHost
-import proto.media.fiezta.shared.webviewex.AppWebViewExTexts
+import proto.media.fiezta.shared.hyflex.AndroidAudioOutputSignal
+import proto.media.fiezta.shared.hyflex.AndroidAutoConnectionSignal
+import proto.media.fiezta.shared.hyflex.AndroidCarModeExitSignal
+import proto.media.fiezta.shared.hyflex.AppHyflexHost
+import proto.media.fiezta.shared.hyflex.AppHyflexTexts
 import proto.media.fiezta.support.media.contract.MediaRenderer
 import proto.media.fiezta.support.media.dto.MediaAction
 import proto.media.fiezta.support.media.dto.MediaCommandDto
@@ -54,23 +54,23 @@ import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.voice.VoiceDestination
 import proto.media.fiezta.support.plugins.voice.VoiceLanding
 import proto.media.fiezta.support.search.SearchEngineSelector
-import proto.media.fiezta.webviewex.LoadingState
-import proto.media.fiezta.webviewex.RenderGoneResponse
-import proto.media.fiezta.webviewex.VideoWebView
-import proto.media.fiezta.webviewex.WebViewEx
-import proto.media.fiezta.webviewex.speech.PageSpeechRecognizer
-import proto.media.fiezta.webviewex.WebViewExDelegate
-import proto.media.fiezta.webviewex.WebViewExListener
-import proto.media.fiezta.webviewex.document.DocumentStage
-import proto.media.fiezta.webviewex.gearhead.AndroidAutoWebViewExGearhead
-import proto.media.fiezta.webviewex.gearhead.ObservedCommandKind
-import proto.media.fiezta.webviewex.gearhead.PlaybackSnapshot
-import proto.media.fiezta.webviewex.gearhead.PlaybackVerdict
-import proto.media.fiezta.webviewex.media.MediaElementState
-import proto.media.fiezta.webviewex.navigation.NavigationFailure
-import proto.media.fiezta.webviewex.navigation.NavigationTransaction
-import proto.media.fiezta.webviewex.presentation.RenderMode
-import proto.media.fiezta.webviewex.video.JavascriptCallback
+import proto.media.fiezta.hyflex.LoadingState
+import proto.media.fiezta.hyflex.RenderGoneResponse
+import proto.media.fiezta.hyflex.VideoWebView
+import proto.media.fiezta.hyflex.HyflexView
+import proto.media.fiezta.hyflex.speech.PageSpeechRecognizer
+import proto.media.fiezta.hyflex.HyflexDelegate
+import proto.media.fiezta.hyflex.HyflexListener
+import proto.media.fiezta.hyflex.document.DocumentStage
+import proto.media.fiezta.hyflex.gearhead.AndroidAutoHyflexGearhead
+import proto.media.fiezta.hyflex.gearhead.ObservedCommandKind
+import proto.media.fiezta.hyflex.gearhead.PlaybackSnapshot
+import proto.media.fiezta.hyflex.gearhead.PlaybackVerdict
+import proto.media.fiezta.hyflex.media.MediaElementState
+import proto.media.fiezta.hyflex.navigation.NavigationFailure
+import proto.media.fiezta.hyflex.navigation.NavigationTransaction
+import proto.media.fiezta.hyflex.presentation.RenderMode
+import proto.media.fiezta.hyflex.video.JavascriptCallback
 
 object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks, PlaybackSession.Host, MediaRenderer {
 
@@ -129,10 +129,10 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     private lateinit var mediaSession: MediaSession
     private val handler = Handler(Looper.getMainLooper())
 
-    lateinit var browser: WebViewEx<VideoWebView>
+    lateinit var browser: HyflexView<VideoWebView>
         private set
     private lateinit var pluginInjector: PluginInjector
-    private lateinit var androidAuto: AndroidAutoWebViewExGearhead
+    private lateinit var androidAuto: AndroidAutoHyflexGearhead
     private var resumeAfterRenderProcessGone = false
     private val plugins: PluginSource by lazy {
         AppPlugins.source(appContext).also { source ->
@@ -213,7 +213,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     fun bind(context: Context, server: MediaServer) {
         appContext = context.applicationContext
         stateStore = CarPlayerStateStore(appContext)
-        androidAuto = AndroidAutoWebViewExGearhead(
+        androidAuto = AndroidAutoHyflexGearhead(
             appContext,
             AndroidAudioOutputSignal(appContext),
             AndroidAutoConnectionSignal(appContext),
@@ -326,11 +326,11 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
     }
 
     private fun createBrowser() {
-        browser = WebViewEx(
+        browser = HyflexView(
             context = appContext,
-            config = AndroidAutoWebViewExGearhead.config { query -> carSearchUrl(query) },
-            host = AppWebViewExHost(appContext),
-            texts = AppWebViewExTexts(appContext),
+            config = AndroidAutoHyflexGearhead.config { query -> carSearchUrl(query) },
+            host = AppHyflexHost(appContext),
+            texts = AppHyflexTexts(appContext),
             delegate = browserDelegate,
             webViewFactory = { context -> VideoWebView(context) },
             gearhead = androidAuto
@@ -366,7 +366,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         return engines.forUrl(browser.url).searchUrl(query)
     }
 
-    private val browserDelegate = object : WebViewExDelegate {
+    private val browserDelegate = object : HyflexDelegate {
         override fun initialUrl(): String = this@CarPlayer.initialUrl()
 
         override fun fallbackUrl(): String = SettingsUtils.getHomeUrl(appContext)
@@ -388,7 +388,7 @@ object CarPlayer : JavascriptCallback.JSCallbacks, MediaControlBridge.Callbacks,
         }
     }
 
-    private val browserListener = object : WebViewExListener {
+    private val browserListener = object : HyflexListener {
         override fun onViewCreated() {
             positionRestorePending = true
             publishAvailability()

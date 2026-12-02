@@ -16,8 +16,8 @@ import proto.media.fiezta.features.domain.core.settings.SettingsStorage
 import proto.media.fiezta.features.domain.core.bookmarks.BookmarkUtils
 import proto.media.fiezta.features.domain.phone.settings.SettingsPhoneActivity
 import proto.media.fiezta.features.domain.phone.warnings.WarningsPhoneActivity
-import proto.media.fiezta.webviewex.WebViewEx
-import proto.media.fiezta.webviewex.navigation.HostName
+import proto.media.fiezta.hyflex.HyflexView
+import proto.media.fiezta.hyflex.navigation.HostName
 import io.realm.Realm
 
 object BrowserMenuPopup {
@@ -27,7 +27,7 @@ object BrowserMenuPopup {
     }
 
     @JvmStatic
-    fun show(context: Context, anchor: View, browser: WebViewEx<*>, hasPage: Boolean, listener: Listener) {
+    fun show(context: Context, anchor: View, browser: HyflexView<*>, hasPage: Boolean, listener: Listener) {
         val content = LayoutInflater.from(context).inflate(R.layout.popup_browser_menu, null)
 
         val navRow = content.findViewById<View>(R.id.menu_nav_row)

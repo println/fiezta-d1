@@ -14,7 +14,7 @@ O Fiezta D1 é GPL-3.0-or-later (`LICENSE`), com a permissão adicional de
 ## Código — VideoEnabledWebView
 
 - **Origem:** [`cprcrack/VideoEnabledWebView`](https://github.com/cprcrack/VideoEnabledWebView),
-  base de `support/webviewex/VideoWebView.kt` e `support/webviewex/WebViewExChromeClient.kt`
+  base de `support/hyflex/VideoWebView.kt` e `support/hyflex/HyflexChromeClient.kt`
 - **Licença:** MIT, Copyright (c) 2014 Cristian Perez (texto em
   `LICENSES/MIT-VideoEnabledWebView.txt`)
 

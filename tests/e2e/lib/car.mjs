@@ -19,7 +19,7 @@ const STILL_FRAMES_BEFORE_THE_TAP = 2;
 const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.features.domain.car.app.CarService`;
 const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^}]+)\}/;
 
-const TAGS = ['CarPlayer', 'WebViewExGearhead', 'PlaybackSession', 'WebViewEx', 'MediaServer', 'CarScreenLauncher', 'CAR.CAM'];
+const TAGS = ['CarPlayer', 'HyflexGearhead', 'PlaybackSession', 'HyflexView', 'MediaServer', 'CarScreenLauncher', 'CAR.CAM'];
 
 export class CarSession {
   constructor(unit, log) {

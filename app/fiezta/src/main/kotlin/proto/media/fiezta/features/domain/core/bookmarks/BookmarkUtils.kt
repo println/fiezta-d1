@@ -1,7 +1,7 @@
 package proto.media.fiezta.features.domain.core.bookmarks
 import android.content.Context
 import proto.media.fiezta.features.domain.core.settings.SettingsUtils
-import proto.media.fiezta.webviewex.WebViewEx
+import proto.media.fiezta.hyflex.HyflexView
 import io.realm.Realm
 import io.realm.RealmResults
 
@@ -9,7 +9,7 @@ object BookmarkUtils {
     private const val BOOKMARK_VIEW_SIZE_IN_DP = 180f
 
     @JvmStatic
-    fun addBookmark(browser: WebViewEx<*>, onSaved: () -> Unit = {}) {
+    fun addBookmark(browser: HyflexView<*>, onSaved: () -> Unit = {}) {
         val pageTitle = browser.title
         val pageUrl = browser.url
         browser.capturePage(BOOKMARK_VIEW_SIZE_IN_DP) { thumbnail ->

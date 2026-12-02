@@ -12,7 +12,7 @@ Um pacote só entra aqui se passar neste teste, arquivo a arquivo:
   convivem no classpath por decisão de arquitetura, e nenhum dos dois lados pode vazar para
   dentro de uma lib;
 - **não importa `R`** — nada de string, drawable ou cor do Fiezta D1; textos e ícones entram por
-  interface (`WebViewExTexts`) ou não fazem parte do pacote (os de `search` ficam em
+  interface (`HyflexTexts`) ou não fazem parte do pacote (os de `search` ficam em
   `shared/search`);
 - **o que vem de fora entra por contrato** — disco, assets, preferências, log: a lib declara a
   interface (`PluginFiles`, `SearchEngineFiles`, `MediaLog`, ...) e `shared/` implementa;
@@ -22,7 +22,7 @@ Um pacote só entra aqui se passar neste teste, arquivo a arquivo:
 Uma lib **pode** importar outra lib de `support/` (`support/plugins` usa `support/search`, por
 exemplo) — o teste é sobre o app, não entre libs. Quando duas libs só precisam concordar sobre
 um ciclo de vida, cada uma tem o seu e a tradução fica em `shared/` (`support/plugins` não importa
-`webviewex`; ver `shared/plugins/PluginLifecycleAlignment.kt`).
+`hyflex`; ver `shared/plugins/PluginLifecycleAlignment.kt`).
 
 O gate é mecânico e roda em qualquer momento:
 
@@ -45,8 +45,8 @@ Kotlin puro (sem `android.*`), e por isso rodam em JUnit puro, sem Robolectric.
 `support/` nunca conhece o Fiezta D1, mas o Fiezta D1 precisa de textos localizados, de
 `SharedPreferences`, de `AdBlockUtils` — coisas que só existem no app. Essa ligação é
 responsabilidade de `shared/`: cada lib com necessidade de cola tem uma contraparte do mesmo nome
-em `shared/` (`shared/webviewex`, `shared/media`, `shared/search`, `shared/plugins`) que
-implementa os contratos que a lib expõe (`WebViewExHost`, `WebViewExTexts`, `MediaLog`,
+em `shared/` (`shared/hyflex`, `shared/media`, `shared/search`, `shared/plugins`) que
+implementa os contratos que a lib expõe (`HyflexHost`, `HyflexTexts`, `MediaLog`,
 `SessionStore`, `PluginFiles`, `PluginStateStore`, ...) usando `R` e
 o resto do app. Quem monta os dois lados é `config/wiring/MyApplication`. Ver o README de cada
 pacote para o contrato que ele espera de fora.
@@ -54,8 +54,8 @@ pacote para o contrato que ele espera de fora.
 ## Onde muda comportamento por carro/celular
 
 Nenhuma lib tem `if (isCar)`. Onde o ambiente muda o comportamento, o pacote define uma interface
-com implementação padrão vazia ou neutra (`WebViewExGearhead` em `webviewex`) e quem quer
-comportamento de carro passa uma implementação concreta (`AndroidAutoWebViewExGearhead`) — a lib
+com implementação padrão vazia ou neutra (`HyflexGearhead` em `hyflex`) e quem quer
+comportamento de carro passa uma implementação concreta (`AndroidAutoHyflexGearhead`) — a lib
 nunca sabe que "carro" existe, só conhece a interface.
 
 ## Testes
