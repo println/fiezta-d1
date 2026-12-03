@@ -93,7 +93,7 @@ carregando", "pausou", "terminou", "trocou de faixa".
 
 ## Estado em 2026-12-02
 
-Suíte `tests/hyflex/`: 35 de 35 no emulador. JUnit de `:hyflex` e `:fiezta` verde.
+Suíte `tests/hyflex/`: 35 de 35 no emulador. JUnit de `:hyflex` e `:app` verde.
 
 | Requisito | Estado |
 |---|---|

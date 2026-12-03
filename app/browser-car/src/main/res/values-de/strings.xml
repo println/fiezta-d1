@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">Tastatur</string>
+    <string name="close">Schließen</string>
+    <string name="voice_search">Sprachsuche</string>
+    <string name="car_toolbar_position_driver">Fahrerseite</string>
+    <string name="car_toolbar_position_top">Oben</string>
+    <string name="car_settings_favorite">Favorit</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Unten</string>
+    <string name="fullscreen">Vollbild</string>
+    <string name="car_settings_zoom_in">Vergrößern</string>
+    <string name="car_settings_adblock_off">Werbeblocker aus</string>
+    <string name="car_settings_desktop_off">Desktop-Ansicht aus</string>
+    <string name="car_settings_adblock_on">Werbeblocker ein</string>
+    <string name="car_toolbar_position_right">Rechts</string>
+    <string name="car_settings_desktop_on">Desktop-Ansicht ein</string>
+    <string name="car_settings_zoom_out">Verkleinern</string>
+    <string name="car_toolbar_position_left">Links</string>
+    <string name="car_settings_browse">Surfen</string>
+    <string name="car_search_engine_label">Suchen: %1$s</string>
+    <string name="warning_accept_button">Ich verstehe die Risiken</string>
+    <string name="warning_title">ACHTUNG !!!</string>
+    <string name="warning_body">Videos während der Fahrt anzusehen kann Unfälle verursachen. Wenn Sie diese Warnung ignorieren, erklären Sie sich damit einverstanden, dass Sie sich der Folgen bewusst sind und dafür verantwortlich sind. Weder der Entwickler dieser App noch Google noch der Hersteller dieses Geräts oder dieses Fahrzeugs haften für Unfälle, die durch Ihre Fahrlässigkeit entstehen. Sie können stattdessen über das Medien-Symbol zur Hintergrundwiedergabe wechseln.</string>
+    <string name="car_voice_search_no_permission">Mikrofonberechtigung erforderlich</string>
+    <string name="aspect_ratio_fill">Füllen</string>
+    <string name="car_voice_search_error">Das habe ich nicht verstanden</string>
+    <string name="car_voice_search_network">Keine Internetverbindung</string>
+    <string name="aspect_ratio_contain">Einpassen</string>
+    <string name="car_settings_fullscreen_on">Vollbild ein</string>
+    <string name="aspect_ratio_cover">Ausfüllen</string>
+    <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
+    <string name="car_fullscreen_exit">Beenden</string>
+    <string name="car_settings_fullscreen_unavailable">Kein Video in Wiedergabe</string>
+    <string name="car_settings_fullscreen_off">Vollbild aus</string>
+    <string name="car_settings_toolbar_position">Leiste: %1$s</string>
+</resources>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">版本 </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">無法載入頁面</string>
+    <string name="error_page_retry">重試</string>
+    <string name="error_page_ssl">安全憑證無效，連線已被封鎖。</string>
+    <string name="error_msg_offline">你已離線。請檢查網路連線後再試一次。</string>
+    <string name="error_msg_dns">找不到此網址。</string>
+    <string name="error_msg_connection">網站拒絕了連線。</string>
+    <string name="error_msg_timeout">網站回應時間過長。</string>
+    <string name="error_msg_cleartext">此網站不允許未加密的連線。</string>
+    <string name="error_msg_scheme">不支援此類連結。</string>
+    <string name="error_msg_app_missing">沒有應用程式可以開啟此連結。</string>
+    <string name="error_msg_blocked">此頁面已被內容篩選器封鎖。</string>
+    <string name="error_msg_http">網站傳回了錯誤 (%1$d)。</string>
+    <string name="error_msg_unknown">載入頁面時發生錯誤。</string>
+    <string name="error_action_back">返回</string>
+    <string name="error_action_retry_http">嘗試透過 http 存取</string>
+    <string name="error_action_open_external">在系統瀏覽器中開啟</string>
+    <string name="error_action_cancel_recovery">停止重試</string>
+    <string name="error_details">技術詳細資料</string>
+    <string name="error_recovering">正在重試（第 %1$d 次），%2$d 秒後</string>
+    <string name="error_reconnecting">正在重新連線…</string>
+    <string name="error_waiting_network">正在等待網路恢復…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">開啟 Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">在 Android Auto 解除限制</string>
+    <string name="settings_topic_about_title">關於</string>
+    <string name="settings_topic_about_summary">關於應用程式、專案、致謝</string>
+
+    <string name="settings_unlock_title">在 Android Auto 解除限制</string>
+    <string name="settings_unlock_summary">需要 root（SuperSU 或類似工具）。重新啟動手機後才會生效。</string>
+
+    <string name="settings_about_icons_title">圖示</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components，MPL-2.0 授權</string>
+    <string name="settings_about_font_title">字型</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter)，SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">為 Fiezta 加油</string>
+    <string name="settings_topic_donate_summary">讓 Fiezta 繼續上路</string>
+    <string name="settings_donate_title">為 Fiezta 加油</string>
+    <string name="settings_donate_reason_free">免費</string>
+    <string name="settings_donate_reason_no_ads">無廣告</string>
+    <string name="settings_donate_reason_no_telemetry">無遙測</string>
+    <string name="settings_donate_purpose">捐款用於網站變動時的修復、新外掛開發和真車測試。</string>
+    <string name="settings_donate_page">選擇加油方式</string>
+    <string name="settings_donate_page_a11y">選擇加油方式，在瀏覽器中開啟</string>
+    <string name="settings_donate_no_browser">找不到可開啟此頁面的瀏覽器</string>
+    <string name="settings_donate_footer_start">用</string>
+    <string name="settings_donate_footer_end">在業餘時間製作</string>
+    <string name="settings_donate_footer_a11y">用愛在業餘時間製作</string>
+    <string name="settings_about_tagline">更多道路，更少限制。</string>
+    <string name="settings_about_description">手握方向盤，眼看前方路，媒體隨心享。一款為熱愛駕駛的人打造的駕駛優先應用程式。Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">專案</string>
+    <string name="settings_about_credits_category">致謝</string>
+    <string name="settings_about_license_title">授權條款</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="other">此頁面已封鎖 %d 個追蹤器</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">首頁</string>
+    <string name="car_media_tab_playlist">播放清單</string>
+    <string name="car_media_tab_history">記錄</string>
+    <string name="car_media_queue_history">記錄</string>
+    <string name="car_media_searching_for">正在搜尋 \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">找不到 \"%1$s\"</string>
+
+</resources>

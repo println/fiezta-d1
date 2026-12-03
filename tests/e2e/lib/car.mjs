@@ -16,7 +16,7 @@ const ICON_HALF_SIDE = 36;
 const ICON_IS_DRAWN_FROM = 0.4;
 const ICON_IS_STILL_UNDER = 0.02;
 const STILL_FRAMES_BEFORE_THE_TAP = 2;
-const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.features.domain.car.app.CarService`;
+const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.app.features.domain.car.app.CarService`;
 const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^}]+)\}/;
 
 const TAGS = ['CarPlayer', 'HyflexGearhead', 'PlaybackSession', 'HyflexView', 'MediaServer', 'CarScreenLauncher', 'CAR.CAM'];

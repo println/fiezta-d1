@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Добавлено в закладки</string>
+    <string name="car_settings_bookmark_removed">Удалено из закладок</string>
+    <string name="bookmark_options">Параметры закладки</string>
+    <string name="bookmark_edit_name">Название</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Домашняя страница: %1$s</string>
+    <string name="remove_bookmark">Удалить текущий сайт</string>
+    <string name="car_settings_bookmark_locked">Эту закладку нельзя удалить</string>
+    <string name="car_settings_bookmark_removed_one">Удалена 1 закладка</string>
+    <string name="add_bookmark">Добавить текущий сайт</string>
+    <string name="bookmarks_search_hint">Поиск по закладкам</string>
+    <string name="bookmarks_none_found">Закладки не найдены</string>
+    <string name="bookmark_delete">Удалить</string>
+    <string name="bookmark_edit">Изменить</string>
+    <string name="car_settings_bookmarks_removed_many">Удалено закладок: %1$d</string>
+    <string name="car_settings_jump_to_letter">Перейти к букве</string>
+    <string name="bookmark_move_up">Переместить вверх</string>
+    <string name="home">Главная</string>
+    <string name="bookmark_move_down">Переместить вниз</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Изменить закладку</string>
+    <string name="bookmarks">Закладки</string>
+    <string name="webview_back">Назад</string>
+</resources>

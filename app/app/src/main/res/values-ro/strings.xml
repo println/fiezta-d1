@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Versiunea </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Pagina nu a putut fi încărcată</string>
+    <string name="error_page_retry">Reîncearcă</string>
+    <string name="error_page_ssl">Certificat de securitate nevalid. Conexiunea a fost blocată.</string>
+    <string name="error_msg_offline">Ești offline. Verifică conexiunea și încearcă din nou.</string>
+    <string name="error_msg_dns">Adresa nu a putut fi găsită.</string>
+    <string name="error_msg_connection">Site-ul a refuzat conexiunea.</string>
+    <string name="error_msg_timeout">Site-ul a răspuns prea greu.</string>
+    <string name="error_msg_cleartext">Acest site nu permite o conexiune necriptată.</string>
+    <string name="error_msg_scheme">Acest tip de link nu este acceptat.</string>
+    <string name="error_msg_app_missing">Nicio aplicație nu poate deschide acest link.</string>
+    <string name="error_msg_blocked">Această pagină a fost blocată de filtrul de conținut.</string>
+    <string name="error_msg_http">Site-ul a returnat o eroare (%1$d).</string>
+    <string name="error_msg_unknown">Ceva nu a mers bine la încărcarea paginii.</string>
+    <string name="error_action_back">Înapoi</string>
+    <string name="error_action_retry_http">Încearcă prin http</string>
+    <string name="error_action_open_external">Deschide în browserul sistemului</string>
+    <string name="error_action_cancel_recovery">Nu mai încerca</string>
+    <string name="error_details">Detalii tehnice</string>
+    <string name="error_recovering">Se reîncearcă (încercarea %1$d) în %2$d s</string>
+    <string name="error_reconnecting">Se reconectează…</string>
+    <string name="error_waiting_network">Se așteaptă revenirea conexiunii…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Deschide Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Deblocare în Android Auto</string>
+    <string name="settings_topic_about_title">Despre</string>
+    <string name="settings_topic_about_summary">Despre aplicație, proiect, credite</string>
+
+    <string name="settings_unlock_title">Deblocare în Android Auto</string>
+    <string name="settings_unlock_summary">Necesită root (SuperSU sau similar). Are efect doar după repornirea telefonului.</string>
+
+    <string name="settings_about_icons_title">Pictograme</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, licență MPL-2.0</string>
+    <string name="settings_about_font_title">Font</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Alimentează Fiezta</string>
+    <string name="settings_topic_donate_summary">Ține Fiezta pe drum</string>
+    <string name="settings_donate_title">Alimentează Fiezta</string>
+    <string name="settings_donate_reason_free">Gratuit</string>
+    <string name="settings_donate_reason_no_ads">Fără reclame</string>
+    <string name="settings_donate_reason_no_telemetry">Fără telemetrie</string>
+    <string name="settings_donate_purpose">Donațiile plătesc corecțiile când un site se schimbă, pluginuri noi și testarea într-o mașină reală.</string>
+    <string name="settings_donate_page">Alege cum să alimentezi</string>
+    <string name="settings_donate_page_a11y">Alege cum să alimentezi, se deschide în browser</string>
+    <string name="settings_donate_no_browser">Nu s-a găsit niciun browser pentru a deschide pagina</string>
+    <string name="settings_donate_footer_start">Făcut cu</string>
+    <string name="settings_donate_footer_end">în timpul liber</string>
+    <string name="settings_donate_footer_a11y">Făcut cu drag în timpul liber</string>
+    <string name="settings_about_tagline">Mai mult drum. Mai puține limite.</string>
+    <string name="settings_about_description">Mâinile pe volan, ochii pe drum și libertate pentru media ta. O aplicație driving-first, pentru cei care iubesc să conducă. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Proiect</string>
+    <string name="settings_about_credits_category">Credite</string>
+    <string name="settings_about_license_title">Licență</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d urmăritor blocat pe această pagină</item>
+        <item quantity="few">%d urmăritoare blocate pe această pagină</item>
+        <item quantity="other">%d de urmăritoare blocate pe această pagină</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Acasă</string>
+    <string name="car_media_tab_playlist">Listă de redare</string>
+    <string name="car_media_tab_history">Istoric</string>
+    <string name="car_media_queue_history">Istoric</string>
+    <string name="car_media_searching_for">Se caută \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Nu s-a putut găsi \"%1$s\"</string>
+
+</resources>

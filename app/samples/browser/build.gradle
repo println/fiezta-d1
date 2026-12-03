@@ -1,0 +1,37 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+android {
+    sourceSets { main.assets.srcDirs = ['../../app/src/main/assets'] }
+    namespace "proto.media.fiezta.browser.sample"
+    compileSdkVersion 36
+    defaultConfig {
+        applicationId "proto.media.fiezta.browser.sample"
+        minSdkVersion 23
+        targetSdkVersion 34
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility 1.8
+        targetCompatibility 1.8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+}
+
+dependencies {
+    implementation project(':hyflex')
+    implementation project(':plugins')
+    implementation project(':browser')
+    implementation project(':browser-phone')
+    implementation project(':browser-car')
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.core:core:1.18.0'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
+    implementation 'com.android.support:support-v4:26.1.0'
+    implementation 'com.android.support:appcompat-v7:26.1.0'
+    implementation 'com.android.support:recyclerview-v7:26.1.0'
+    implementation 'com.github.martoreto:aauto-sdk:v4.7'
+}

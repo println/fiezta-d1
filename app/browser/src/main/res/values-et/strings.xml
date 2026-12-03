@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Lisatud järjehoidjatesse</string>
+    <string name="car_settings_bookmark_removed">Eemaldatud järjehoidjatest</string>
+    <string name="bookmark_options">Järjehoidja valikud</string>
+    <string name="bookmark_edit_name">Nimi</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Avaleht: %1$s</string>
+    <string name="remove_bookmark">Eemalda praegune sait</string>
+    <string name="car_settings_bookmark_locked">Seda järjehoidjat ei saa eemaldada</string>
+    <string name="car_settings_bookmark_removed_one">1 järjehoidja eemaldatud</string>
+    <string name="add_bookmark">Lisa praegune sait</string>
+    <string name="bookmarks_search_hint">Otsi oma järjehoidjatest</string>
+    <string name="bookmarks_none_found">Järjehoidjaid ei leitud</string>
+    <string name="bookmark_delete">Kustuta</string>
+    <string name="bookmark_edit">Muuda</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d järjehoidjat eemaldatud</string>
+    <string name="car_settings_jump_to_letter">Hüppa tähele</string>
+    <string name="bookmark_move_up">Liiguta üles</string>
+    <string name="home">Avaleht</string>
+    <string name="bookmark_move_down">Liiguta alla</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Muuda järjehoidjat</string>
+    <string name="bookmarks">Järjehoidjad</string>
+    <string name="webview_back">Tagasi</string>
+</resources>

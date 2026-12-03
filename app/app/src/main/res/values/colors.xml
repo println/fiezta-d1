@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <color name="divider">@color/brandBackgroundElevated</color>
+    <color name="donateButtonBackground">#FFC8067D</color>
+    <color name="onDonateButton">#FFFFFFFF</color>
+    <color name="donateButtonRipple">#33FFFFFF</color>
+
+    <!-- Not every usage tints mozac icons; a black fill made nav buttons and the shield invisible. -->
+
+
+</resources>

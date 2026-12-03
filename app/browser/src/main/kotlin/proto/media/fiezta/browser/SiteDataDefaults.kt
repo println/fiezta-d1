@@ -1,0 +1,18 @@
+package proto.media.fiezta.browser
+
+import android.content.Context
+import org.json.JSONObject
+
+object SiteDataDefaults {
+
+    private const val ASSET = "site-data/defaults.json"
+    private const val MICROPHONE = "microphone"
+
+    fun seedOnce(context: Context) {
+        if (BrowserSettings.areSiteDataDefaultsSeeded(context)) return
+        val defaults = JSONObject(context.assets.open(ASSET).bufferedReader().use { it.readText() })
+        val hosts = defaults.getJSONArray(MICROPHONE)
+        for (i in 0 until hosts.length()) SettingsStorage.allowMicrophone(context, hosts.getString(i))
+        BrowserSettings.markSiteDataDefaultsSeeded(context)
+    }
+}

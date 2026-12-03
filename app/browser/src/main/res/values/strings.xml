@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Added to bookmarks</string>
+    <string name="car_settings_bookmark_removed">Removed from bookmarks</string>
+    <string name="bookmark_options">Bookmark options</string>
+    <string name="bookmark_edit_name">Name</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Home page: %1$s</string>
+    <string name="remove_bookmark">Remove current site</string>
+    <string name="car_settings_bookmark_locked">This bookmark can\'t be removed</string>
+    <string name="car_settings_bookmark_removed_one">1 bookmark removed</string>
+    <string name="add_bookmark">Add current site</string>
+    <string name="bookmarks_search_hint">Search your bookmarks</string>
+    <string name="bookmarks_none_found">No bookmarks found</string>
+    <string name="bookmark_delete">Delete</string>
+    <string name="bookmark_edit">Edit</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d bookmarks removed</string>
+    <string name="car_settings_jump_to_letter">Jump to letter</string>
+    <string name="bookmark_move_up">Move up</string>
+    <string name="home">Home</string>
+    <string name="bookmark_move_down">Move down</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Edit bookmark</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="webview_back">Back</string>
+</resources>

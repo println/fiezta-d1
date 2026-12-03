@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Yer işaretlerine eklendi</string>
+    <string name="car_settings_bookmark_removed">Yer işaretlerinden kaldırıldı</string>
+    <string name="bookmark_options">Yer işareti seçenekleri</string>
+    <string name="bookmark_edit_name">Ad</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Ana sayfa: %1$s</string>
+    <string name="remove_bookmark">Geçerli siteyi kaldır</string>
+    <string name="car_settings_bookmark_locked">Bu yer işareti kaldırılamaz</string>
+    <string name="car_settings_bookmark_removed_one">1 yer işareti kaldırıldı</string>
+    <string name="add_bookmark">Geçerli siteyi ekle</string>
+    <string name="bookmarks_search_hint">Yer işaretlerinizde arayın</string>
+    <string name="bookmarks_none_found">Yer işareti bulunamadı</string>
+    <string name="bookmark_delete">Sil</string>
+    <string name="bookmark_edit">Düzenle</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d yer işareti kaldırıldı</string>
+    <string name="car_settings_jump_to_letter">Harfe git</string>
+    <string name="bookmark_move_up">Yukarı taşı</string>
+    <string name="home">Ana sayfa</string>
+    <string name="bookmark_move_down">Aşağı taşı</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Yer işaretini düzenle</string>
+    <string name="bookmarks">Yer işaretleri</string>
+    <string name="webview_back">Geri</string>
+</resources>

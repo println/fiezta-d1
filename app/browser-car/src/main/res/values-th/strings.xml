@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">แป้นพิมพ์</string>
+    <string name="close">ปิด</string>
+    <string name="voice_search">ค้นหาด้วยเสียง</string>
+    <string name="car_toolbar_position_driver">ฝั่งคนขับ</string>
+    <string name="car_toolbar_position_top">ด้านบน</string>
+    <string name="car_settings_favorite">รายการโปรด</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">ด้านล่าง</string>
+    <string name="fullscreen">เต็มหน้าจอ</string>
+    <string name="car_settings_zoom_in">ขยาย</string>
+    <string name="car_settings_adblock_off">ปิดการบล็อกโฆษณา</string>
+    <string name="car_settings_desktop_off">ปิดเว็บไซต์เวอร์ชันเดสก์ท็อป</string>
+    <string name="car_settings_adblock_on">เปิดการบล็อกโฆษณา</string>
+    <string name="car_toolbar_position_right">ด้านขวา</string>
+    <string name="car_settings_desktop_on">เปิดเว็บไซต์เวอร์ชันเดสก์ท็อป</string>
+    <string name="car_settings_zoom_out">ย่อ</string>
+    <string name="car_toolbar_position_left">ด้านซ้าย</string>
+    <string name="car_settings_browse">เรียกดู</string>
+    <string name="car_search_engine_label">ค้นหา: %1$s</string>
+    <string name="warning_accept_button">ฉันเข้าใจความเสี่ยง</string>
+    <string name="warning_title">คำเตือน !!!</string>
+    <string name="warning_body">การดูวิดีโอขณะขับรถอาจทำให้เกิดอุบัติเหตุ การปิดคำเตือนนี้ถือว่าคุณรับทราบและรับผิดชอบต่อผลที่ตามมาเอง ทั้งผู้พัฒนาแอปนี้ Google ผู้ผลิตอุปกรณ์นี้ และผู้ผลิตรถยนต์คันนี้ ไม่รับผิดชอบต่ออุบัติเหตุใด ๆ ที่เกิดจากความประมาทของคุณ คุณสามารถสลับไปเล่นเบื้องหลังได้โดยแตะไอคอนสื่อแทน</string>
+    <string name="car_voice_search_no_permission">ต้องการสิทธิ์เข้าถึงไมโครโฟน</string>
+    <string name="aspect_ratio_fill">ยืดเต็ม</string>
+    <string name="car_voice_search_error">ไม่ได้ยินเสียง</string>
+    <string name="car_voice_search_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="aspect_ratio_contain">พอดีกรอบ</string>
+    <string name="car_settings_fullscreen_on">เปิดโหมดเต็มหน้าจอ</string>
+    <string name="aspect_ratio_cover">ครอบเต็ม</string>
+    <string name="car_settings_zoom_percent">ซูม: %1$d%%</string>
+    <string name="car_fullscreen_exit">ออก</string>
+    <string name="car_settings_fullscreen_unavailable">ไม่มีวิดีโอกำลังเล่น</string>
+    <string name="car_settings_fullscreen_off">ปิดโหมดเต็มหน้าจอ</string>
+    <string name="car_settings_toolbar_position">แถบเครื่องมือ: %1$s</string>
+</resources>

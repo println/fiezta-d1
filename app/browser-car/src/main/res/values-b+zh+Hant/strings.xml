@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">鍵盤</string>
+    <string name="close">關閉</string>
+    <string name="voice_search">語音搜尋</string>
+    <string name="car_toolbar_position_driver">駕駛側</string>
+    <string name="car_toolbar_position_top">上方</string>
+    <string name="car_settings_favorite">我的最愛</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">下方</string>
+    <string name="fullscreen">全螢幕</string>
+    <string name="car_settings_zoom_in">放大</string>
+    <string name="car_settings_adblock_off">已關閉廣告封鎖</string>
+    <string name="car_settings_desktop_off">已關閉電腦版網站</string>
+    <string name="car_settings_adblock_on">已開啟廣告封鎖</string>
+    <string name="car_toolbar_position_right">右側</string>
+    <string name="car_settings_desktop_on">已開啟電腦版網站</string>
+    <string name="car_settings_zoom_out">縮小</string>
+    <string name="car_toolbar_position_left">左側</string>
+    <string name="car_settings_browse">瀏覽</string>
+    <string name="car_search_engine_label">搜尋: %1$s</string>
+    <string name="warning_accept_button">我已了解此風險</string>
+    <string name="warning_title">警告請注意!</string>
+    <string name="warning_body">請注意!駕駛車輛時觀看視頻可能導致車禍意外發生，若同意此警告，表示您認同並為此自行負責。本應用程式開發人員，Google以及本設備的製造商和本車製造商均不對由於您的疏忽而造成的任何事故負責。您可以通過點擊媒體圖標來切換到背景播放。</string>
+    <string name="car_voice_search_no_permission">需要麥克風權限</string>
+    <string name="aspect_ratio_fill">填滿</string>
+    <string name="car_voice_search_error">沒有聽清楚</string>
+    <string name="car_voice_search_network">沒有網路連線</string>
+    <string name="aspect_ratio_contain">符合畫面</string>
+    <string name="car_settings_fullscreen_on">已開啟全螢幕</string>
+    <string name="aspect_ratio_cover">覆蓋</string>
+    <string name="car_settings_zoom_percent">縮放：%1$d%%</string>
+    <string name="car_fullscreen_exit">結束</string>
+    <string name="car_settings_fullscreen_unavailable">目前沒有播放中的影片</string>
+    <string name="car_settings_fullscreen_off">已關閉全螢幕</string>
+    <string name="car_settings_toolbar_position">工具列：%1$s</string>
+</resources>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Верзија </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Страницата не можеше да се вчита</string>
+    <string name="error_page_retry">Обиди се повторно</string>
+    <string name="error_page_ssl">Неважечки безбедносен сертификат. Врската беше блокирана.</string>
+    <string name="error_msg_offline">Немате врска. Проверете ја врската и обидете се повторно.</string>
+    <string name="error_msg_dns">Адресата не беше пронајдена.</string>
+    <string name="error_msg_connection">Страницата ја одби врската.</string>
+    <string name="error_msg_timeout">Страницата предолго не одговара.</string>
+    <string name="error_msg_cleartext">Оваа страница не дозволува некриптирана врска.</string>
+    <string name="error_msg_scheme">Овој тип врска не е поддржан.</string>
+    <string name="error_msg_app_missing">Ниедна апликација не може да ја отвори оваа врска.</string>
+    <string name="error_msg_blocked">Оваа страница е блокирана од филтерот за содржина.</string>
+    <string name="error_msg_http">Страницата врати грешка (%1$d).</string>
+    <string name="error_msg_unknown">Нешто тргна наопаку при вчитувањето на страницата.</string>
+    <string name="error_action_back">Назад</string>
+    <string name="error_action_retry_http">Обиди се преку http</string>
+    <string name="error_action_open_external">Отвори во системскиот прелистувач</string>
+    <string name="error_action_cancel_recovery">Запри ги повторните обиди</string>
+    <string name="error_details">Технички детали</string>
+    <string name="error_recovering">Повторен обид (обид %1$d) за %2$d с</string>
+    <string name="error_reconnecting">Повторно поврзување…</string>
+    <string name="error_waiting_network">Се чека врската да се врати…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Отвори Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Отклучување во Android Auto</string>
+    <string name="settings_topic_about_title">За апликацијата</string>
+    <string name="settings_topic_about_summary">За апликацијата, проект, заслуги</string>
+
+    <string name="settings_unlock_title">Отклучување во Android Auto</string>
+    <string name="settings_unlock_summary">Бара root (SuperSU или слично). Стапува на сила по рестартирање на телефонот.</string>
+
+    <string name="settings_about_icons_title">Икони</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, лиценца MPL-2.0</string>
+    <string name="settings_about_font_title">Фонт</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Наполнете го Fiezta</string>
+    <string name="settings_topic_donate_summary">Одржете го Fiezta на пат</string>
+    <string name="settings_donate_title">Наполнете го Fiezta</string>
+    <string name="settings_donate_reason_free">Бесплатно</string>
+    <string name="settings_donate_reason_no_ads">Без реклами</string>
+    <string name="settings_donate_reason_no_telemetry">Без телеметрија</string>
+    <string name="settings_donate_purpose">Донациите плаќаат поправки кога ќе се промени некој сајт, нови приклучоци и тестирање во вистински автомобил.</string>
+    <string name="settings_donate_page">Изберете како да наполните</string>
+    <string name="settings_donate_page_a11y">Изберете како да наполните, се отвора во прелистувачот</string>
+    <string name="settings_donate_no_browser">Не е пронајден прелистувач за отворање на страницата</string>
+    <string name="settings_donate_footer_start">Направено со</string>
+    <string name="settings_donate_footer_end">во слободно време</string>
+    <string name="settings_donate_footer_a11y">Направено со љубов во слободно време</string>
+    <string name="settings_about_tagline">Повеќе пат. Помалку граници.</string>
+    <string name="settings_about_description">Раце на воланот, очи на патот и слобода за вашите медиуми. Апликација driving-first за оние што сакаат да возат. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Проект</string>
+    <string name="settings_about_credits_category">Заслуги</string>
+    <string name="settings_about_license_title">Лиценца</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">Блокиран е %d следач на оваа страница</item>
+        <item quantity="other">Блокирани се %d следачи на оваа страница</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Почетна</string>
+    <string name="car_media_tab_playlist">Плејлиста</string>
+    <string name="car_media_tab_history">Историја</string>
+    <string name="car_media_queue_history">Историја</string>
+    <string name="car_media_searching_for">Пребарување на \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Не може да се најде \"%1$s\"</string>
+
+</resources>

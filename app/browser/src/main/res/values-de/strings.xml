@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Zu den Lesezeichen hinzugefügt</string>
+    <string name="car_settings_bookmark_removed">Aus den Lesezeichen entfernt</string>
+    <string name="bookmark_options">Lesezeichen-Optionen</string>
+    <string name="bookmark_edit_name">Name</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Startseite: %1$s</string>
+    <string name="remove_bookmark">Aktuelle Seite entfernen</string>
+    <string name="car_settings_bookmark_locked">Dieses Lesezeichen kann nicht entfernt werden</string>
+    <string name="car_settings_bookmark_removed_one">1 Lesezeichen entfernt</string>
+    <string name="add_bookmark">Aktuelle Seite hinzufügen</string>
+    <string name="bookmarks_search_hint">Lesezeichen durchsuchen</string>
+    <string name="bookmarks_none_found">Keine Lesezeichen gefunden</string>
+    <string name="bookmark_delete">Löschen</string>
+    <string name="bookmark_edit">Bearbeiten</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d Lesezeichen entfernt</string>
+    <string name="car_settings_jump_to_letter">Zu Buchstabe springen</string>
+    <string name="bookmark_move_up">Nach oben</string>
+    <string name="home">Startseite</string>
+    <string name="bookmark_move_down">Nach unten</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Lesezeichen bearbeiten</string>
+    <string name="bookmarks">Lesezeichen</string>
+    <string name="webview_back">Zurück</string>
+</resources>

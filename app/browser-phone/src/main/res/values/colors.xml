@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="toolbarUrlBackground">@color/brandBackgroundElevated</color>
+    <color name="background">@color/brandBackground</color>
+    <color name="clearButtonCircleBackground">#3DFFFFFF</color>
+    <color name="artworkSkyTransparent">#00100428</color>
+    <color name="urlBarHintText">@color/secondaryText</color>
+    <color name="menuBackground">@color/brandBackgroundElevated</color>
+    <color name="artworkSky">#FF100428</color>
+    <color name="removeButtonText">@color/brandPrimary</color>
+</resources>

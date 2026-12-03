@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">Tastatură</string>
+    <string name="close">Închide</string>
+    <string name="voice_search">Căutare vocală</string>
+    <string name="car_toolbar_position_driver">Partea șoferului</string>
+    <string name="car_toolbar_position_top">Sus</string>
+    <string name="car_settings_favorite">Favorit</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Jos</string>
+    <string name="fullscreen">Ecran complet</string>
+    <string name="car_settings_zoom_in">Mărește</string>
+    <string name="car_settings_adblock_off">Blocarea reclamelor dezactivată</string>
+    <string name="car_settings_desktop_off">Site pentru desktop dezactivat</string>
+    <string name="car_settings_adblock_on">Blocarea reclamelor activată</string>
+    <string name="car_toolbar_position_right">Dreapta</string>
+    <string name="car_settings_desktop_on">Site pentru desktop activat</string>
+    <string name="car_settings_zoom_out">Micșorează</string>
+    <string name="car_toolbar_position_left">Stânga</string>
+    <string name="car_settings_browse">Navighează</string>
+    <string name="car_search_engine_label">Caută: %1$s</string>
+    <string name="warning_accept_button">Înțeleg riscurile</string>
+    <string name="warning_title">ATENȚIE !!!</string>
+    <string name="warning_body">Vizionarea de clipuri video în timpul condusului poate provoca accidente. Ignorând acest avertisment, sunteți de acord că sunteți conștient și răspunzător de consecințe. Nici dezvoltatorul acestei aplicații, nici Google, nici producătorul acestui echipament și nici producătorul acestei mașini nu răspund pentru accidentele cauzate de neglijența dumneavoastră. Puteți trece în schimb la redarea în fundal apăsând pictograma media.</string>
+    <string name="car_voice_search_no_permission">Este necesară permisiunea pentru microfon</string>
+    <string name="aspect_ratio_fill">Umple</string>
+    <string name="car_voice_search_error">Nu am auzit</string>
+    <string name="car_voice_search_network">Nu există conexiune la internet</string>
+    <string name="aspect_ratio_contain">Încadrează</string>
+    <string name="car_settings_fullscreen_on">Ecran complet activat</string>
+    <string name="aspect_ratio_cover">Acoperă</string>
+    <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
+    <string name="car_fullscreen_exit">Ieși</string>
+    <string name="car_settings_fullscreen_unavailable">Niciun clip video în redare</string>
+    <string name="car_settings_fullscreen_off">Ecran complet dezactivat</string>
+    <string name="car_settings_toolbar_position">Bară: %1$s</string>
+</resources>

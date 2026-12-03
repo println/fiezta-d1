@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">Teclado</string>
+    <string name="close">Cerrar</string>
+    <string name="voice_search">Buscar por voz</string>
+    <string name="car_toolbar_position_driver">Lado del conductor</string>
+    <string name="car_toolbar_position_top">Arriba</string>
+    <string name="car_settings_favorite">Favorito</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Abajo</string>
+    <string name="fullscreen">Pantalla completa</string>
+    <string name="car_settings_zoom_in">Acercar</string>
+    <string name="car_settings_adblock_off">Bloqueo de anuncios desactivado</string>
+    <string name="car_settings_desktop_off">Sitio para escritorio desactivado</string>
+    <string name="car_settings_adblock_on">Bloqueo de anuncios activado</string>
+    <string name="car_toolbar_position_right">Derecha</string>
+    <string name="car_settings_desktop_on">Sitio para escritorio activado</string>
+    <string name="car_settings_zoom_out">Alejar</string>
+    <string name="car_toolbar_position_left">Izquierda</string>
+    <string name="car_settings_browse">Navegar</string>
+    <string name="car_search_engine_label">Buscar: %1$s</string>
+    <string name="warning_accept_button">Entiendo los riesgos</string>
+    <string name="warning_title">ATENCIÓN !!!</string>
+    <string name="warning_body">Ver vídeos mientras conduce puede causar accidentes de tráfico. Al ignorar esta advertencia, usted acepta que es consciente y responsable de las consecuencias que pueda ocasionar. Ni el desarrollador de esta aplicación ni Google, ni el fabricante de este equipo ni el fabricante de este automóvil son responsables de los accidentes causados por su negligencia. Puede cambiar a reproducción en segundo plano haciendo clic en el icono de medios en su lugar.</string>
+    <string name="car_voice_search_no_permission">Se necesita permiso de micrófono</string>
+    <string name="aspect_ratio_fill">Llenar</string>
+    <string name="car_voice_search_error">No se ha entendido</string>
+    <string name="car_voice_search_network">Sin conexión a internet</string>
+    <string name="aspect_ratio_contain">Contener</string>
+    <string name="car_settings_fullscreen_on">Pantalla completa activada</string>
+    <string name="aspect_ratio_cover">Cubrir</string>
+    <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
+    <string name="car_fullscreen_exit">Salir</string>
+    <string name="car_settings_fullscreen_unavailable">No hay ningún vídeo en reproducción</string>
+    <string name="car_settings_fullscreen_off">Pantalla completa desactivada</string>
+    <string name="car_settings_toolbar_position">Barra: %1$s</string>
+</resources>

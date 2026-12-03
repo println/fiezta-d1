@@ -3,7 +3,7 @@ import { pageSession } from '../../e2e/lib/devtools.mjs';
 
 export const PACKAGE = 'proto.media.hyflex.sample';
 const ACTIVITY = `${PACKAGE}/.SampleActivity`;
-const APK = 'app/hyflex-sample/build/outputs/apk/debug/hyflex-sample-debug.apk';
+const APK = 'app/samples/hyflex/build/outputs/apk/debug/hyflex-sample-debug.apk';
 
 export const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 

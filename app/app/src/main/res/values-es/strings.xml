@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Versión </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">No se ha podido cargar la página</string>
+    <string name="error_page_retry">Reintentar</string>
+    <string name="error_page_ssl">Certificado de seguridad no válido. Se ha bloqueado la conexión.</string>
+    <string name="error_msg_offline">Estás sin conexión. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="error_msg_dns">No se pudo encontrar la dirección.</string>
+    <string name="error_msg_connection">El sitio rechazó la conexión.</string>
+    <string name="error_msg_timeout">El sitio tardó demasiado en responder.</string>
+    <string name="error_msg_cleartext">Este sitio no permite una conexión sin cifrar.</string>
+    <string name="error_msg_scheme">Este tipo de enlace no es compatible.</string>
+    <string name="error_msg_app_missing">Ninguna aplicación puede abrir este enlace.</string>
+    <string name="error_msg_blocked">El filtro de contenido bloqueó esta página.</string>
+    <string name="error_msg_http">El sitio devolvió un error (%1$d).</string>
+    <string name="error_msg_unknown">Algo salió mal al cargar la página.</string>
+    <string name="error_action_back">Atrás</string>
+    <string name="error_action_retry_http">Probar con http</string>
+    <string name="error_action_open_external">Abrir en el navegador del sistema</string>
+    <string name="error_action_cancel_recovery">Dejar de reintentar</string>
+    <string name="error_details">Detalles técnicos</string>
+    <string name="error_recovering">Reintentando (intento %1$d) en %2$d s</string>
+    <string name="error_reconnecting">Reconectando…</string>
+    <string name="error_waiting_network">Esperando a que vuelva la conexión…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Abrir Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Desbloquear en Android Auto</string>
+    <string name="settings_topic_about_title">Acerca de</string>
+    <string name="settings_topic_about_summary">Sobre la app, proyecto, créditos</string>
+
+    <string name="settings_unlock_title">Desbloquear en Android Auto</string>
+    <string name="settings_unlock_summary">Requiere root (SuperSU o similar). Solo surte efecto tras reiniciar el teléfono.</string>
+
+    <string name="settings_about_icons_title">Iconos</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, licencia MPL-2.0</string>
+    <string name="settings_about_font_title">Fuente</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Llena el tanque de Fiezta</string>
+    <string name="settings_topic_donate_summary">Mantén a Fiezta en la carretera</string>
+    <string name="settings_donate_title">Llena el tanque de Fiezta</string>
+    <string name="settings_donate_reason_free">Gratis</string>
+    <string name="settings_donate_reason_no_ads">Sin anuncios</string>
+    <string name="settings_donate_reason_no_telemetry">Sin telemetría</string>
+    <string name="settings_donate_purpose">Las donaciones pagan las correcciones cuando un sitio cambia, nuevos plugins y pruebas en un auto real.</string>
+    <string name="settings_donate_page">Elegir cómo llenar el tanque</string>
+    <string name="settings_donate_page_a11y">Elegir cómo llenar el tanque, abre en el navegador</string>
+    <string name="settings_donate_no_browser">No se encontró un navegador para abrir la página</string>
+    <string name="settings_donate_footer_start">Hecho con</string>
+    <string name="settings_donate_footer_end">en ratos libres</string>
+    <string name="settings_donate_footer_a11y">Hecho con amor en ratos libres</string>
+    <string name="settings_about_tagline">Más carretera. Menos límites.</string>
+    <string name="settings_about_description">Manos al volante, ojos en la carretera y libertad para tu multimedia. Una app driving-first, hecha para quienes aman conducir. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Proyecto</string>
+    <string name="settings_about_credits_category">Créditos</string>
+    <string name="settings_about_license_title">Licencia</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d rastreador bloqueado en esta página</item>
+        <item quantity="other">%d rastreadores bloqueados en esta página</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Inicio</string>
+    <string name="car_media_tab_playlist">Lista de reproducción</string>
+    <string name="car_media_tab_history">Historial</string>
+    <string name="car_media_queue_history">Historial</string>
+    <string name="car_media_searching_for">Buscando \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">No se pudo encontrar \"%1$s\"</string>
+
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Добавено в отметките</string>
+    <string name="car_settings_bookmark_removed">Премахнато от отметките</string>
+    <string name="bookmark_options">Опции за отметката</string>
+    <string name="bookmark_edit_name">Име</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Начална страница: %1$s</string>
+    <string name="remove_bookmark">Премахване на текущия сайт</string>
+    <string name="car_settings_bookmark_locked">Тази отметка не може да бъде премахната</string>
+    <string name="car_settings_bookmark_removed_one">Премахната е 1 отметка</string>
+    <string name="add_bookmark">Добавяне на текущия сайт</string>
+    <string name="bookmarks_search_hint">Търсене в отметките</string>
+    <string name="bookmarks_none_found">Няма намерени отметки</string>
+    <string name="bookmark_delete">Изтриване</string>
+    <string name="bookmark_edit">Редактиране</string>
+    <string name="car_settings_bookmarks_removed_many">Премахнати отметки: %1$d</string>
+    <string name="car_settings_jump_to_letter">Към буква</string>
+    <string name="bookmark_move_up">Преместване нагоре</string>
+    <string name="home">Начало</string>
+    <string name="bookmark_move_down">Преместване надолу</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Редактиране на отметката</string>
+    <string name="bookmarks">Отметки</string>
+    <string name="webview_back">Назад</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">已添加到书签</string>
+    <string name="car_settings_bookmark_removed">已从书签中移除</string>
+    <string name="bookmark_options">书签选项</string>
+    <string name="bookmark_edit_name">名称</string>
+    <string name="bookmark_edit_url">网址</string>
+    <string name="car_settings_home_set">主页：%1$s</string>
+    <string name="remove_bookmark">移除当前网站</string>
+    <string name="car_settings_bookmark_locked">此书签无法移除</string>
+    <string name="car_settings_bookmark_removed_one">已移除 1 个书签</string>
+    <string name="add_bookmark">添加当前网站</string>
+    <string name="bookmarks_search_hint">搜索您的书签</string>
+    <string name="bookmarks_none_found">未找到书签</string>
+    <string name="bookmark_delete">删除</string>
+    <string name="bookmark_edit">编辑</string>
+    <string name="car_settings_bookmarks_removed_many">已移除 %1$d 个书签</string>
+    <string name="car_settings_jump_to_letter">跳转到字母</string>
+    <string name="bookmark_move_up">上移</string>
+    <string name="home">主页</string>
+    <string name="bookmark_move_down">下移</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">编辑书签</string>
+    <string name="bookmarks">书签</string>
+    <string name="webview_back">返回</string>
+</resources>

@@ -15,7 +15,7 @@
 bin/
 gen/
 out/
-app/fiezta/release
+app/app/release
 
 # Gradle files
 .gradle/

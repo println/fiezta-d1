@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_title_url">Editando a URL</string>
+    <string name="car_search_keyboard">Teclado</string>
+    <string name="car_prompt_cancel">Cancelar</string>
+    <string name="close">Fechar</string>
+    <string name="voice_search">Procurar por voz</string>
+    <string name="car_search_hint_url">Digite uma URL</string>
+    <string name="car_toolbar_position_driver">Lado do motorista</string>
+    <string name="car_toolbar_position_top">Topo</string>
+    <string name="car_settings_favorite">Favorito</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Base</string>
+    <string name="fullscreen">Tela cheia</string>
+    <string name="car_settings_zoom_in">Aumentar zoom</string>
+    <string name="car_settings_adblock_off">Bloqueio de anúncios desativado</string>
+    <string name="car_settings_desktop_off">Site para desktop desativado</string>
+    <string name="car_settings_adblock_on">Bloqueio de anúncios ativado</string>
+    <string name="car_toolbar_position_right">Direita</string>
+    <string name="car_settings_desktop_on">Site para desktop ativado</string>
+    <string name="car_settings_zoom_out">Diminuir zoom</string>
+    <string name="car_toolbar_position_left">Esquerda</string>
+    <string name="car_settings_browse">Navegar</string>
+    <string name="car_search_engine_label">Pesquisar: %1$s</string>
+    <string name="car_quick_menu_home">Início</string>
+    <string name="car_quick_menu_title">Ações rápidas</string>
+    <string name="car_quick_menu_play_pause">Tocar/pausar</string>
+    <string name="car_quick_menu_full_screen">Tela cheia</string>
+    <string name="warning_accept_button">Eu compreendo os riscos</string>
+    <string name="phone_link_app_missing">Nenhum app do celular abre este link</string>
+    <string name="phone_link_notification_title">Abrir no celular</string>
+    <string name="phone_link_channel_name">Links do carro</string>
+    <string name="warning_title">ATENÇÃO !!!</string>
+    <string name="warning_body">Assistir vídeos enquanto dirige pode ocasionar acidentes. Ignorando esse aviso, você concorda que está ciente e é responsável pelas consequências de fazer o mesmo. Nem o desenvolvedor deste aplicativo, bem como a Google, ou a fabricante deste dispositivo e/ou carro são responsáveis por qualquer acidente causado devido sua negligência. Você pode alternar para o modo de reprodução em segundo plano através do icone de mídia.</string>
+    <string name="car_voice_search_no_permission">Permissão de microfone necessária</string>
+    <string-array name="voice_command_exit_full_screen">
+        <item>sai</item>
+        <item>sair</item>
+        <item>reduz</item>
+        <item>reduzir</item>
+        <item>diminui</item>
+        <item>diminuir</item>
+        <item>minimiza</item>
+        <item>minimizar</item>
+    </string-array>
+    <string name="car_external_link_sent">Toque na notificação no celular</string>
+    <string-array name="voice_command_play">
+        <item>toca</item>
+        <item>tocar</item>
+        <item>continua</item>
+        <item>continuar</item>
+    </string-array>
+    <string-array name="voice_command_back">
+        <item>volta</item>
+        <item>voltar</item>
+        <item>retorna</item>
+        <item>retornar</item>
+    </string-array>
+    <string name="aspect_ratio_fill">Preencher</string>
+    <string name="car_voice_search_error">Não consegui ouvir</string>
+    <string name="car_command_applying">Aplicando: %1$s…</string>
+    <string name="car_voice_command_pause">Pausar</string>
+    <string name="car_voice_search_network">Sem conexão com a internet</string>
+    <string-array name="voice_command_home">
+        <item>início</item>
+        <item>inicial</item>
+    </string-array>
+    <string name="aspect_ratio_contain">Conter</string>
+    <string name="car_voice_command_play">Tocar</string>
+    <string name="car_voice_command_prompt">Fale o comando</string>
+    <string name="car_settings_fullscreen_on">Tela cheia ativada</string>
+    <string-array name="voice_command_full_screen">
+        <item>tela cheia</item>
+        <item>tela toda</item>
+    </string-array>
+    <string name="aspect_ratio_cover">Cobrir</string>
+    <string name="car_external_link_notifications_off">Permita as notificações do Fiezta no celular</string>
+    <string name="car_external_link_open">Abrir</string>
+    <string-array name="voice_command_pause">
+        <item>pausa</item>
+        <item>pausar</item>
+        <item>para</item>
+        <item>parar</item>
+    </string-array>
+    <string name="car_voice_command_exit_full_screen">Sair da tela cheia</string>
+    <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
+    <string name="microphone_prompt_title">Permitir que %1$s use o microfone?</string>
+    <string name="microphone_prompt_allow">Permitir</string>
+    <string name="car_external_link_title">Abrir no celular?</string>
+    <string-array name="voice_command_enlarge">
+        <item>aumenta</item>
+        <item>aumentar</item>
+        <item>maximiza</item>
+        <item>maximizar</item>
+        <item>expande</item>
+        <item>expandir</item>
+    </string-array>
+    <string name="car_fullscreen_exit">Sair</string>
+    <string name="car_settings_fullscreen_unavailable">Nenhum vídeo em reprodução</string>
+    <string name="car_settings_fullscreen_off">Tela cheia desativada</string>
+    <string name="car_settings_toolbar_position">Barra: %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">已加入書籤</string>
+    <string name="car_settings_bookmark_removed">已從書籤移除</string>
+    <string name="bookmark_options">書籤選項</string>
+    <string name="bookmark_edit_name">名稱</string>
+    <string name="bookmark_edit_url">網址</string>
+    <string name="car_settings_home_set">首頁：%1$s</string>
+    <string name="remove_bookmark">移除目前網站</string>
+    <string name="car_settings_bookmark_locked">此書籤無法移除</string>
+    <string name="car_settings_bookmark_removed_one">已移除 1 個書籤</string>
+    <string name="add_bookmark">加入目前網站</string>
+    <string name="bookmarks_search_hint">搜尋你的書籤</string>
+    <string name="bookmarks_none_found">找不到書籤</string>
+    <string name="bookmark_delete">刪除</string>
+    <string name="bookmark_edit">編輯</string>
+    <string name="car_settings_bookmarks_removed_many">已移除 %1$d 個書籤</string>
+    <string name="car_settings_jump_to_letter">跳至字母</string>
+    <string name="bookmark_move_up">上移</string>
+    <string name="home">首頁</string>
+    <string name="bookmark_move_down">下移</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">編輯書籤</string>
+    <string name="bookmarks">書籤</string>
+    <string name="webview_back">返回</string>
+</resources>

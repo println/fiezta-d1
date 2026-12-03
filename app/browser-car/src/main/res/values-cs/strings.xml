@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">Klávesnice</string>
+    <string name="close">Zavřít</string>
+    <string name="voice_search">Hlasové vyhledávání</string>
+    <string name="car_toolbar_position_driver">Strana řidiče</string>
+    <string name="car_toolbar_position_top">Nahoře</string>
+    <string name="car_settings_favorite">Oblíbené</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Dole</string>
+    <string name="fullscreen">Celá obrazovka</string>
+    <string name="car_settings_zoom_in">Přiblížit</string>
+    <string name="car_settings_adblock_off">Blokování reklam vypnuto</string>
+    <string name="car_settings_desktop_off">Verze pro počítač vypnuta</string>
+    <string name="car_settings_adblock_on">Blokování reklam zapnuto</string>
+    <string name="car_toolbar_position_right">Vpravo</string>
+    <string name="car_settings_desktop_on">Verze pro počítač zapnuta</string>
+    <string name="car_settings_zoom_out">Oddálit</string>
+    <string name="car_toolbar_position_left">Vlevo</string>
+    <string name="car_settings_browse">Procházet</string>
+    <string name="car_search_engine_label">Hledat: %1$s</string>
+    <string name="warning_accept_button">Rozumím rizikům</string>
+    <string name="warning_title">POZOR !!!</string>
+    <string name="warning_body">Sledování videí za jízdy může způsobit dopravní nehodu. Zavřením tohoto upozornění potvrzujete, že si jste vědomi následků a nesete za ně odpovědnost. Ani vývojář této aplikace, ani Google, ani výrobce tohoto zařízení, ani výrobce tohoto vozu neodpovídají za nehody způsobené vaší nedbalostí. Místo toho můžete přepnout na přehrávání na pozadí klepnutím na ikonu médií.</string>
+    <string name="car_voice_search_no_permission">Je potřeba oprávnění k mikrofonu</string>
+    <string name="aspect_ratio_fill">Vyplnit</string>
+    <string name="car_voice_search_error">Nerozuměl jsem</string>
+    <string name="car_voice_search_network">Žádné připojení k internetu</string>
+    <string name="aspect_ratio_contain">Vejít se</string>
+    <string name="car_settings_fullscreen_on">Celá obrazovka zapnuta</string>
+    <string name="aspect_ratio_cover">Pokrýt</string>
+    <string name="car_settings_zoom_percent">Přiblížení: %1$d%%</string>
+    <string name="car_fullscreen_exit">Ukončit</string>
+    <string name="car_settings_fullscreen_unavailable">Nepřehrává se žádné video</string>
+    <string name="car_settings_fullscreen_off">Celá obrazovka vypnuta</string>
+    <string name="car_settings_toolbar_position">Lišta: %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Añadido a marcadores</string>
+    <string name="car_settings_bookmark_removed">Quitado de marcadores</string>
+    <string name="bookmark_options">Opciones del marcador</string>
+    <string name="bookmark_edit_name">Nombre</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Página de inicio: %1$s</string>
+    <string name="remove_bookmark">Quitar sitio actual</string>
+    <string name="car_settings_bookmark_locked">Este marcador no se puede quitar</string>
+    <string name="car_settings_bookmark_removed_one">1 marcador eliminado</string>
+    <string name="add_bookmark">Añadir sitio actual</string>
+    <string name="bookmarks_search_hint">Busca en tus marcadores</string>
+    <string name="bookmarks_none_found">No se encontraron marcadores</string>
+    <string name="bookmark_delete">Eliminar</string>
+    <string name="bookmark_edit">Editar</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d marcadores eliminados</string>
+    <string name="car_settings_jump_to_letter">Ir a la letra</string>
+    <string name="bookmark_move_up">Mover arriba</string>
+    <string name="home">Inicio</string>
+    <string name="bookmark_move_down">Mover abajo</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Editar marcador</string>
+    <string name="bookmarks">Marcadores</string>
+    <string name="webview_back">Volver</string>
+</resources>

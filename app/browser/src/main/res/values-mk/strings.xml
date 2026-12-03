@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Додадено во обележувачите</string>
+    <string name="car_settings_bookmark_removed">Отстрането од обележувачите</string>
+    <string name="bookmark_options">Опции за обележувачот</string>
+    <string name="bookmark_edit_name">Име</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Почетна страница: %1$s</string>
+    <string name="remove_bookmark">Отстрани ја тековната страница</string>
+    <string name="car_settings_bookmark_locked">Овој обележувач не може да се отстрани</string>
+    <string name="car_settings_bookmark_removed_one">Отстранет е 1 обележувач</string>
+    <string name="add_bookmark">Додај ја тековната страница</string>
+    <string name="bookmarks_search_hint">Пребарувајте во обележувачите</string>
+    <string name="bookmarks_none_found">Не се најдени обележувачи</string>
+    <string name="bookmark_delete">Избриши</string>
+    <string name="bookmark_edit">Уреди</string>
+    <string name="car_settings_bookmarks_removed_many">Отстранети обележувачи: %1$d</string>
+    <string name="car_settings_jump_to_letter">Оди на буква</string>
+    <string name="bookmark_move_up">Премести нагоре</string>
+    <string name="home">Почетна</string>
+    <string name="bookmark_move_down">Премести надолу</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Уреди обележувач</string>
+    <string name="bookmarks">Обележувачи</string>
+    <string name="webview_back">Назад</string>
+</resources>

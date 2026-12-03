@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Toegevoegd aan bladwijzers</string>
+    <string name="car_settings_bookmark_removed">Verwijderd uit bladwijzers</string>
+    <string name="bookmark_options">Bladwijzeropties</string>
+    <string name="bookmark_edit_name">Naam</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Startpagina: %1$s</string>
+    <string name="remove_bookmark">Huidige site verwijderen</string>
+    <string name="car_settings_bookmark_locked">Deze bladwijzer kan niet worden verwijderd</string>
+    <string name="car_settings_bookmark_removed_one">1 bladwijzer verwijderd</string>
+    <string name="add_bookmark">Huidige site toevoegen</string>
+    <string name="bookmarks_search_hint">Zoek in uw bladwijzers</string>
+    <string name="bookmarks_none_found">Geen bladwijzers gevonden</string>
+    <string name="bookmark_delete">Verwijderen</string>
+    <string name="bookmark_edit">Bewerken</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d bladwijzers verwijderd</string>
+    <string name="car_settings_jump_to_letter">Naar letter springen</string>
+    <string name="bookmark_move_up">Omhoog</string>
+    <string name="home">Home</string>
+    <string name="bookmark_move_down">Omlaag</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Bladwijzer bewerken</string>
+    <string name="bookmarks">Bladwijzers</string>
+    <string name="webview_back">Terug</string>
+</resources>

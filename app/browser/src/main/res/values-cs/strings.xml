@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Přidáno do záložek</string>
+    <string name="car_settings_bookmark_removed">Odebráno ze záložek</string>
+    <string name="bookmark_options">Možnosti záložky</string>
+    <string name="bookmark_edit_name">Název</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Domovská stránka: %1$s</string>
+    <string name="remove_bookmark">Odebrat aktuální web</string>
+    <string name="car_settings_bookmark_locked">Tuto záložku nelze odebrat</string>
+    <string name="car_settings_bookmark_removed_one">Odebrána 1 záložka</string>
+    <string name="add_bookmark">Přidat aktuální web</string>
+    <string name="bookmarks_search_hint">Hledat v záložkách</string>
+    <string name="bookmarks_none_found">Nebyly nalezeny žádné záložky</string>
+    <string name="bookmark_delete">Smazat</string>
+    <string name="bookmark_edit">Upravit</string>
+    <string name="car_settings_bookmarks_removed_many">Odebráno záložek: %1$d</string>
+    <string name="car_settings_jump_to_letter">Přejít na písmeno</string>
+    <string name="bookmark_move_up">Posunout nahoru</string>
+    <string name="home">Domů</string>
+    <string name="bookmark_move_down">Posunout dolů</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Upravit záložku</string>
+    <string name="bookmarks">Záložky</string>
+    <string name="webview_back">Zpět</string>
+</resources>

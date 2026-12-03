@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Versio </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Sivua ei voitu ladata</string>
+    <string name="error_page_retry">Yritä uudelleen</string>
+    <string name="error_page_ssl">Virheellinen varmenne. Yhteys estettiin.</string>
+    <string name="error_msg_offline">Olet offline-tilassa. Tarkista yhteytesi ja yritä uudelleen.</string>
+    <string name="error_msg_dns">Osoitetta ei löytynyt.</string>
+    <string name="error_msg_connection">Sivusto hylkäsi yhteyden.</string>
+    <string name="error_msg_timeout">Sivusto vastasi liian hitaasti.</string>
+    <string name="error_msg_cleartext">Tämä sivusto ei salli salaamatonta yhteyttä.</string>
+    <string name="error_msg_scheme">Tämän tyyppistä linkkiä ei tueta.</string>
+    <string name="error_msg_app_missing">Mikään sovellus ei voi avata tätä linkkiä.</string>
+    <string name="error_msg_blocked">Sisältösuodatin esti tämän sivun.</string>
+    <string name="error_msg_http">Sivusto palautti virheen (%1$d).</string>
+    <string name="error_msg_unknown">Sivun lataamisessa tapahtui virhe.</string>
+    <string name="error_action_back">Takaisin</string>
+    <string name="error_action_retry_http">Yritä http:n kautta</string>
+    <string name="error_action_open_external">Avaa järjestelmän selaimessa</string>
+    <string name="error_action_cancel_recovery">Lopeta uudelleenyritykset</string>
+    <string name="error_details">Tekniset tiedot</string>
+    <string name="error_recovering">Yritetään uudelleen (yritys %1$d) %2$d s kuluttua</string>
+    <string name="error_reconnecting">Yhdistetään uudelleen…</string>
+    <string name="error_waiting_network">Odotetaan yhteyden palaamista…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Avaa Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Lukituksen avaus Android Autossa</string>
+    <string name="settings_topic_about_title">Tietoja</string>
+    <string name="settings_topic_about_summary">Tietoja sovelluksesta, projekti, tekijät</string>
+
+    <string name="settings_unlock_title">Lukituksen avaus Android Autossa</string>
+    <string name="settings_unlock_summary">Vaatii root-oikeudet (SuperSU tai vastaava). Tulee voimaan vasta puhelimen uudelleenkäynnistyksen jälkeen.</string>
+
+    <string name="settings_about_icons_title">Kuvakkeet</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0-lisenssi</string>
+    <string name="settings_about_font_title">Fontti</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Tankkaa Fiezta</string>
+    <string name="settings_topic_donate_summary">Pidä Fiezta tiellä</string>
+    <string name="settings_donate_title">Tankkaa Fiezta</string>
+    <string name="settings_donate_reason_free">Ilmainen</string>
+    <string name="settings_donate_reason_no_ads">Ei mainoksia</string>
+    <string name="settings_donate_reason_no_telemetry">Ei telemetriaa</string>
+    <string name="settings_donate_purpose">Lahjoitukset maksavat korjaukset, kun sivusto muuttuu, uudet pluginit ja testauksen oikeassa autossa.</string>
+    <string name="settings_donate_page">Valitse, miten tankkaat</string>
+    <string name="settings_donate_page_a11y">Valitse, miten tankkaat, avautuu selaimessa</string>
+    <string name="settings_donate_no_browser">Sivun avaamiseen ei löytynyt selainta</string>
+    <string name="settings_donate_footer_start">Tehty</string>
+    <string name="settings_donate_footer_end">vapaa-ajalla</string>
+    <string name="settings_donate_footer_a11y">Tehty rakkaudella vapaa-ajalla</string>
+    <string name="settings_about_tagline">Enemmän tietä. Vähemmän rajoja.</string>
+    <string name="settings_about_description">Kädet ratissa, katse tiessä ja vapaus medioillesi. Driving-first-sovellus niille, jotka rakastavat ajamista. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Projekti</string>
+    <string name="settings_about_credits_category">Tekijät</string>
+    <string name="settings_about_license_title">Lisenssi</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d seurantaohjelma estetty tällä sivulla</item>
+        <item quantity="other">%d seurantaohjelmaa estetty tällä sivulla</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Koti</string>
+    <string name="car_media_tab_playlist">Soittolista</string>
+    <string name="car_media_tab_history">Historia</string>
+    <string name="car_media_queue_history">Historia</string>
+    <string name="car_media_searching_for">Haetaan: \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Ei löytynyt: \"%1$s\"</string>
+
+</resources>

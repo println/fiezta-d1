@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">เพิ่มลงบุ๊กมาร์กแล้ว</string>
+    <string name="car_settings_bookmark_removed">นำออกจากบุ๊กมาร์กแล้ว</string>
+    <string name="bookmark_options">ตัวเลือกบุ๊กมาร์ก</string>
+    <string name="bookmark_edit_name">ชื่อ</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">หน้าแรก: %1$s</string>
+    <string name="remove_bookmark">นำเว็บไซต์ปัจจุบันออก</string>
+    <string name="car_settings_bookmark_locked">ไม่สามารถนำบุ๊กมาร์กนี้ออกได้</string>
+    <string name="car_settings_bookmark_removed_one">นำบุ๊กมาร์กออก 1 รายการ</string>
+    <string name="add_bookmark">เพิ่มเว็บไซต์ปัจจุบัน</string>
+    <string name="bookmarks_search_hint">ค้นหาในบุ๊กมาร์กของคุณ</string>
+    <string name="bookmarks_none_found">ไม่พบบุ๊กมาร์ก</string>
+    <string name="bookmark_delete">ลบ</string>
+    <string name="bookmark_edit">แก้ไข</string>
+    <string name="car_settings_bookmarks_removed_many">นำบุ๊กมาร์กออก %1$d รายการ</string>
+    <string name="car_settings_jump_to_letter">ข้ามไปยังตัวอักษร</string>
+    <string name="bookmark_move_up">เลื่อนขึ้น</string>
+    <string name="home">หน้าแรก</string>
+    <string name="bookmark_move_down">เลื่อนลง</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">แก้ไขบุ๊กมาร์ก</string>
+    <string name="bookmarks">บุ๊กมาร์ก</string>
+    <string name="webview_back">ย้อนกลับ</string>
+</resources>

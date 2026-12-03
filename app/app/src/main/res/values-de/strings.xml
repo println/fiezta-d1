@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Version </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Die Seite konnte nicht geladen werden</string>
+    <string name="error_page_retry">Erneut versuchen</string>
+    <string name="error_page_ssl">Ungültiges Sicherheitszertifikat. Die Verbindung wurde blockiert.</string>
+    <string name="error_msg_offline">Sie sind offline. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="error_msg_dns">Die Adresse wurde nicht gefunden.</string>
+    <string name="error_msg_connection">Die Website hat die Verbindung abgelehnt.</string>
+    <string name="error_msg_timeout">Die Website hat zu lange nicht geantwortet.</string>
+    <string name="error_msg_cleartext">Diese Website erlaubt keine unverschlüsselte Verbindung.</string>
+    <string name="error_msg_scheme">Diese Art von Link wird nicht unterstützt.</string>
+    <string name="error_msg_app_missing">Keine App kann diesen Link öffnen.</string>
+    <string name="error_msg_blocked">Diese Seite wurde vom Inhaltsfilter blockiert.</string>
+    <string name="error_msg_http">Die Website hat einen Fehler zurückgegeben (%1$d).</string>
+    <string name="error_msg_unknown">Beim Laden der Seite ist etwas schiefgelaufen.</string>
+    <string name="error_action_back">Zurück</string>
+    <string name="error_action_retry_http">Über http versuchen</string>
+    <string name="error_action_open_external">Im System-Browser öffnen</string>
+    <string name="error_action_cancel_recovery">Nicht mehr versuchen</string>
+    <string name="error_details">Technische Details</string>
+    <string name="error_recovering">Neuer Versuch (Versuch %1$d) in %2$d s</string>
+    <string name="error_reconnecting">Verbindung wird wiederhergestellt…</string>
+    <string name="error_waiting_network">Warten auf die Verbindung…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Fiezta öffnen</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">In Android Auto entsperren</string>
+    <string name="settings_topic_about_title">Über</string>
+    <string name="settings_topic_about_summary">Über die App, Projekt, Danksagungen</string>
+
+    <string name="settings_unlock_title">In Android Auto entsperren</string>
+    <string name="settings_unlock_summary">Erfordert Root (SuperSU o. Ä.). Wird erst nach einem Neustart des Telefons wirksam.</string>
+
+    <string name="settings_about_icons_title">Symbole</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0-Lizenz</string>
+    <string name="settings_about_font_title">Schriftart</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Tank Fiezta auf</string>
+    <string name="settings_topic_donate_summary">Halte Fiezta auf der Straße</string>
+    <string name="settings_donate_title">Tank Fiezta auf</string>
+    <string name="settings_donate_reason_free">Kostenlos</string>
+    <string name="settings_donate_reason_no_ads">Keine Werbung</string>
+    <string name="settings_donate_reason_no_telemetry">Keine Telemetrie</string>
+    <string name="settings_donate_purpose">Spenden zahlen für Korrekturen, wenn sich eine Seite ändert, für neue Plugins und Tests im echten Auto.</string>
+    <string name="settings_donate_page">Wähle, wie du auftankst</string>
+    <string name="settings_donate_page_a11y">Wähle, wie du auftankst, öffnet sich im Browser</string>
+    <string name="settings_donate_no_browser">Kein Browser gefunden, um die Seite zu öffnen</string>
+    <string name="settings_donate_footer_start">Gemacht mit</string>
+    <string name="settings_donate_footer_end">in der Freizeit</string>
+    <string name="settings_donate_footer_a11y">Mit Liebe in der Freizeit gemacht</string>
+    <string name="settings_about_tagline">Mehr Straße. Weniger Grenzen.</string>
+    <string name="settings_about_description">Hände am Lenkrad, Augen auf der Straße und Freiheit für deine Medien. Eine Driving-first-App für alle, die gerne fahren. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Projekt</string>
+    <string name="settings_about_credits_category">Danksagungen</string>
+    <string name="settings_about_license_title">Lizenz</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d Tracker auf dieser Seite blockiert</item>
+        <item quantity="other">%d Tracker auf dieser Seite blockiert</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Start</string>
+    <string name="car_media_tab_playlist">Playlist</string>
+    <string name="car_media_tab_history">Verlauf</string>
+    <string name="car_media_queue_history">Verlauf</string>
+    <string name="car_media_searching_for">Suche nach \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">\"%1$s\" konnte nicht gefunden werden</string>
+
+</resources>

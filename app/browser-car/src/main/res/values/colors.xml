@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brandAuxPurple">#FF6825B0</color>
+    <color name="editOverlayScrim">#CC000913</color>
+    <color name="colorSecondary">@color/brandSecondary</color>
+    <color name="color_active">@color/brandPrimary</color>
+    <color name="color_highlight">#AAFA089D</color>
+    <color name="color4">@color/brandAuxAmber</color>
+    <color name="color3">@color/brandAuxPurple</color>
+    <color name="color1">@color/brandPrimary</color>
+    <color name="color5">@color/brandSecondary</color>
+    <color name="color2">@color/brandSecondary</color>
+</resources>

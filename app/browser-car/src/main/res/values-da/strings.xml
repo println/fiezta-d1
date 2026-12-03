@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_search_keyboard">Tastatur</string>
+    <string name="close">Luk</string>
+    <string name="voice_search">Stemmesøgning</string>
+    <string name="car_toolbar_position_driver">Førersiden</string>
+    <string name="car_toolbar_position_top">Øverst</string>
+    <string name="car_settings_favorite">Favorit</string>
+    <string name="car_settings_zoom_label">%1$d%%</string>
+    <string name="car_toolbar_position_bottom">Nederst</string>
+    <string name="fullscreen">Fuld skærm</string>
+    <string name="car_settings_zoom_in">Zoom ind</string>
+    <string name="car_settings_adblock_off">Annonceblokering slået fra</string>
+    <string name="car_settings_desktop_off">Computerversion slået fra</string>
+    <string name="car_settings_adblock_on">Annonceblokering slået til</string>
+    <string name="car_toolbar_position_right">Højre</string>
+    <string name="car_settings_desktop_on">Computerversion slået til</string>
+    <string name="car_settings_zoom_out">Zoom ud</string>
+    <string name="car_toolbar_position_left">Venstre</string>
+    <string name="car_settings_browse">Gennemse</string>
+    <string name="car_search_engine_label">Søg: %1$s</string>
+    <string name="warning_accept_button">Jeg forstår risikoen</string>
+    <string name="warning_title">ADVARSEL !!!</string>
+    <string name="warning_body">At se video under kørsel kan forårsage ulykker. Ved at afvise denne advarsel accepterer du, at du er bevidst om og ansvarlig for konsekvenserne. Hverken udvikleren af denne app, Google, producenten af dette udstyr eller producenten af denne bil er ansvarlig for ulykker forårsaget af din uagtsomhed. Du kan i stedet skifte til baggrundsafspilning ved at trykke på medieikonet.</string>
+    <string name="car_voice_search_no_permission">Tilladelse til mikrofon er påkrævet</string>
+    <string name="aspect_ratio_fill">Udfyld</string>
+    <string name="car_voice_search_error">Jeg hørte det ikke</string>
+    <string name="car_voice_search_network">Ingen internetforbindelse</string>
+    <string name="aspect_ratio_contain">Tilpas</string>
+    <string name="car_settings_fullscreen_on">Fuld skærm slået til</string>
+    <string name="aspect_ratio_cover">Dæk</string>
+    <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
+    <string name="car_fullscreen_exit">Afslut</string>
+    <string name="car_settings_fullscreen_unavailable">Ingen video afspilles</string>
+    <string name="car_settings_fullscreen_off">Fuld skærm slået fra</string>
+    <string name="car_settings_toolbar_position">Værktøjslinje: %1$s</string>
+</resources>

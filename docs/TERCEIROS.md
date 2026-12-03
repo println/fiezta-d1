@@ -52,8 +52,8 @@ O Fiezta D1 é GPL-3.0-or-later (`LICENSE`), com a permissão adicional de
   `extras/ttf/Inter-Regular.ttf` e `extras/ttf/Inter-Bold.ttf`; Google Fonts
   (instância estática `ital,wght@1,300`) para `inter_light_italic.ttf`
 - **Licença:** SIL Open Font License 1.1 (texto completo em
-  `app/fiezta/src/main/assets/fonts/OFL-Inter.txt`)
+  `app/app/src/main/assets/fonts/OFL-Inter.txt`)
 - **Data da cópia:** 2026-09-09
-- **Arquivos:** `app/fiezta/src/main/res/font/inter_regular.ttf`,
-  `app/fiezta/src/main/res/font/inter_bold.ttf`,
-  `app/fiezta/src/main/res/font/inter_light_italic.ttf`
+- **Arquivos:** `app/app/src/main/res/font/inter_regular.ttf`,
+  `app/app/src/main/res/font/inter_bold.ttf`,
+  `app/app/src/main/res/font/inter_light_italic.ttf`

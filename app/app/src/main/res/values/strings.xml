@@ -1,0 +1,112 @@
+<resources>
+    <string name="car_service_name" translatable="false">Fiezta</string>
+    <string name="car_media_service_name" translatable="false">Fiezta Media</string>
+    <string name="channel_name" translatable="false">Fiezta Channel</string>
+    <string name="version">Version </string>
+
+
+
+
+
+    <string name="settings_update_notice_title">Check for new versions</string>
+    <string name="settings_update_notice_summary">When the app opens, tells you if there is a new version</string>
+    <string name="app_warnings_all_set">Everything is set up.</string>
+    <string name="app_warning_battery_title">Battery saving can stop the music</string>
+    <string name="app_warning_battery_message">In long sessions with the screen off, the phone may stop Fiezta D1. Tap to set battery saving to no restrictions.</string>
+    <string name="app_warning_microphone_title">Microphone access is missing</string>
+    <string name="app_warning_microphone_message">Voice search on the phone and in the car does not work without it. Tap to allow it.</string>
+    <string name="update_available_title">New version available</string>
+    <string name="update_available_message">Fiezta %1$s is available.</string>
+    <string name="update_available_download">Download</string>
+    <string name="update_dont_show_again">Don\'t show again</string>
+    <string name="update_no_browser">No browser found to open the page</string>
+
+
+    <string name="error_page_title">Could not load the page</string>
+    <string name="error_page_retry">Retry</string>
+    <string name="error_page_ssl">Invalid security certificate. The connection was blocked.</string>
+    <string name="error_msg_offline">You are offline. Check your connection and try again.</string>
+    <string name="error_msg_dns">The address could not be found.</string>
+    <string name="error_msg_connection">The site refused the connection.</string>
+    <string name="error_msg_timeout">The site took too long to respond.</string>
+    <string name="error_msg_cleartext">This site does not allow an unencrypted connection.</string>
+    <string name="error_msg_scheme">This kind of link is not supported.</string>
+    <string name="error_msg_app_missing">No app can open this link.</string>
+    <string name="error_msg_blocked">This page was blocked by the content filter.</string>
+    <string name="error_msg_http">The site returned an error (%1$d).</string>
+    <string name="error_msg_unknown">Something went wrong while loading the page.</string>
+    <string name="error_action_back">Back</string>
+    <string name="error_action_retry_http">Try over http</string>
+    <string name="error_action_open_external">Open in system browser</string>
+    <string name="error_action_cancel_recovery">Stop retrying</string>
+    <string name="error_details">Technical details</string>
+    <string name="error_recovering">Retrying (attempt %1$d) in %2$d s</string>
+    <string name="error_reconnecting">Reconnecting…</string>
+    <string name="error_waiting_network">Waiting for the connection to come back…</string>
+
+
+
+
+
+
+
+    <string name="car_media_tab_home">Home</string>
+    <string name="car_media_tab_playlist">Playlist</string>
+    <string name="car_media_tab_history">History</string>
+    <string name="car_media_open_browser">Open Fiezta</string>
+    <string name="car_media_searching_for">Searching for \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Could not find \"%1$s\"</string>
+    <string name="car_media_queue_history">History</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Unlock on Android Auto</string>
+    <string name="settings_topic_about_title">About</string>
+    <string name="settings_topic_about_summary">About the app, project, credits</string>
+
+    <string name="settings_unlock_title">Unlock on Android Auto</string>
+    <string name="settings_unlock_summary">Requires root (SuperSU or similar). Only takes effect after rebooting the phone.</string>
+
+    <string name="settings_about_icons_title">Icons</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0 license</string>
+    <string name="settings_about_font_title">Font</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Fuel up Fiezta</string>
+    <string name="settings_topic_donate_summary">Keep Fiezta on the road</string>
+    <string name="settings_donate_title">Fuel up Fiezta</string>
+    <string name="settings_donate_reason_free">Free</string>
+    <string name="settings_donate_reason_no_ads">No ads</string>
+    <string name="settings_donate_reason_no_telemetry">No telemetry</string>
+    <string name="settings_donate_purpose">Donations pay for fixes when a site changes, new plugins and testing in a real car.</string>
+    <string name="settings_donate_page">Pick how to fuel up</string>
+    <string name="settings_donate_page_a11y">Pick how to fuel up, opens in the browser</string>
+    <string name="settings_donate_no_browser">No browser found to open the page</string>
+    <string name="settings_donate_footer_start">Made with</string>
+    <string name="settings_donate_footer_end">in spare time</string>
+    <string name="settings_donate_footer_a11y">Made with love in spare time</string>
+    <string name="settings_about_website_url">https://println.github.io/fiezta-d1/</string>
+    <string name="settings_about_license_url" translatable="false">https://github.com/println/fiezta-d1/blob/main/LICENSE</string>
+    <string name="settings_about_website_title">Website</string>
+    <string name="settings_about_instagram_title" translatable="false">Instagram</string>
+    <string name="settings_about_instagram_handle" translatable="false">@fiezta.d1</string>
+    <string name="settings_about_instagram_url" translatable="false">https://www.instagram.com/fiezta.d1/</string>
+    <string name="settings_about_tagline">More road. Fewer limits.</string>
+    <string name="settings_about_description">Hands on the wheel, eyes on the road and freedom for your media. A driving-first app, made for people who love to drive. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Project</string>
+    <string name="settings_about_credits_category">Credits</string>
+    <string name="settings_about_license_title">License</string>
+    <string name="settings_about_license_summary" translatable="false">GNU GPL v3.0 or later</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d tracker blocked on this page</item>
+        <item quantity="other">%d trackers blocked on this page</item>
+    </plurals>
+
+
+
+
+
+
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Aggiunto ai preferiti</string>
+    <string name="car_settings_bookmark_removed">Rimosso dai preferiti</string>
+    <string name="bookmark_options">Opzioni del preferito</string>
+    <string name="bookmark_edit_name">Nome</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Pagina iniziale: %1$s</string>
+    <string name="remove_bookmark">Rimuovi sito corrente</string>
+    <string name="car_settings_bookmark_locked">Questo preferito non può essere rimosso</string>
+    <string name="car_settings_bookmark_removed_one">1 preferito rimosso</string>
+    <string name="add_bookmark">Aggiungi sito corrente</string>
+    <string name="bookmarks_search_hint">Cerca nei tuoi preferiti</string>
+    <string name="bookmarks_none_found">Nessun preferito trovato</string>
+    <string name="bookmark_delete">Elimina</string>
+    <string name="bookmark_edit">Modifica</string>
+    <string name="car_settings_bookmarks_removed_many">%1$d preferiti rimossi</string>
+    <string name="car_settings_jump_to_letter">Vai alla lettera</string>
+    <string name="bookmark_move_up">Sposta su</string>
+    <string name="home">Home</string>
+    <string name="bookmark_move_down">Sposta giù</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Modifica preferito</string>
+    <string name="bookmarks">Preferiti</string>
+    <string name="webview_back">Indietro</string>
+</resources>

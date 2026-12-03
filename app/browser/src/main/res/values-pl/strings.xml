@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_settings_bookmark_added">Dodano do zakładek</string>
+    <string name="car_settings_bookmark_removed">Usunięto z zakładek</string>
+    <string name="bookmark_options">Opcje zakładki</string>
+    <string name="bookmark_edit_name">Nazwa</string>
+    <string name="bookmark_edit_url">URL</string>
+    <string name="car_settings_home_set">Strona główna: %1$s</string>
+    <string name="remove_bookmark">Usuń bieżącą stronę</string>
+    <string name="car_settings_bookmark_locked">Tej zakładki nie można usunąć</string>
+    <string name="car_settings_bookmark_removed_one">Usunięto 1 zakładkę</string>
+    <string name="add_bookmark">Dodaj bieżącą stronę</string>
+    <string name="bookmarks_search_hint">Szukaj w zakładkach</string>
+    <string name="bookmarks_none_found">Nie znaleziono zakładek</string>
+    <string name="bookmark_delete">Usuń</string>
+    <string name="bookmark_edit">Edytuj</string>
+    <string name="car_settings_bookmarks_removed_many">Usunięto zakładki: %1$d</string>
+    <string name="car_settings_jump_to_letter">Przejdź do litery</string>
+    <string name="bookmark_move_up">Przenieś w górę</string>
+    <string name="home">Strona główna</string>
+    <string name="bookmark_move_down">Przenieś w dół</string>
+    <string name="car_settings_jump_label">A–Z</string>
+    <string name="bookmark_edit_title">Edytuj zakładkę</string>
+    <string name="bookmarks">Zakładki</string>
+    <string name="webview_back">Wstecz</string>
+</resources>

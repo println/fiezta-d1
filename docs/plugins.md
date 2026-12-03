@@ -5,13 +5,13 @@ Referência para quem escreve um plugin do Fiezta D1. Histórico da decisão:
 
 ## O que é um plugin
 
-Uma pasta em `app/fiezta/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
+Uma pasta em `app/app/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
 `filesDir/plugins/<id>/` no aparelho (plugin instalado pelo usuário), contendo um
 `manifest.json` e os scripts que ele referencia. A URL da página decide qual plugin (e qual
 script dentro dele) roda — não há detecção de site por outro meio.
 
 ```
-app/fiezta/src/main/assets/plugins/youtube/
+app/app/src/main/assets/plugins/youtube/
   manifest.json
   watch.events.js
   shorts.events.js
@@ -57,7 +57,6 @@ Nomes de script são relativos à pasta do plugin: sem `/` inicial, sem `..`, se
 | `version` | int | ≥ 1 |
 | `rules` | lista | ≥ 1 regra |
 | `fallback` | bool? | `false`. Só em plugin padrão. Marca o plugin de fallback: não pode ser desativado nem removido, e é mantido sempre **no fim** da pilha, para não passar na frente dos plugins de site |
-| `microphone` | bool? | `false`. Só em plugin padrão. As páginas que casam com alguma regra do plugin usam o microfone sem perguntar; os outros sites perguntam |
 | `voice` | objeto? | ausente. Candidata o plugin a ouvinte de voz do carro; exatamente um de `resource` ou `search` (`id` de um motor em `assets/search/`) |
 | `voice.resource` | string? | caminho de busca do site, começando por `/` e com um `{searchTerms}`. O domínio vem das regras `match` do plugin, que têm de convergir para um só |
 | `voice.script` | string? | script que o app injeta no documento que ele abriu para a busca por voz; exige `resource`. É o plugin que decide o que fazer ao chegar |
@@ -421,9 +420,9 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 
 | O quê | Onde |
 |---|---|
-| plugins padrão | `app/fiezta/src/main/assets/plugins/<id>/` |
-| runtime | `app/fiezta/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
-| ordem de primeiro contato dos padrão | `app/fiezta/src/main/assets/plugins/defaults.json` |
+| plugins padrão | `app/app/src/main/assets/plugins/<id>/` |
+| runtime | `app/app/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
+| ordem de primeiro contato dos padrão | `app/app/src/main/assets/plugins/defaults.json` |
 | plugins instalados | `filesDir/plugins/<id>/` |
 | índice dos instalados | `filesDir/plugins/index.json` |
 | pilha de ativação | preferências `pref_plugin_activation_order`, `pref_plugin_seen_defaults`,
@@ -434,7 +433,7 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 - `support/plugins/` — lib autocontida, em subpacotes (`contract`, `model`, `manifest`,
   `archive`, `activation`, `injection`, `voice`; ver o README dela): o modelo puro
   (`PluginManifest`, `UrlMatch`, `PluginResolver`, `PluginActivationStack`,
-  `PluginManifestValidator`, ...), com testes JUnit em `app/fiezta/src/test/.../support/plugins/`, o
+  `PluginManifestValidator`, ...), no módulo `:plugins`, com testes JUnit em `app/plugins/src/test/.../support/plugins/`, o
   `PluginManifestJson` (parse + validação), `PluginSource` (resolve a pilha, instala/remove, por
   portas), `PluginInjector` (decide o que injetar a cada evento do `WebView`) e
   `ZipPluginArchive` (extrai o pacote `.zip`).
