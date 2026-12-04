@@ -1,4 +1,5 @@
-include ':app', ':hyflex', ':daybreak', ':plugins', ':browser', ':browser-phone', ':browser-car', ':hyflex-sample', ':browser-sample'
+// include ':app'
+include ':hyflex', ':daybreak', ':plugins', ':browser', ':browser-phone', ':browser-car', ':hyflex-sample', ':browser-sample'
 project(':hyflex-sample').projectDir = file('samples/hyflex')
 project(':browser-sample').projectDir = file('samples/browser')
 rootProject.name = 'fiezta'

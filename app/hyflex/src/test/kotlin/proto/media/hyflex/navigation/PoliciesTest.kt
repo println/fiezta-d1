@@ -157,4 +157,10 @@ class WindowPolicyTest {
     fun newTabFallsBackToSameTabForNow() {
         assertEquals(WindowAction.OPEN_IN_SAME_TAB, WindowPolicy.decide(WindowMode.NEW_TAB, true))
     }
+
+    @Test
+    fun clientHintsDeclareChromeInsteadOfWebView() {
+        assertEquals("Google Chrome", UserAgentPolicy.clientHintBrand("Android WebView"))
+        assertEquals("Chromium", UserAgentPolicy.clientHintBrand("Chromium"))
+    }
 }

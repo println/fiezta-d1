@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<proto.media.fiezta.browser.car.CarSettingsPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<proto.media.fiezta.browser.car.settings.ui.CarSettingsPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/settings_panel"
     android:layout_width="340dp"
     android:layout_height="match_parent"
@@ -207,4 +207,4 @@
         </LinearLayout>
     </ScrollView>
 
-</proto.media.fiezta.browser.car.CarSettingsPanelLayout>
+</proto.media.fiezta.browser.car.settings.ui.CarSettingsPanelLayout>

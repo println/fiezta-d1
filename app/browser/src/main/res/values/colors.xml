@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="brandPrimary">#FFFA089D</color>
     <color name="brandSecondary">#FF02CCFE</color>
-    <color name="mozac_ui_icons_fill">@color/primaryText</color>
-    <color name="primaryText">#FFFCFCFC</color>
+    <color name="brandAuxPurple">#FF6825B0</color>
+    <color name="brandAuxAmber">#FFFCA056</color>
     <color name="brandBackground">#FF000913</color>
     <color name="brandBackgroundElevated">#FF0A2F4B</color>
+    <color name="primaryText">#FFFCFCFC</color>
     <color name="secondaryText">#FFC0C0C0</color>
+    <color name="mozac_ui_icons_fill">@color/primaryText</color>
     <color name="very_dark_gray">@color/brandBackground</color>
     <array name="car_favorite_monogram_palette">
         <item>@color/brandPrimary</item>
@@ -14,6 +17,4 @@
         <item>@color/brandAuxAmber</item>
         <item>@color/brandBackgroundElevated</item>
     </array>
-    <color name="brandAuxAmber">#FFFCA056</color>
-    <color name="brandPrimary">#FFFA089D</color>
 </resources>

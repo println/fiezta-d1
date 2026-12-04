@@ -1,17 +1,33 @@
 package proto.media.fiezta.browser.car
 
+import proto.media.fiezta.browser.car.phonelink.PhoneLinkNotification
+import proto.media.fiezta.browser.car.projection.CarActivityHost
+import proto.media.fiezta.browser.car.projection.CarFragment
+import proto.media.fiezta.browser.car.projection.DriverSideMirror
+import proto.media.fiezta.browser.car.prompts.ui.CarConfirmPrompt
+import proto.media.fiezta.browser.car.prompts.ui.showCarToast
+import proto.media.fiezta.browser.car.safety.ui.SafetyWarningFragment
+
 import proto.media.fiezta.browser.car.projection.CarInfo
 import proto.media.fiezta.browser.car.projection.CarScreen
+import proto.media.fiezta.browser.FieztaBrowser
 import proto.media.hyflex.HyflexBrowser
+import proto.media.hyflex.api.LoadingState
+import proto.media.hyflex.api.NavigationListener
+import proto.media.hyflex.media.fullscreen.PageCallbacks
+import proto.media.fiezta.browser.permissions.MicrophoneChoice
+import proto.media.fiezta.browser.permissions.MicrophonePrompt
 import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PlaybackVerdict
 import android.media.AudioManager
 import proto.media.fiezta.browser.car.projection.CarMicrophone
-import proto.media.fiezta.browser.BrowserSettings
-import proto.media.fiezta.browser.BrowserTab
-import proto.media.fiezta.browser.BrowserTabs
+import proto.media.fiezta.browser.settings.BrowserSettings
+import proto.media.fiezta.browser.tabs.BrowserTab
+import proto.media.fiezta.browser.tabs.BrowserTabs
+import proto.media.fiezta.browser.keys.KeyHandlerChain
+import proto.media.fiezta.browser.keys.KeyPressHandler
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -35,27 +51,24 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
-import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.RadioGroup
 import android.widget.TextView
 import android.os.SystemClock
 import android.view.ViewTreeObserver
 import com.github.zagum.speechrecognitionview.RecognitionProgressView
 import proto.media.hyflex.microphone.PageSpeechErrors
 import proto.media.hyflex.microphone.PageSpeechRecognizer
-import proto.media.fiezta.browser.SettingsStorage
-import proto.media.fiezta.browser.voice.PendingCommand
-import proto.media.fiezta.browser.voice.VoiceCommand
-import proto.media.fiezta.browser.voice.VoiceCommandRule
-import proto.media.fiezta.browser.voice.VoiceCommands
+import proto.media.fiezta.browser.settings.site.SettingsStorage
+import proto.media.fiezta.browser.car.voice.PendingCommand
+import proto.media.fiezta.browser.car.voice.VoiceCommand
+import proto.media.fiezta.browser.car.voice.VoiceCommandRule
+import proto.media.fiezta.browser.car.voice.VoiceCommands
 import proto.media.fiezta.browser.bookmarks.Bookmark
 import proto.media.fiezta.browser.bookmarks.BookmarkUtils
 import proto.media.fiezta.browser.bookmarks.SiteColorStore
@@ -63,20 +76,71 @@ import proto.media.fiezta.support.search.SearchEngine
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.navigation.HostName
 import proto.media.hyflex.HyflexChromeClient
-import proto.media.hyflex.HyflexView
 import io.realm.OrderedRealmCollectionChangeListener
 import io.realm.Realm
 import io.realm.RealmResults
 import java.util.Locale
+import proto.media.fiezta.browser.settings.car.CarBrowserSettings
+import proto.media.fiezta.browser.settings.car.ScreenSide
+import proto.media.fiezta.browser.settings.car.ToolbarPosition
+import proto.media.fiezta.browser.car.settings.CarRealtimeSettingsSync
+import proto.media.fiezta.browser.car.settings.ui.CarSettingsNavigator
+import proto.media.fiezta.browser.car.settings.ui.CarSettingsPanel
+import proto.media.fiezta.browser.car.settings.ui.CarSettingsPanelLayout
+import proto.media.fiezta.browser.car.bookmarks.ui.BookmarksScreen
+import proto.media.fiezta.browser.car.bookmarks.ui.CarFavoritesBarAdapter
+import proto.media.fiezta.browser.car.address.ui.GoToAddressScreen
+import proto.media.fiezta.browser.car.keyboard.ui.CarPageKeyboard
+import proto.media.fiezta.browser.car.menu.ui.CarMenuBubble
+import proto.media.fiezta.browser.car.menu.ui.CarQuickMenu
+import proto.media.fiezta.browser.car.voice.FinalResultRecognitionListener
+import proto.media.fiezta.browser.car.voice.ui.VoiceOverlay
+import proto.media.fiezta.browser.car.fullscreen.AutoFullscreenFailures
+import proto.media.fiezta.browser.car.fullscreen.AspectRatio
+import proto.media.fiezta.browser.car.fullscreen.FullscreenControlsPlacement.Box
+import proto.media.fiezta.browser.car.fullscreen.ui.FullscreenControls
+import proto.media.fiezta.browser.car.toolbar.CarToolbarAutoHide
+import proto.media.fiezta.browser.car.fullscreen.PlaybackAdvanceWatch
 
 abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     SafetyWarningFragment.FragmentInteractionListener, CarBrowserUi {
 
-    protected abstract val browser: HyflexBrowser
-    protected abstract val searchEngines: SearchEngineSelector
+    protected abstract val fieztaBrowser: FieztaBrowser
     protected abstract val appInfo: String
-    protected abstract fun attachBrowser(slot: HyflexView, activity: Context)
-    protected abstract fun detachBrowser()
+
+    protected val browser: HyflexBrowser get() = fieztaBrowser.hyflex
+    private val searchEngines: SearchEngineSelector get() = fieztaBrowser.searchEngines
+
+    private val pageCallbacks = object : PageCallbacks.JSCallbacks {
+        override fun onVideoElementDiscovered() = this@CarBrowserFragment.onVideoElementDiscovered()
+        override fun onFullScreenUnavailable() = this@CarBrowserFragment.onFullScreenUnavailable()
+        override fun onShowKeyboardFromJS(oldText: String) = this@CarBrowserFragment.onShowKeyboardFromJS(oldText)
+        override fun onHideKeyboardFromJS() = this@CarBrowserFragment.onHideKeyboardFromJS()
+    }
+
+    private val loadingListener = object : NavigationListener {
+        override fun onLoadingChanged(state: LoadingState) = onPageLoadingChanged(state.isLoading)
+    }
+
+    private val microphonePrompt = MicrophonePrompt { host, answer ->
+        onMicrophoneRequested(host) { allowed -> answer(if (allowed) MicrophoneChoice.ALWAYS else null) }
+    }
+
+    private fun bindToBrowser() {
+        fieztaBrowser.showIn(webViewSlot)
+        fieztaBrowser.pageCallbacks = pageCallbacks
+        fieztaBrowser.policy.microphonePrompt = microphonePrompt
+        fieztaBrowser.keyHandlers.add(keyHandlers)
+        browser.navigation.addListener(loadingListener)
+    }
+
+    private fun unbindFromBrowser() {
+        browser.navigation.removeListener(loadingListener)
+        fieztaBrowser.keyHandlers.remove(keyHandlers)
+        fieztaBrowser.policy.microphonePrompt = null
+        fieztaBrowser.pageCallbacks = null
+        fieztaBrowser.removeFromScreen()
+    }
 
     protected open val pageHost: String?
         get() = currentHost()
@@ -89,6 +153,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     protected open fun pause() = browser.media.pause()
 
     protected open fun saveState() = Unit
+
+    protected open fun onDpad(keyCode: Int): Boolean = false
 
     private val playbackAdvance = PlaybackAdvanceWatch()
     private var advanceSource: HyflexBrowser? = null
@@ -142,7 +208,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private lateinit var confirmPrompt: CarConfirmPrompt
     private var carInfo: CarInfo? = null
     private val webView: View
-        get() = webViewSlot.pageView!!
+        get() = fieztaBrowser.pageView!!
     private var webViewBound = false
     private var speechRecognizer: SpeechRecognizer? = null
     private var activeRecognitionProgressView: RecognitionProgressView? = null
@@ -159,18 +225,9 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private var currentAspectRatio: AspectRatio? = null
     private lateinit var handler: Handler
     private val sharedPrefs: SharedPreferences by lazy { context!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
-    private lateinit var cornerControls: View
-    private val cornerControlsHideRunnable = Runnable { hideCornerControls(true) }
-    private lateinit var cornerControlsHandle: View
-    private lateinit var autoFullscreenButton: CheckBox
+    private lateinit var fullscreenControls: FullscreenControls
     private var autoFullscreenRequested = false
     private var autoFullscreenFailures = AutoFullscreenFailures()
-    private var draggingCornerControls = false
-    private var dragDownRawX = 0f
-    private var dragDownRawY = 0f
-    private var dragStartLeft = 0f
-    private var dragStartTop = 0f
-    private lateinit var aspectRatioGroup: RadioGroup
     private var voiceButton: ImageButton? = null
     private lateinit var settingsPanel: CarSettingsPanelLayout
     private lateinit var settingsScreen: View
@@ -180,7 +237,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private lateinit var container: LinearLayout
     private lateinit var toolbarWrapper: View
     private lateinit var webViewContainer: View
-    private lateinit var webViewSlot: HyflexView
+    private lateinit var webViewSlot: FrameLayout
     private lateinit var rootLayout: FrameLayout
     private lateinit var menuBubble: CarMenuBubble
     private lateinit var menuBubbleView: ImageView
@@ -216,6 +273,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onAttach(context: Context?) {
         super.onAttach(context)
+        context!!.theme.applyStyle(R.style.Theme_Car, true)
         carInfo = CarInfo(context!!, object : CarInfo.Listener {
             override fun onDriverSide(side: ScreenSide) {
                 this@CarBrowserFragment.context?.let { CarBrowserSettings.setCarReportedDriverSide(it, side) }
@@ -237,7 +295,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val activityHost = context as CarActivityHost
         webViewSlot = view.findViewById(R.id.web_view_slot)
         progressBar = view.findViewById(R.id.progress_bar)
-        attachBrowser(webViewSlot, context!!)
+        bindToBrowser()
         webViewBound = true
         listenToPlaybackAdvance()
         onPageLoadingChanged(browser.navigation.loading.isLoading)
@@ -256,7 +314,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         pageKeyboard = CarPageKeyboard(
             slot = view.findViewById(R.id.page_keyboard_slot),
             browser = { browser },
-            pageView = { webViewSlot.pageView },
+            pageView = { fieztaBrowser.pageView },
             keyboard = carScreen.keyboard()
         )
 
@@ -307,35 +365,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
         val homeButton = view.findViewById<ImageButton>(R.id.home_button)
         homeButton.setOnClickListener { browser.navigation.open(BrowserSettings.getHomeUrl(context!!)) }
-        cornerControls = view.findViewById(R.id.fullscreen_corner_controls)
-        cornerControlsHandle = view.findViewById(R.id.fullscreen_controls_handle)
-        cornerControlsHandle.setOnTouchListener { _, event -> onCornerControlsHandleTouch(event) }
-
-        aspectRatioGroup = view.findViewById(R.id.aspect_ratio_group)
+        fullscreenControls = FullscreenControls(view.findViewById(R.id.fullscreen_corner_controls), fullscreenControlsHost)
         quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu)) { item -> item.command?.let(::runCommand) }
+        keyHandlers.add(quickMenu)
+        keyHandlers.add(voiceCommandKey)
         pendingCommandView = view.findViewById(R.id.car_pending_command)
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
         confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt)) { webView.requestFocus() }
-        ASPECT_RATIO_OPTIONS.forEach { (optionId, aspectRatio) ->
-            val option = view.findViewById<View>(optionId)
-            option.setOnClickListener {
-                setAspectRatio(aspectRatio)
-                keepFullscreenControlsVisible()
-            }
-            option.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
-        }
-        val exitFullscreenButton = view.findViewById<View>(R.id.exit_fullscreen_button)
-        exitFullscreenButton.setOnClickListener { browser.page.exitFullScreen() }
-        exitFullscreenButton.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
-        autoFullscreenButton = view.findViewById(R.id.auto_fullscreen_button)
-        autoFullscreenButton.setOnClickListener {
-            SettingsStorage.setAutoFullscreenEnabled(context!!, currentHost(), autoFullscreenButton.isChecked)
-            keepFullscreenControlsVisible()
-        }
-        autoFullscreenButton.setOnFocusChangeListener { _, _ -> keepFullscreenControlsVisible() }
-        (ASPECT_RATIO_OPTIONS.map { it.first } + R.id.exit_fullscreen_button + R.id.auto_fullscreen_button).forEach {
-            enlargeTopIcon(view.findViewById(it))
-        }
         val refreshButton = view.findViewById<ImageButton>(R.id.refresh_button)
         refreshButton.setOnClickListener { browser.navigation.reload() }
         val voiceButton = view.findViewById<ImageButton>(R.id.voice_button)
@@ -349,9 +385,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         webViewContainer = view.findViewById(R.id.webview_container)
         rootLayout = view.findViewById(R.id.root_layout)
         rootLayout.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            if (cornerControls.visibility == View.VISIBLE && !draggingCornerControls) {
-                resolveCornerControlsOverlap()
-            }
+            fullscreenControls.onLayoutChanged()
         }
         menuBubbleView = view.findViewById(R.id.menu_bubble)
         menuBubble = CarMenuBubble(
@@ -453,8 +487,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private fun bindWebView() {
         webView.id = R.id.web_view
         val fullScreenVideoView = view!!.findViewById<ViewGroup>(R.id.full_screen_view)
-        val videoEnabledWebChromeClient = webViewSlot.chromeClient!!
-        webViewSlot.bindVideoChrome(webViewContainer, fullScreenVideoView, ProgressBar(context))
+        val videoEnabledWebChromeClient = fieztaBrowser.chromeClient!!
+        fieztaBrowser.bindVideoChrome(webViewContainer, fullScreenVideoView, ProgressBar(context))
         videoEnabledWebChromeClient.protectedContentAllowed = {
             BrowserSettings.isProtectedContentAllowed(context!!)
         }
@@ -471,6 +505,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
             false
         }
         webView.setOnKeyListener { _, keyCode, event ->
+            if (keyHandlers.handle(event)) return@setOnKeyListener true
             if (event.action == KeyEvent.ACTION_UP) {
                 when (keyCode) {
                     KeyEvent.KEYCODE_BACK -> {
@@ -480,13 +515,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                     }
                     KeyEvent.KEYCODE_DPAD_UP -> if (browser.page.isVideoFullscreen()) {
                         showAndHideToolbarAnimation()
-                        showAndHideCornerControlsAnimation()
+                        fullscreenControls.showBriefly()
                         return@setOnKeyListener true
                     }
                 }
                 false
             } else {
-                false
+                event.action == KeyEvent.ACTION_DOWN && !browser.page.isVideoFullscreen() && onDpad(keyCode)
             }
         }
 
@@ -503,7 +538,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 }
                 carSettingsPanel.refresh()
                 if (fullscreen) {
-                    autoFullscreenButton.isChecked = isAutoFullscreenOnHere()
+                    applySelectedAspectRatio()
+                    fullscreenControls.setAutoFullscreenChecked(isAutoFullscreenOnHere())
                     if (autoFullscreenRequested) showCarToast(toolbar, getString(R.string.car_fullscreen_auto_entered))
                     autoFullscreenFailures = AutoFullscreenFailures()
                 } else {
@@ -522,12 +558,12 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 }
                 if (fullscreen) {
                     hideToolbar()
-                    hideCornerControls(false)
+                    fullscreenControls.hide(animated = false)
                     favoritesBar.visibility = View.GONE
                     refreshMenuBubbleVisibility()
                 } else {
                     showToolbar()
-                    hideCornerControls(false)
+                    fullscreenControls.hide(animated = false)
                     if (bookmarksBarEnabled) favoritesBar.visibility = View.VISIBLE
                     refreshMenuBubbleVisibility()
                 }
@@ -545,6 +581,16 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         abandonPageSpeech?.invoke()
         abandonPageSpeech = null
         return true
+    }
+
+    protected val keyHandlers = KeyHandlerChain()
+
+    private val voiceCommandKey = object : KeyPressHandler() {
+        override fun onKeyPress(keyCode: Int): Boolean {
+            if (keyCode != KeyEvent.KEYCODE_VOICE_ASSIST) return false
+            openVoiceCommand()
+            return true
+        }
     }
 
     private fun closeQuickMenu(): Boolean {
@@ -625,7 +671,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     private fun keepFullscreenControlsVisible() {
-        showAndHideCornerControlsAnimation()
+        fullscreenControls.showBriefly()
         showAndHideToolbarAnimation()
     }
 
@@ -932,24 +978,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
     }
 
-    private fun hideCornerControls(animated: Boolean) {
-        cornerControls.clearFocus()
-        if (!browser.page.isVideoFullscreen()) {
-            cornerControls.animate().cancel()
-            cornerControls.visibility = View.INVISIBLE
-            moveCornerControlsTo(cornerControlsHiddenOffset())
-        } else if (animated) {
-            cornerControls.visibility = View.VISIBLE
-            cornerControls.clearAnimation()
-            if (areCornerControlsInPlace()) {
-                val offset = cornerControlsHiddenOffset()
-                cornerControls.animate().setDuration(200).translationX(offset.x).translationY(offset.y)
-            }
-        } else {
-            moveCornerControlsTo(cornerControlsHiddenOffset())
-        }
-    }
-
     private fun showToolbar() {
         menuBubble.showMenuOpen()
         toolbar.visibility = View.VISIBLE
@@ -965,49 +993,15 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         scheduleAutoHide()
     }
 
-    private fun cornerControlsHiddenOffset(): FullscreenControlsPlacement.Offset {
-        val area = videoAreaBox()
-        if (area == null || cornerControls.height <= 0) {
-            val params = cornerControls.layoutParams as FrameLayout.LayoutParams
-            val height = if (cornerControls.height > 0) cornerControls.height else CORNER_CONTROLS_FALLBACK_HEIGHT_PX
-            return FullscreenControlsPlacement.Offset(0f, -(height + params.topMargin).toFloat())
-        }
-        return FullscreenControlsPlacement.offsetOutThroughNearestEdge(currentCornerControlsBox(), area)
-    }
-
-    private fun moveCornerControlsTo(offset: FullscreenControlsPlacement.Offset) {
-        cornerControls.translationX = offset.x
-        cornerControls.translationY = offset.y
-    }
-
-    private fun areCornerControlsInPlace(): Boolean =
-        cornerControls.translationX == 0f && cornerControls.translationY == 0f
-
-    private fun showCornerControls() {
-        if (!browser.page.isVideoFullscreen()) return
-        cornerControls.visibility = View.VISIBLE
-        cornerControls.removeCallbacks(cornerControlsHideRunnable)
-        cornerControls.clearAnimation()
-        if (!areCornerControlsInPlace()) {
-            cornerControls.animate().setDuration(200).translationX(0f).translationY(0f)
-        }
-    }
-
     private fun showAndHideToolbarAnimation() {
         toolbar.removeCallbacks(toolbarHideRunnable)
         showToolbar()
         toolbar.postDelayed(toolbarHideRunnable, 3000)
     }
 
-    private fun showAndHideCornerControlsAnimation() {
-        cornerControls.removeCallbacks(cornerControlsHideRunnable)
-        showCornerControls()
-        cornerControls.postDelayed(cornerControlsHideRunnable, CORNER_CONTROLS_AUTO_HIDE_DELAY_MILLIS)
-    }
-
     private fun onFullscreenVideoTouch(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
-            swallowingVideoTouch = !areCornerControlsInPlace()
+            swallowingVideoTouch = !fullscreenControls.isInPlace
             keepFullscreenControlsVisible()
         }
         return swallowingVideoTouch
@@ -1061,7 +1055,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
         cancelToolbarHideAnimation()
 
-        positionCornerControls(thickness)
+        placeFullscreenControls(thickness)
 
         applyAutoHideOverlay(wasToolbarShown)
         positionFavoritesBar(position)
@@ -1309,6 +1303,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         view?.viewTreeObserver?.removeOnWindowFocusChangeListener(runPendingCommandOnFocus)
         stopVoiceInput(resumeVideo = false)
         voiceButton = null
+        keyHandlers.remove(quickMenu)
+        keyHandlers.remove(voiceCommandKey)
         if (::carSettingsPanel.isInitialized) {
             carSettingsPanel.release()
         }
@@ -1329,7 +1325,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
         if (webViewBound) {
             stopListeningToPlaybackAdvance()
-            detachBrowser()
+            unbindFromBrowser()
         }
         super.onDestroyView()
         (context as CarActivityHost).removeActivityCallback(this)
@@ -1356,10 +1352,10 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         showCarToast(toolbar, getString(R.string.car_settings_fullscreen_unavailable))
     }
 
-    override fun onVideoElementDiscovered() {
-        currentAspectRatio?.let {
-            browser.page.setAspectRatio(it.name.lowercase(Locale.getDefault()))
-        }
+    override fun onVideoElementDiscovered() = applySelectedAspectRatio()
+
+    private fun applySelectedAspectRatio() {
+        currentAspectRatio?.let { browser.page.setAspectRatio(it.name.lowercase(Locale.getDefault())) }
     }
 
     override fun onShowKeyboardFromJS(oldText: String) = pageKeyboard.show(oldText)
@@ -1433,142 +1429,45 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         settingsPanel.layoutParams = params
     }
 
-    private fun positionCornerControls(toolbarThickness: Int) {
-        val savedPosition = CarBrowserSettings.getCarFullscreenControlsPosition(context!!, cornerControlsLayout())
-        if (savedPosition != null) {
-            val area = videoAreaBox()
-            if (area == null) {
-                webViewContainer.post { positionCornerControls(toolbarThickness) }
-                return
-            }
-            val (xFraction, yFraction) = savedPosition
-            applyCornerControlsBox(
-                FullscreenControlsPlacement.clampToArea(
-                    area.left + CarMenuBubblePlacement.toOffset(xFraction, area.width.toInt()),
-                    area.top + CarMenuBubblePlacement.toOffset(yFraction, area.height.toInt()),
-                    cornerControls.width.toFloat(), cornerControls.height.toFloat(), area
-                )
-            )
-            return
-        }
-        val params = cornerControls.layoutParams as FrameLayout.LayoutParams
-        val margin = resources.getDimensionPixelSize(R.dimen.car_fullscreen_menu_margin)
-        params.setMargins(margin, margin, margin, margin)
-        val reservedByToolbar = if (autoHideEnabled) 0 else toolbarThickness
-        when (toolbarPosition) {
-            ToolbarPosition.LEFT -> params.leftMargin += reservedByToolbar
-            ToolbarPosition.RIGHT -> params.rightMargin += reservedByToolbar
-            ToolbarPosition.TOP -> params.topMargin += reservedByToolbar
-            ToolbarPosition.BOTTOM -> Unit
-        }
-        params.gravity = Gravity.TOP or
-            if (toolbarPosition.settingsPanelSide(driverSide) == ScreenSide.LEFT) Gravity.START else Gravity.END
-        cornerControls.layoutParams = params
-    }
-
-    private fun onCornerControlsHandleTouch(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> startCornerControlsDrag(event)
-            MotionEvent.ACTION_MOVE -> dragCornerControlsTo(event)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> finishCornerControlsDrag()
-        }
-        return true
-    }
-
-    private fun startCornerControlsDrag(event: MotionEvent) {
-        dragDownRawX = event.rawX
-        dragDownRawY = event.rawY
-        dragStartLeft = cornerControls.left.toFloat()
-        dragStartTop = cornerControls.top.toFloat()
-        draggingCornerControls = false
-        cornerControls.removeCallbacks(cornerControlsHideRunnable)
-        toolbar.removeCallbacks(toolbarHideRunnable)
-    }
-
-    private fun dragCornerControlsTo(event: MotionEvent) {
-        val dx = event.rawX - dragDownRawX
-        val dy = event.rawY - dragDownRawY
-        val touchSlop = ViewConfiguration.get(cornerControls.context).scaledTouchSlop
-        if (!draggingCornerControls && Math.hypot(dx.toDouble(), dy.toDouble()) < touchSlop) return
-        draggingCornerControls = true
-        val area = videoAreaBox() ?: return
-        applyCornerControlsBox(
-            FullscreenControlsPlacement.clampToArea(
-                dragStartLeft + dx, dragStartTop + dy,
-                cornerControls.width.toFloat(), cornerControls.height.toFloat(), area
-            )
+    private fun placeFullscreenControls(toolbarThickness: Int) {
+        val reserved = if (autoHideEnabled) 0 else toolbarThickness
+        fullscreenControls.place(
+            defaultOnLeft = toolbarPosition.settingsPanelSide(driverSide) == ScreenSide.LEFT,
+            reservedLeft = if (toolbarPosition == ToolbarPosition.LEFT) reserved else 0,
+            reservedTop = if (toolbarPosition == ToolbarPosition.TOP) reserved else 0,
+            reservedRight = if (toolbarPosition == ToolbarPosition.RIGHT) reserved else 0
         )
     }
 
-    private fun finishCornerControlsDrag() {
-        if (draggingCornerControls) {
-            resolveCornerControlsOverlap(persistPosition = true)
+    private val fullscreenControlsHost = object : FullscreenControls.Host {
+        override val isVideoFullscreen: Boolean get() = browser.page.isVideoFullscreen()
+        override val layoutKey: String get() = "${driverSide.name}:${toolbarPosition.name}"
+        override fun videoArea(): Box? {
+            if (webViewContainer.width <= 0 || webViewContainer.height <= 0) return null
+            return boxOf(webViewContainer)
         }
-        draggingCornerControls = false
-        showAndHideToolbarAnimation()
-        cornerControls.postDelayed(cornerControlsHideRunnable, CORNER_CONTROLS_AUTO_HIDE_DELAY_MILLIS)
-    }
-
-    private fun resolveCornerControlsOverlap(persistPosition: Boolean = false) {
-        val area = videoAreaBox() ?: return
-        val resolved = FullscreenControlsPlacement.avoidOverlap(currentCornerControlsBox(), cornerControlsObstacles(), area)
-        applyCornerControlsBox(resolved)
-        if (persistPosition || CarBrowserSettings.getCarFullscreenControlsPosition(context!!, cornerControlsLayout()) != null) {
-            CarBrowserSettings.setCarFullscreenControlsPosition(
-                context!!,
-                cornerControlsLayout(),
-                CarMenuBubblePlacement.toFraction(resolved.left - area.left, area.width.toInt()),
-                CarMenuBubblePlacement.toFraction(resolved.top - area.top, area.height.toInt())
-            )
+        override fun obstacles(): List<Box> =
+            listOfNotNull(boxIfVisible(toolbarWrapper), boxIfVisible(menuBubbleView), boxIfVisible(settingsPanel), boxIfVisible(settingsScreen))
+        override fun onExit() = browser.page.exitFullScreen()
+        override fun onAutoFullscreenChanged(enabled: Boolean) = SettingsStorage.setAutoFullscreenEnabled(context!!, currentHost(), enabled)
+        override fun onAspectRatioSelected(aspectRatio: AspectRatio) = setAspectRatio(aspectRatio)
+        override fun onInteraction() = showAndHideToolbarAnimation()
+        override fun onDragStarted() {
+            toolbar.removeCallbacks(toolbarHideRunnable)
         }
+        override fun onDragFinished() = showAndHideToolbarAnimation()
     }
 
-    private fun enlargeTopIcon(button: TextView) {
-        val icon = button.compoundDrawablesRelative[1] ?: return
-        val size = resources.getDimensionPixelSize(R.dimen.car_fullscreen_menu_icon_size)
-        icon.setBounds(0, 0, size, size)
-        button.setCompoundDrawablesRelative(null, icon, null, null)
-    }
-
-    private fun cornerControlsLayout(): String = "${driverSide.name}:${toolbarPosition.name}"
-
-    private fun cornerControlsObstacles(): List<FullscreenControlsPlacement.Box> =
-        listOfNotNull(boxIfVisible(toolbarWrapper), boxIfVisible(menuBubbleView), boxIfVisible(settingsPanel), boxIfVisible(settingsScreen))
-
-    private fun boxIfVisible(view: View): FullscreenControlsPlacement.Box? {
+    private fun boxIfVisible(view: View): Box? {
         if (view.visibility != View.VISIBLE || view.width <= 0 || view.height <= 0) return null
-        return FullscreenControlsPlacement.Box(view.left.toFloat(), view.top.toFloat(), view.width.toFloat(), view.height.toFloat())
+        return boxOf(view)
     }
 
-    private fun videoAreaBox(): FullscreenControlsPlacement.Box? {
-        if (webViewContainer.width <= 0 || webViewContainer.height <= 0) return null
-        return FullscreenControlsPlacement.Box(
-            webViewContainer.left.toFloat(), webViewContainer.top.toFloat(),
-            webViewContainer.width.toFloat(), webViewContainer.height.toFloat()
-        )
-    }
-
-    private fun currentCornerControlsBox(): FullscreenControlsPlacement.Box = FullscreenControlsPlacement.Box(
-        cornerControls.left.toFloat(), cornerControls.top.toFloat(),
-        cornerControls.width.toFloat(), cornerControls.height.toFloat()
-    )
-
-    private fun applyCornerControlsBox(box: FullscreenControlsPlacement.Box) {
-        val params = cornerControls.layoutParams as FrameLayout.LayoutParams
-        val gravity = Gravity.TOP or Gravity.START
-        val left = box.left.toInt()
-        val top = box.top.toInt()
-        val unchanged = params.gravity == gravity && params.leftMargin == left && params.topMargin == top &&
-            params.rightMargin == 0 && params.bottomMargin == 0
-        if (unchanged) return
-        params.gravity = gravity
-        params.setMargins(left, top, 0, 0)
-        cornerControls.layoutParams = params
-    }
+    private fun boxOf(view: View) = Box(view.left.toFloat(), view.top.toFloat(), view.width.toFloat(), view.height.toFloat())
 
     fun setAspectRatio(aspectRatio: AspectRatio) {
         currentAspectRatio = aspectRatio
-        aspectRatioGroup.check(ASPECT_RATIO_OPTIONS.first { it.second == aspectRatio }.first)
+        fullscreenControls.check(aspectRatio)
         browser.page.setAspectRatio(aspectRatio.name.lowercase(Locale.getDefault()))
         sharedPrefs.edit().putInt(ASPECT_RATIO_KEY, aspectRatio.ordinal).apply()
     }
@@ -1583,10 +1482,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         ToolbarPosition.LEFT -> getString(R.string.car_toolbar_position_left)
         ToolbarPosition.RIGHT -> getString(R.string.car_toolbar_position_right)
         ToolbarPosition.BOTTOM -> getString(R.string.car_toolbar_position_bottom)
-    }
-
-    enum class AspectRatio {
-        CONTAIN, FILL, COVER
     }
 
     override fun onPageLoadingChanged(loading: Boolean) {
@@ -1607,13 +1502,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 showToolbar()
-                showCornerControls()
-                cornerControls.requestFocus(View.FOCUS_UP)
+                fullscreenControls.show()
+                fullscreenControls.focus()
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
-                cornerControls.clearFocus()
+                fullscreenControls.clearFocus()
                 hideToolbar()
-                hideCornerControls(true)
+                fullscreenControls.hide(animated = true)
             }
             KeyEvent.KEYCODE_DPAD_CENTER -> if (isPlaying) pause() else play()
             KeyEvent.KEYCODE_DPAD_RIGHT -> browser.media.seekBy(10)
@@ -1633,13 +1528,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         private const val VOICE_COMMAND_IDLE_CLOSE_MILLIS = 8_000L
         private const val AUTO_HIDE_IDLE_DELAY_MILLIS = 5000L
         private const val PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS = 3000L
-        private const val CORNER_CONTROLS_FALLBACK_HEIGHT_PX = 500
-        private const val CORNER_CONTROLS_AUTO_HIDE_DELAY_MILLIS = 3000L
-        private val ASPECT_RATIO_OPTIONS = listOf(
-            R.id.aspect_ratio_contain to AspectRatio.CONTAIN,
-            R.id.aspect_ratio_cover to AspectRatio.COVER,
-            R.id.aspect_ratio_fill to AspectRatio.FILL
-        )
 
         private val TOOLBAR_ORDER = intArrayOf(
             R.id.home_button,

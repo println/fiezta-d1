@@ -3,7 +3,7 @@
 
     <application>
         <activity
-            android:name="proto.media.fiezta.browser.car.PhoneLinkNotification$OpenLinkActivity"
+            android:name="proto.media.fiezta.browser.car.phonelink.PhoneLinkNotification$OpenLinkActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"

@@ -2,39 +2,50 @@ package proto.media.fiezta.browser
 
 import android.content.Context
 import android.net.Uri
-import proto.media.fiezta.support.plugins.activation.PluginSource
+import android.os.Handler
+import android.os.Looper
+import android.view.ViewGroup
+import android.view.KeyEvent
 import proto.media.fiezta.support.plugins.injection.PluginInjector
+import proto.media.fiezta.support.plugins.model.CarEvent
 import proto.media.fiezta.support.plugins.model.PluginEnv
 import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.search.SearchEngineCatalog
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.api.HyflexPolicy
+import proto.media.hyflex.HyflexView
+import proto.media.hyflex.media.fullscreen.PageCallbacks
 import proto.media.hyflex.api.HyflexProfile
-import proto.media.hyflex.api.HyflexTexts
-import proto.media.hyflex.api.HyflexTheme
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.pagescripts.DocumentStage
+import proto.media.fiezta.browser.history.BrowsingHistory
+import proto.media.fiezta.browser.keys.KeyHandlerChain
+import proto.media.fiezta.browser.keys.KeyInput
+import proto.media.fiezta.browser.plugins.AndroidPluginLog
+import proto.media.fiezta.browser.plugins.AppPlugins
+import proto.media.fiezta.browser.settings.BrowserSettings
+import proto.media.fiezta.browser.plugins.PluginHandlersBridge
+import proto.media.fiezta.browser.plugins.toPageStage
+import proto.media.fiezta.browser.search.AssetSearchEngineFiles
+import proto.media.fiezta.browser.sitedata.BrowserStorageUtils
+import proto.media.fiezta.browser.settings.site.SettingsStorage
+import proto.media.fiezta.browser.sitedata.SiteDataDefaults
 
-class FieztaBrowser(
+class FieztaBrowser private constructor(
     context: Context,
     env: PluginEnv,
     profile: HyflexProfile,
-    plugins: PluginSource,
-    val preferences: BrowserPreferences,
-    val policy: HyflexPolicy,
-    texts: HyflexTexts,
-    theme: HyflexTheme
-) {
+    val policy: FieztaBrowserPolicy
+) : HyflexView(context), KeyInput {
     private val appContext = context.applicationContext
+    private val plugins = AppPlugins.source(appContext)
 
     val searchEngines: SearchEngineSelector by lazy { SearchEngineCatalog.load(AssetSearchEngineFiles(appContext)) }
 
     val hyflex = HyflexBrowser(appContext, profile).apply {
         this.policy = this@FieztaBrowser.policy
-        this.texts = texts
-        this.theme = theme
+        theme = fieztaTheme(appContext)
         searchUrl = { query -> searchEngines.fallback.searchUrl(query) }
     }
 
@@ -49,17 +60,20 @@ class FieztaBrowser(
         },
         isOptionEnabled = { pluginId, script, option ->
             val (key, default) = plugins.effectiveOptionKey(pluginId, script, option)
-            preferences.isPluginOptionEnabled(key, default)
+            BrowserSettings.isPluginOptionEnabled(appContext, key, default)
         },
         onEventsCleared = {},
         log = AndroidPluginLog("PluginInjector")
     )
+
+    var onPluginMessage: ((String) -> Unit)? = null
 
     private var currentDocumentId = ""
     private var lastVisit = ""
 
     init {
         SiteDataDefaults.seedOnce(appContext)
+        hyflex.scripts.addBridge(PluginHandlersBridge.NAME, PluginHandlersBridge(pluginInjector) { onPluginMessage?.invoke(it) })
         hyflex.page.addListener(object : PageListener {
             override fun onDocumentStage(stage: DocumentStage, documentId: String, url: String?) {
                 currentDocumentId = documentId
@@ -76,6 +90,34 @@ class FieztaBrowser(
         })
     }
 
+    fun dispatchDpad(keyCode: Int): Boolean {
+        val event = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT -> CarEvent.NEXT_CLICK
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT -> CarEvent.PREVIOUS_CLICK
+            else -> return false
+        }
+        return pluginInjector.dispatch(event)
+    }
+
+    val keyHandlers = KeyHandlerChain()
+
+    override fun dispatchKey(event: KeyEvent) {
+        if (!keyHandlers.handle(event)) hyflex.input.dispatch(event)
+    }
+
+    var pageCallbacks: PageCallbacks.JSCallbacks? = null
+
+    fun showIn(slot: ViewGroup) {
+        (parent as? ViewGroup)?.removeView(this)
+        slot.addView(this, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        attach(hyflex, slot.context)
+    }
+
+    fun removeFromScreen() {
+        detach()
+        (parent as? ViewGroup)?.removeView(this)
+    }
+
     private fun recordVisit(url: String) {
         val visit = "$currentDocumentId $url"
         if (visit == lastVisit) return
@@ -83,11 +125,30 @@ class FieztaBrowser(
         BrowsingHistory.of(appContext).record(url, hyflex.navigation.title)
     }
 
-    private companion object {
-        const val BLANK_PAGE = "about:blank"
+    private fun forwardPageCallbacks() {
+        val main = Handler(Looper.getMainLooper())
+        fun forward(call: PageCallbacks.JSCallbacks.() -> Unit) { main.post { pageCallbacks?.call() } }
+        hyflex.scripts.addBridge(PAGE_CALLBACKS, PageCallbacks(object : PageCallbacks.JSCallbacks {
+            override fun onVideoElementDiscovered() = forward { onVideoElementDiscovered() }
+            override fun onFullScreenUnavailable() = forward { onFullScreenUnavailable() }
+            override fun onShowKeyboardFromJS(oldText: String) = forward { onShowKeyboardFromJS(oldText) }
+            override fun onHideKeyboardFromJS() = forward { onHideKeyboardFromJS() }
+        }))
     }
-}
 
-interface BrowserPreferences {
-    fun isPluginOptionEnabled(key: String, default: Boolean): Boolean
+    companion object {
+        private const val BLANK_PAGE = "about:blank"
+        private const val PAGE_CALLBACKS = "nativecallbacks"
+
+        fun createPhone(context: Context) =
+            FieztaBrowser(context, PluginEnv.PHONE, HyflexProfile.PHONE, FieztaBrowserPolicy(context.applicationContext))
+
+        fun createCar(context: Context): FieztaBrowser {
+            val appContext = context.applicationContext
+            val policy = object : FieztaBrowserPolicy(appContext) {
+                override fun initialUrl(): String = BrowserSettings.getHomeUrl(appContext)
+            }
+            return FieztaBrowser(context, PluginEnv.CAR, HyflexProfile.ANDROID_AUTO, policy).apply { forwardPageCallbacks() }
+        }
+    }
 }

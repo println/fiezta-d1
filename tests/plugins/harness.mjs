@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const assets = join(here, '..', '..', 'app', 'app', 'src', 'main', 'assets', 'plugins');
+const assets = join(here, '..', '..', 'app', 'browser', 'src', 'main', 'assets', 'plugins');
 
 export function readFixture(name) {
   return readFileSync(join(here, 'fixtures', name), 'utf8');

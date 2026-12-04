@@ -63,7 +63,7 @@
                     android:visibility="gone"
                     app:srcCompat="@drawable/ic_microphone_off_24" />
 
-                <proto.media.fiezta.browser.phone.UrlEditText
+                <proto.media.fiezta.browser.phone.address.ui.UrlEditText
                     android:id="@+id/edittext_url"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -170,7 +170,7 @@
 
             </RelativeLayout>
 
-            <proto.media.hyflex.HyflexView
+            <FrameLayout
                 android:id="@+id/web_view_slot"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />

@@ -1,6 +1,6 @@
 package proto.media.fiezta.browser.bookmarks
 import android.content.Context
-import proto.media.fiezta.browser.BrowserSettings
+import proto.media.fiezta.browser.settings.BrowserSettings
 import proto.media.hyflex.HyflexBrowser
 import io.realm.Realm
 import io.realm.RealmResults

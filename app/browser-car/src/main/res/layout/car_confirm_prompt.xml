@@ -12,14 +12,14 @@
         android:layout_width="@dimen/car_overlay_panel_width"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@drawable/car_quick_menu_background"
+        android:background="@drawable/car_fullscreen_menu_background"
         android:minHeight="@dimen/car_overlay_panel_height"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/confirm_prompt_title"
             style="@style/CarOverlayTitle"
-            android:textColor="@color/brandBackgroundElevated" />
+            android:textColor="@color/primaryText" />
 
         <LinearLayout
             android:layout_width="wrap_content"

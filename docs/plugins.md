@@ -5,13 +5,13 @@ Referência para quem escreve um plugin do Fiezta D1. Histórico da decisão:
 
 ## O que é um plugin
 
-Uma pasta em `app/app/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
+Uma pasta em `app/browser/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
 `filesDir/plugins/<id>/` no aparelho (plugin instalado pelo usuário), contendo um
 `manifest.json` e os scripts que ele referencia. A URL da página decide qual plugin (e qual
 script dentro dele) roda — não há detecção de site por outro meio.
 
 ```
-app/app/src/main/assets/plugins/youtube/
+app/browser/src/main/assets/plugins/youtube/
   manifest.json
   watch.events.js
   shorts.events.js
@@ -420,9 +420,9 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 
 | O quê | Onde |
 |---|---|
-| plugins padrão | `app/app/src/main/assets/plugins/<id>/` |
-| runtime | `app/app/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
-| ordem de primeiro contato dos padrão | `app/app/src/main/assets/plugins/defaults.json` |
+| plugins padrão | `app/browser/src/main/assets/plugins/<id>/` |
+| runtime | `app/browser/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
+| ordem de primeiro contato dos padrão | `app/browser/src/main/assets/plugins/defaults.json` |
 | plugins instalados | `filesDir/plugins/<id>/` |
 | índice dos instalados | `filesDir/plugins/index.json` |
 | pilha de ativação | preferências `pref_plugin_activation_order`, `pref_plugin_seen_defaults`,

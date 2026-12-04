@@ -214,6 +214,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     val navigation = Navigation()
     val media = Media()
     val page = Page()
+    val input = Input()
 
     init {
         AndroidAudioOutputSignal(appContext).observe(verdictObserver::onAudioOutput)
@@ -367,6 +368,16 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         fun pinToHttps(host: String?) = schemeMemory.pinToHttps(host)
     }
 
+    inner class Input internal constructor() {
+
+        fun sendKey(keyCode: Int, metaState: Int = 0) {
+            dispatch(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
+            dispatch(KeyEvent(0, 0, KeyEvent.ACTION_UP, keyCode, 0, metaState))
+        }
+
+        fun dispatch(event: KeyEvent): Boolean = webView?.dispatchKeyEvent(event) == true
+    }
+
     inner class Media internal constructor() {
 
         val playback: PlaybackSnapshot
@@ -438,8 +449,15 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             webView?.setMediaAspectRatio(mode)
         }
 
+        // Chromium only honours requestFullscreen() inside a transient user activation, and a tap
+        // on a native View never reaches the page. A key event dispatched into the WebView is an
+        // activation triggering event, unlike a synthesized touch, and activates no link. Removing
+        // the key makes the control fail silently with "Permissions check failed".
         fun requestFullScreen() {
-            webView?.requestMediaFullScreen()
+            val view = webView ?: return
+            view.requestFocus()
+            input.sendKey(KeyEvent.KEYCODE_F10)
+            view.callPage("requestFullScreen")
         }
 
         fun exitFullScreen() {

@@ -127,6 +127,7 @@ rebuilt with the road in mind.
 | Tune the car from the phone, live | **✅** | — |
 | Phone browser inspired by Firefox Focus | **✅** | — |
 | Control over each site's data | **✅** | — |
+| Browsing history by day, with search, on the phone | **✅** | — |
 | No telemetry (CarStream shipped Firebase) | **✅** | — |
 | Voice search on the app screen | **✅** | ✅ |
 | Browser on the car screen | **✅** | ✅ |

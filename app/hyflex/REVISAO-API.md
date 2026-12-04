@@ -43,6 +43,7 @@ Hoje são 50 métodos soltos na `HyflexView`. A proposta é agrupá-los em grupo
 | `browser.navigation` | `navigate`, `loadUrl` (×2), `loadData`, `loadDataWithBaseURL`, `open`, `reload`, `stopLoading`, `goBack`/`goForward`/`canGo*`, `goToHistoryEntry`, `clearHistory`, `pinToHttps`, `url`, `title`, `history`, `loading`, `session` |
 | `browser.media` | `mediaPlay`/`Pause`/`Stop`/`SeekTo`/`SeekBy`/`NextTrack`/`PreviousTrack`, `observeMedia`, `markMediaInterrupted`, `resumeMediaIfInterrupted`, `playback`, `observeCommand` |
 | `browser.page` | `enterKeyboardText`, `sendKeyboardEnter`, `scrollActiveElementIntoView`, `setAspectRatio`, `requestFullScreen`, `exitFullScreen`, `isVideoFullscreen`, `zoomBy`, `setInitialScale`, `capturePage`, `clearFormData`, `flushCookies` |
+| `browser.input` | `sendKey(keyCode, metaState)` (aperta e solta), `dispatch(KeyEvent)` (evento cru) |
 | `browser.scripts` | `add(source, runAt)` → `PageScript.remove()`, `evaluate(js)` e `addBridge(name, obj)` |
 | `HyflexView` | `attach`/`detach`, `requestFocus`, `hasFocus`, `setOnKeyListener`, `setBackgroundColor`, `bindVideoChrome`/`unbindVideoChrome`, `screenView` |
 
@@ -112,6 +113,33 @@ o que o script já fez na página atual, como o `ScriptHandler` do androidx.webk
 
 O Hyflex segue o GeckoView em motor × tela e nos eventos por assunto, o androidx.webkit e o
 CDP no handle com `remove()`, e o Chrome nos nomes do `runAt`.
+
+## Entrada de teclas: um funil só, como o Chrome
+
+`browser.input` entrega uma tecla à página pelo mesmo caminho da tecla física:
+`WebView.dispatchKeyEvent`, que no Chromium passa pelo `ImeAdapter` e vira um `KeyboardEvent`
+confiável (`isTrusted = true`, conta como ação do usuário). A tecla simulada (sample, teste,
+volante convertido pelo app) e a real do carro ou do joystick não se distinguem na página, e o
+`onKey` da tela e o gearhead do carro também a veem. Sem `WebView`, o comando não faz nada.
+
+```kotlin
+browser.input.sendKey(KeyEvent.KEYCODE_DPAD_DOWN)
+browser.input.sendKey(KeyEvent.KEYCODE_TAB, KeyEvent.META_SHIFT_ON)
+browser.input.dispatch(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+```
+
+| Quem | Injeção de tecla |
+|---|---|
+| Windows | `SendInput(INPUT[])`: código + `KEYEVENTF_KEYUP`; apertar = down + up |
+| CEF | `CefBrowserHost::SendKeyEvent(CefKeyEvent)`: tipo, código, modificadores |
+| Electron | `webContents.sendInputEvent({ type, keyCode, modifiers })` |
+| CDP / Puppeteer | `Input.dispatchKeyEvent`: entra no mesmo `RenderWidgetHost` da tecla real |
+| GeckoView | sem API: é uma `View`, a tecla entra pelo `dispatchKeyEvent` |
+
+O Hyflex segue o mesmo desenho com os tipos do Android: o código é `KeyEvent.KEYCODE_*`, os
+modificadores são o `metaState` e o evento cru é o próprio `KeyEvent`. Texto não é tecla: fica
+em `page.enterText`. O pedido de tela cheia usa `input.sendKey(KEYCODE_F10)` para ganhar a
+ativação transitória que o `requestFullscreen()` exige.
 
 ## O que o motor pergunta ao app
 

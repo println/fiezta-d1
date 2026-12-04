@@ -1,6 +1,6 @@
 package proto.media.fiezta.browser.bookmarks
 
-import proto.media.fiezta.browser.SettingsStorage
+import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.hyflex.navigation.HostName
 
 object SiteColor {

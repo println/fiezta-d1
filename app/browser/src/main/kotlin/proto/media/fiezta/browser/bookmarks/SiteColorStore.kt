@@ -3,8 +3,8 @@ package proto.media.fiezta.browser.bookmarks
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
-import proto.media.fiezta.browser.SiteDataStore
-import proto.media.fiezta.browser.SiteKey
+import proto.media.fiezta.browser.sitedata.SiteDataStore
+import proto.media.fiezta.browser.sitedata.SiteKey
 
 object SiteColorStore {
     private const val SAMPLE_SIZE = 32

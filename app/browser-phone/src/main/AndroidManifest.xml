@@ -3,22 +3,22 @@
 
     <application>
         <activity
-            android:name=".SiteStorageActivity"
+            android:name=".siteinfo.ui.SiteStorageActivity"
             android:label="@string/settings_site_storage_title"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|navigation|density"
             android:theme="@style/Theme.Settings" />
         <activity
-            android:name=".PluginsPhoneActivity"
+            android:name=".plugins.ui.PluginsPhoneActivity"
             android:label="@string/plugins_title"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|navigation|density"
             android:theme="@style/Theme.Settings" />
         <activity
-            android:name=".VoiceListenerPhoneActivity"
+            android:name=".voice.ui.VoiceListenerPhoneActivity"
             android:label="@string/voice_listener_title"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|navigation|density"
             android:theme="@style/Theme.Settings" />
         <activity
-            android:name=".PluginDetailsPhoneActivity"
+            android:name=".plugins.ui.PluginDetailsPhoneActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|navigation|density"
             android:theme="@style/Theme.Settings" />
     </application>

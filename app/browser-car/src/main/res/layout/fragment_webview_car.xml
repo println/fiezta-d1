@@ -84,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <proto.media.hyflex.HyflexView
+            <FrameLayout
                 android:id="@+id/web_view_slot"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
@@ -131,74 +131,7 @@
         android:src="@drawable/ic_menu_open"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/fullscreen_corner_controls"
-        android:tag="mirrorWithDriver"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|start"
-        android:layout_marginTop="@dimen/car_fullscreen_menu_margin"
-        android:background="@drawable/car_fullscreen_menu_background"
-        android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="6dp"
-        android:visibility="gone">
-
-        <Button
-            android:id="@+id/exit_fullscreen_button"
-            style="@style/CarFullscreenMenuOption"
-            android:drawableTop="@drawable/ic_exit_fullscreen"
-            android:text="@string/car_fullscreen_exit" />
-
-        <CheckBox
-            android:id="@+id/auto_fullscreen_button"
-            style="@style/CarFullscreenMenuOption"
-            android:layout_marginStart="10dp"
-            android:drawableTop="@drawable/ic_car_fullscreen"
-            android:text="@string/car_fullscreen_auto" />
-
-        <RadioGroup
-            android:id="@+id/aspect_ratio_group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/aspect_ratio_contain"
-                style="@style/CarFullscreenMenuOption"
-                android:drawableTop="@drawable/ic_car_aspect_contain"
-                android:text="@string/aspect_ratio_contain" />
-
-            <RadioButton
-                android:id="@+id/aspect_ratio_cover"
-                style="@style/CarFullscreenMenuOption"
-                android:drawableTop="@drawable/ic_car_aspect_cover"
-                android:text="@string/aspect_ratio_cover" />
-
-            <RadioButton
-                android:id="@+id/aspect_ratio_fill"
-                style="@style/CarFullscreenMenuOption"
-                android:drawableTop="@drawable/ic_car_aspect_fill"
-                android:text="@string/aspect_ratio_fill" />
-        </RadioGroup>
-
-        <ImageView
-            android:id="@+id/fullscreen_controls_handle"
-            android:layout_width="40dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="4dp"
-            android:clickable="false"
-            android:contentDescription="@string/car_fullscreen_drag_handle"
-            android:focusable="false"
-            android:paddingHorizontal="0dp"
-            android:paddingVertical="12dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_car_drag_handle"
-            android:tint="@color/car_fullscreen_drag_handle" />
-
-    </LinearLayout>
+    <include layout="@layout/car_fullscreen_controls" />
 
     <FrameLayout
         android:id="@+id/overlay_container"

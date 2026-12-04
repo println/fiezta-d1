@@ -1,7 +1,9 @@
 package proto.media.fiezta.browser.phone
 
-import proto.media.fiezta.browser.BrowserTab
-import proto.media.fiezta.browser.BrowserTabs
+import proto.media.fiezta.browser.phone.address.ui.UrlEditText
+
+import proto.media.fiezta.browser.tabs.BrowserTab
+import proto.media.fiezta.browser.tabs.BrowserTabs
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
@@ -28,36 +30,38 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
-import proto.media.fiezta.browser.phone.R
-import proto.media.fiezta.browser.BrowserSettings
+import proto.media.fiezta.browser.settings.BrowserSettings
 import proto.media.fiezta.browser.bookmarks.Bookmark
 import proto.media.fiezta.browser.bookmarks.BookmarksClickCallback
 import proto.media.fiezta.browser.FieztaBrowser
-import proto.media.fiezta.browser.FieztaBrowserPolicy
-import proto.media.fiezta.browser.SettingsStorage
+import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.HyflexView
 import proto.media.hyflex.navigation.HostName
 import java.util.concurrent.atomic.AtomicInteger
-import proto.media.fiezta.browser.AutocompleteUtils
-import proto.media.fiezta.browser.SearchSuggestClient
+import proto.media.fiezta.browser.search.AutocompleteUtils
+import proto.media.fiezta.browser.search.SearchSuggestClient
 import proto.media.hyflex.api.LoadingState
-import proto.media.fiezta.browser.SitePermission
+import proto.media.fiezta.browser.permissions.SitePermission
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind
+import proto.media.fiezta.browser.phone.bookmarks.ui.BookmarksFragment
+import proto.media.fiezta.browser.phone.history.ui.HistoryFragment
+import proto.media.fiezta.browser.phone.menu.ui.BrowserMenuPopup
+import proto.media.fiezta.browser.phone.menu.PhoneBrowserMenu
+import proto.media.fiezta.browser.phone.siteinfo.ui.SiteInfoPopup
+import proto.media.fiezta.browser.phone.permissions.ui.PhoneMicrophonePrompt
 
-abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
+open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFragment.Callback {
 
     private val TAG = "PhoneBrowserFragment"
-    private lateinit var fieztaBrowser: FieztaBrowser
+    protected lateinit var fieztaBrowser: FieztaBrowser
     protected lateinit var browser: HyflexBrowser
         private set
-    private lateinit var screen: HyflexView
     private val webView: View
-        get() = screen.pageView!!
+        get() = fieztaBrowser.pageView!!
     private lateinit var editText: UrlEditText
     private lateinit var progressBar: ProgressBar
     private lateinit var eraseButton: ImageButton
@@ -92,9 +96,12 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    protected abstract fun createBrowser(): FieztaBrowser
-
     protected open val menu: PhoneBrowserMenu? = null
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        context.theme.applyStyle(R.style.Theme_Browser, true)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,16 +140,15 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         SettingsStorage.registerChangeListener(requireActivity(), siteSettingsListener)
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
-        fieztaBrowser = createBrowser()
-        (fieztaBrowser.policy as? FieztaBrowserPolicy)?.microphonePrompt = PhoneMicrophonePrompt(requireActivity())
+        fieztaBrowser = FieztaBrowser.createPhone(requireActivity())
+        fieztaBrowser.policy.microphonePrompt = PhoneMicrophonePrompt(requireActivity())
         browser = fieztaBrowser.hyflex.apply { allowUniversalFileAccess = true }
         browser.navigation.addListener(browserListener)
         browser.page.addListener(browserListener)
-        screen = view.findViewById(R.id.web_view_slot)
-        screen.attach(browser, requireActivity())
+        fieztaBrowser.showIn(view.findViewById(R.id.web_view_slot))
         webView.id = R.id.web_view
-        val videoEnabledWebChromeClient = screen.chromeClient!!
-        screen.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
+        val videoEnabledWebChromeClient = fieztaBrowser.chromeClient!!
+        fieztaBrowser.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
         videoEnabledWebChromeClient.protectedContentAllowed = { BrowserSettings.isProtectedContentAllowed(requireContext()) }
         showHome()
         webView.setOnKeyListener { v, keyCode, event ->
@@ -225,7 +231,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
             hideKeyboard(editText)
             editText.clearFocus()
             val hasPage = webView.visibility == View.VISIBLE
-            BrowserMenuPopup.show(requireActivity(), overflowButton, browser, hasPage, menu, ::showBookmarksScreen)
+            BrowserMenuPopup.show(requireActivity(), overflowButton, browser, hasPage, menu, ::showBookmarksScreen, ::showHistoryScreen)
         }
         editOverlay.setOnClickListener {
             hideKeyboard(editText)
@@ -403,8 +409,8 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         super.onDestroyView()
         SettingsStorage.unregisterChangeListener(requireActivity(), siteSettingsListener)
         searchSuggestClient.shutdown()
-        screen.detach()
-        (fieztaBrowser.policy as? FieztaBrowserPolicy)?.microphonePrompt = null
+        fieztaBrowser.removeFromScreen()
+        fieztaBrowser.policy.microphonePrompt = null
         browser.destroy()
     }
 
@@ -444,24 +450,40 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
     }
 
     override fun onBookmarkFragmentClose() {
-        hideBookmarksScreen()
+        hideFullScreenPanel(BOOKMARKS_FRAGMENT_TAG)
+    }
+
+    override fun onHistoryVisitSelected(url: String) {
+        hideFullScreenPanel(HISTORY_FRAGMENT_TAG)
+        open(url)
+    }
+
+    override fun onHistoryClose() {
+        hideFullScreenPanel(HISTORY_FRAGMENT_TAG)
     }
 
     private fun showBookmarksScreen() {
+        showFullScreenPanel(BOOKMARKS_FRAGMENT_TAG) { BookmarksFragment() }
+    }
+
+    private fun showHistoryScreen() {
+        showFullScreenPanel(HISTORY_FRAGMENT_TAG) { HistoryFragment() }
+    }
+
+    private fun showFullScreenPanel(tag: String, create: () -> Fragment) {
         if (!isAdded || view == null) return
         requireView().findViewById<View>(R.id.full_screen_view).visibility = View.VISIBLE
-        val bookmarksFragment = childFragmentManager.findFragmentByTag(BOOKMARKS_FRAGMENT_TAG) as? BookmarksFragment
-            ?: BookmarksFragment()
+        val panel = childFragmentManager.findFragmentByTag(tag) ?: create()
         childFragmentManager.beginTransaction()
-            .replace(R.id.full_screen_view, bookmarksFragment, BOOKMARKS_FRAGMENT_TAG)
+            .replace(R.id.full_screen_view, panel, tag)
             .setCustomAnimations(android.R.animator.fade_in, android.R.animator.fade_out)
             .commitAllowingStateLoss()
     }
 
-    private fun hideBookmarksScreen() {
+    private fun hideFullScreenPanel(tag: String) {
         if (isAdded) {
             requireView().findViewById<View>(R.id.full_screen_view).visibility = View.GONE
-            childFragmentManager.findFragmentByTag(BOOKMARKS_FRAGMENT_TAG)?.let { oldFragment ->
+            childFragmentManager.findFragmentByTag(tag)?.let { oldFragment ->
                 childFragmentManager.beginTransaction()
                     .remove(oldFragment)
                     .setCustomAnimations(android.R.animator.fade_in, android.R.animator.fade_out)
@@ -528,6 +550,10 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
             blockedCount.incrementAndGet()
         }
 
+        override fun onIconReceived(url: String?, icon: Bitmap) {
+            currentFavicon = icon
+        }
+
         override fun onMainFrameRequested(url: String) {
             editText.setText(url)
         }
@@ -535,7 +561,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         override fun onNavigationStarted(
             transaction: NavigationTransaction, url: String, favicon: Bitmap?, isErrorDocument: Boolean
         ) {
-            currentFavicon = favicon
+            currentFavicon = null
             blockedCount.set(0)
             if (!isErrorDocument) {
                 pageHadError = false
@@ -594,6 +620,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
 
     companion object {
         private const val BOOKMARKS_FRAGMENT_TAG = "bookmarks"
+        private const val HISTORY_FRAGMENT_TAG = "history"
         private const val HOME_URL = "home_url"
         private const val PREFS = "phone_prefs"
         private const val PHONE_SUGGEST_DEBOUNCE_MILLIS = 300L

@@ -100,6 +100,7 @@ class SampleActivity : Activity() {
             "enter" -> browser.page.sendEnter()
             "aspect" -> browser.page.setAspectRatio(argument ?: "contain")
             "fullscreen" -> browser.page.requestFullScreen()
+            "key" -> browser.input.sendKey(KeyEvent.keyCodeFromString(argument ?: return))
             "addScript" -> addScript(RunAt.valueOf(argument ?: return))
             "removeScript" -> addedScripts.remove(RunAt.valueOf(argument ?: return))?.remove()
         }

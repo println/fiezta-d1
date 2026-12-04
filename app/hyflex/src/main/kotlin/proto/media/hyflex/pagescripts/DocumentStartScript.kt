@@ -1,19 +1,14 @@
 package proto.media.hyflex.pagescripts
 
 import android.webkit.WebView
-import java.lang.reflect.InvocationHandler
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 
 internal object DocumentStartScript {
 
     fun install(webView: WebView, script: String): (() -> Unit)? {
-        val boundary = WebViewProviderBoundary.of(webView, FEATURE) ?: return null
-        return runCatching {
-            val handle = boundary.call("addDocumentStartJavaScript", script, arrayOf("*")) as InvocationHandler
-            val remove = boundary.method("ScriptHandlerBoundaryInterface", "remove")
-            val removal: () -> Unit = { runCatching { handle.invoke(null, remove, null) } }
-            removal
-        }.getOrNull()
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return null
+        val handler = WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))
+        return { handler.remove() }
     }
-
-    private const val FEATURE = "DOCUMENT_START_SCRIPT:1"
 }

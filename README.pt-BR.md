@@ -127,6 +127,7 @@ reconstruído pensando na estrada.
 | Ajustar o carro pelo celular, ao vivo | **✅** | — |
 | Navegador no celular inspirado no Firefox Focus | **✅** | — |
 | Controle dos dados de cada site | **✅** | — |
+| Histórico de navegação por dia, com busca, no celular | **✅** | — |
 | Sem telemetria (o CarStream vinha com Firebase) | **✅** | — |
 | Busca por voz na tela do app | **✅** | ✅ |
 | Navegador na tela do carro | **✅** | ✅ |

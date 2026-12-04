@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
 android {
-    sourceSets { main.assets.srcDirs = ['../../app/src/main/assets'] }
     namespace "proto.media.fiezta.browser.sample"
     compileSdkVersion 36
     defaultConfig {

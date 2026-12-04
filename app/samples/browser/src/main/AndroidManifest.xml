@@ -23,7 +23,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="proto.media.fiezta.browser.phone.BrowserSettingsActivity"
+            android:name="proto.media.fiezta.browser.phone.settings.ui.BrowserSettingsActivity"
             android:theme="@style/Theme.Settings" />
         <service
             android:name=".SampleCarService"
@@ -38,5 +38,8 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="com.google.android.gms.car.application.theme"
+            android:resource="@style/Theme.Car" />
     </application>
 </manifest>

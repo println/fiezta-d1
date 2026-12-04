@@ -6,7 +6,7 @@ import android.support.car.CarConnectionCallback
 import android.support.car.CarInfoManager
 import android.support.car.hardware.CarSensorManager
 import android.util.Log
-import proto.media.fiezta.browser.car.ScreenSide
+import proto.media.fiezta.browser.settings.car.ScreenSide
 
 class CarInfo(context: Context, private val listener: Listener) {
 

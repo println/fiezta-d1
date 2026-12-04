@@ -6,7 +6,7 @@ import android.view.View
 import android.view.Window
 import android.widget.FrameLayout
 import com.google.android.apps.auto.sdk.CarActivity
-import proto.media.fiezta.browser.car.CarActivityHost
+import proto.media.fiezta.browser.car.projection.CarActivityHost
 
 class SampleCarActivity : CarActivity(), CarActivityHost {
 

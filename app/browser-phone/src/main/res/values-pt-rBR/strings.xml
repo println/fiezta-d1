@@ -49,6 +49,14 @@
         <item quantity="other">rastreadores bloqueados nesta página</item>
     </plurals>
     <string name="browser_open_in">Abrir em…</string>
+    <string name="browser_history">Histórico</string>
+    <string name="browser_history_empty">Nenhuma página visitada ainda</string>
+    <string name="browser_history_search_hint">Pesquisar no histórico</string>
+    <string name="browser_history_clear">Excluir histórico…</string>
+    <string name="browser_history_clear_question">Excluir todo o histórico?</string>
+    <string name="browser_history_remove">Remover do histórico</string>
+    <string name="browser_history_today">Hoje - %1$s</string>
+    <string name="browser_history_yesterday">Ontem - %1$s</string>
     <string name="browser_blocked_count_label_zero">Nenhum rastreador bloqueado nesta página</string>
     <string name="storage_no_preferences">Nenhuma preferência salva</string>
     <string name="storage_no_data">sem dados</string>
