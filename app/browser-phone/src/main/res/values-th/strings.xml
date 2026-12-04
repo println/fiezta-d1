@@ -85,8 +85,6 @@
     <string name="settings_restore_last_url_summary">ใช้กับหน้าจอรถเท่านั้น: กลับไปยังหน้าล่าสุดแทนหน้าแรก บนโทรศัพท์หน้าจอเริ่มต้นจะว่างเปล่าเสมอ</string>
     <string name="settings_protected_content_title">อนุญาตเนื้อหาที่มีการป้องกัน (DRM)</string>
     <string name="settings_protected_content_summary">จำเป็นสำหรับบริการสตรีมมิง อาจไม่ทำงานบนหน้าจอที่ฉายภาพ</string>
-    <string name="settings_strip_wv_ua_title">ซ่อนว่านี่คือ WebView</string>
-    <string name="settings_strip_wv_ua_summary">ต้องเริ่มแอปใหม่จึงจะมีผล บางบริการปฏิเสธ WebView อาจทำให้เลย์เอาต์ของเว็บไซต์อื่นเปลี่ยนไป</string>
     <string name="settings_car_disable_notifications_title">ปิดการแจ้งเตือน</string>
     <string name="settings_car_disable_notifications_summary">ปิดการแจ้งเตือนแบบป๊อปอัปใน Android Auto</string>
     <string name="settings_zoom_title">การซูมหน้าเว็บ</string>

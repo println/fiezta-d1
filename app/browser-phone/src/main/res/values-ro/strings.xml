@@ -87,8 +87,6 @@
     <string name="settings_restore_last_url_summary">Se aplică doar ecranului mașinii: revine la ultima pagină în loc de pagina de pornire. Pe telefon, ecranul de pornire începe întotdeauna gol.</string>
     <string name="settings_protected_content_title">Permite conținutul protejat (DRM)</string>
     <string name="settings_protected_content_summary">Necesar pentru serviciile de streaming. S-ar putea să nu funcționeze pe ecranul proiectat.</string>
-    <string name="settings_strip_wv_ua_title">Ascunde faptul că este un WebView</string>
-    <string name="settings_strip_wv_ua_summary">Necesită repornirea aplicației pentru a avea efect. Unele servicii resping WebView-urile. Poate schimba aspectul altor site-uri.</string>
     <string name="settings_car_disable_notifications_title">Dezactivează notificările</string>
     <string name="settings_car_disable_notifications_summary">Dezactivează notificările pop-up din Android Auto</string>
     <string name="settings_zoom_title">Zoomul paginii</string>

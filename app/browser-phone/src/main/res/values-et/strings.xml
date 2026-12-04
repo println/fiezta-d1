@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Kehtib ainult auto ekraanile: naaseb avalehe asemel viimasele lehele. Telefonis algab avakuva alati tühjalt.</string>
     <string name="settings_protected_content_title">Luba kaitstud sisu (DRM)</string>
     <string name="settings_protected_content_summary">Vajalik voogedastusteenuste jaoks. Ei pruugi projitseeritud ekraanil töötada.</string>
-    <string name="settings_strip_wv_ua_title">Peida, et tegemist on WebView\'ga</string>
-    <string name="settings_strip_wv_ua_summary">Jõustumiseks tuleb rakendus taaskäivitada. Mõned teenused keelduvad WebView\'dest. Võib muuta teiste saitide paigutust.</string>
     <string name="settings_car_disable_notifications_title">Keela teavitused</string>
     <string name="settings_car_disable_notifications_summary">Keelab hüpikteavitused Android Autos</string>
     <string name="settings_zoom_title">Lehe suurendus</string>

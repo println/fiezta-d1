@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Gilt nur für den Fahrzeugbildschirm: kehrt zur letzten Seite statt zur Startseite zurück. Auf dem Telefon startet der Startbildschirm immer leer.</string>
     <string name="settings_protected_content_title">Geschützte Inhalte zulassen (DRM)</string>
     <string name="settings_protected_content_summary">Nötig für Streamingdienste. Funktioniert auf dem projizierten Bildschirm möglicherweise nicht.</string>
-    <string name="settings_strip_wv_ua_title">Verbergen, dass dies ein WebView ist</string>
-    <string name="settings_strip_wv_ua_summary">Wird erst nach einem Neustart der App wirksam. Manche Dienste lehnen WebViews ab. Kann das Layout anderer Seiten verändern.</string>
     <string name="settings_car_disable_notifications_title">Benachrichtigungen deaktivieren</string>
     <string name="settings_car_disable_notifications_summary">Deaktiviert eingeblendete Benachrichtigungen in Android Auto</string>
     <string name="settings_zoom_title">Seitenzoom</string>

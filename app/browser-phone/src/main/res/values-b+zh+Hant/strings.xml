@@ -85,8 +85,6 @@
     <string name="settings_restore_last_url_summary">僅適用於車機螢幕：回到最後一個頁面而非首頁。在手機上，起始畫面一律是空白的。</string>
     <string name="settings_protected_content_title">允許受保護的內容（DRM）</string>
     <string name="settings_protected_content_summary">串流服務所需。在投影畫面上可能無法運作。</string>
-    <string name="settings_strip_wv_ua_title">隱藏這是 WebView 的事實</string>
-    <string name="settings_strip_wv_ua_summary">需要重新啟動應用程式才會生效。部分服務會拒絕 WebView。可能改變其他網站的版面。</string>
     <string name="settings_car_disable_notifications_title">關閉通知</string>
     <string name="settings_car_disable_notifications_summary">關閉 Android Auto 的彈出式通知</string>
     <string name="settings_zoom_title">頁面縮放</string>

@@ -7,7 +7,6 @@ object BrowserSettings {
     const val KEY_AD_BLOCK = "pref_ad_block"
     const val KEY_THIRD_PARTY_COOKIES = "pref_third_party_cookies"
     const val KEY_PROTECTED_CONTENT = "pref_protected_content"
-    const val KEY_STRIP_WV_UA = "pref_strip_wv_user_agent"
     const val KEY_SEARCH_SUGGESTIONS = "pref_search_suggestions"
     const val KEY_HOME_URL = "pref_home_url"
     const val DEFAULT_HOME_URL = "https://m.youtube.com"
@@ -21,8 +20,6 @@ object BrowserSettings {
     fun isThirdPartyCookiesAllowed(context: Context): Boolean = prefs(context).getBoolean(KEY_THIRD_PARTY_COOKIES, true)
 
     fun isProtectedContentAllowed(context: Context): Boolean = prefs(context).getBoolean(KEY_PROTECTED_CONTENT, true)
-
-    fun isStripWebViewUserAgent(context: Context): Boolean = prefs(context).getBoolean(KEY_STRIP_WV_UA, false)
 
     fun isSearchSuggestionsEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SEARCH_SUGGESTIONS, true)
 

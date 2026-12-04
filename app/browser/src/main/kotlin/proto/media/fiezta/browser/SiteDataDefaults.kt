@@ -12,7 +12,7 @@ object SiteDataDefaults {
         if (BrowserSettings.areSiteDataDefaultsSeeded(context)) return
         val defaults = JSONObject(context.assets.open(ASSET).bufferedReader().use { it.readText() })
         val hosts = defaults.getJSONArray(MICROPHONE)
-        for (i in 0 until hosts.length()) SettingsStorage.allowMicrophone(context, hosts.getString(i))
+        for (i in 0 until hosts.length()) SettingsStorage.setMicrophonePermission(context, hosts.getString(i), SitePermission.ALLOWED)
         BrowserSettings.markSiteDataDefaultsSeeded(context)
     }
 }

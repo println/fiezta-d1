@@ -6,32 +6,26 @@ import okhttp3.HttpUrl
 
 object SettingsStorage {
 
-    @JvmStatic
     fun getDesktopOverride(context: Context?, host: String?): Boolean? {
         return get(context, SiteKey.DESKTOP, host)
     }
 
-    @JvmStatic
     fun setDesktopOverride(context: Context, host: String?, enabled: Boolean) {
         set(context, SiteKey.DESKTOP, host, enabled)
     }
 
-    @JvmStatic
     fun getAdBlockOverride(context: Context?, host: String?): Boolean? {
         return get(context, SiteKey.AD_BLOCK, host)
     }
 
-    @JvmStatic
     fun setAdBlockOverride(context: Context, host: String?, enabled: Boolean) {
         set(context, SiteKey.AD_BLOCK, host, enabled)
     }
 
-    @JvmStatic
     fun isDesktopEnabledForHost(context: Context?, host: String?): Boolean {
         return getDesktopOverride(context, host) ?: false
     }
 
-    @JvmStatic
     fun isAdBlockEnabledForHost(context: Context, host: String?): Boolean {
         return getAdBlockOverride(context, host) ?: BrowserSettings.isAdBlockEnabled(context)
     }
@@ -46,20 +40,23 @@ object SettingsStorage {
         else SiteDataStore.remove(context, domain, SiteKey.AUTO_FULLSCREEN)
     }
 
-    fun isMicrophoneAllowedForHost(context: Context, host: String?): Boolean {
-        return get(context, SiteKey.MICROPHONE, host) ?: false
+    fun microphonePermission(context: Context, host: String?): SitePermission =
+        when (get(context, SiteKey.MICROPHONE, host)) {
+            true -> SitePermission.ALLOWED
+            false -> SitePermission.DENIED
+            null -> SitePermission.ASK
+        }
+
+    fun setMicrophonePermission(context: Context, host: String?, permission: SitePermission) {
+        val domain = domainKey(host) ?: return
+        if (permission == SitePermission.ASK) SiteDataStore.remove(context, domain, SiteKey.MICROPHONE)
+        else SiteDataStore.putBoolean(context, domain, SiteKey.MICROPHONE, permission == SitePermission.ALLOWED)
     }
 
-    fun allowMicrophone(context: Context, host: String?) {
-        set(context, SiteKey.MICROPHONE, host, true)
-    }
-
-    @JvmStatic
     fun registerChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         SiteDataStore.registerChangeListener(context, listener)
     }
 
-    @JvmStatic
     fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         SiteDataStore.unregisterChangeListener(context, listener)
     }

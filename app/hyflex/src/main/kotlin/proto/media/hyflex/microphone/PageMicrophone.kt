@@ -1,34 +1,23 @@
 package proto.media.hyflex.microphone
 
-import android.app.AlertDialog
 import android.content.Context
 import proto.media.hyflex.api.HyflexPolicy
-import proto.media.hyflex.api.HyflexTexts
 import proto.media.hyflex.scripts.PageScripts
 
 internal class PageMicrophone(
     appContext: Context,
     private val policy: () -> HyflexPolicy,
-    private val texts: () -> HyflexTexts,
     private val scripts: PageScripts,
     private val pageUrl: () -> String?,
     private val currentDocumentId: () -> String
 ) {
 
-    var screenContext: Context? = null
-
     private val systemSpeech by lazy { SystemPageSpeechRecognizer(appContext) }
     private var activeSpeech: PageSpeechRecognizer? = null
 
     fun request(answer: (Boolean) -> Unit) {
-        when (val decision = MicrophonePolicy.decide(pageUrl(), { url -> policy().microphoneAllowed(url) })) {
-            MicrophoneDecision.Deny -> answer(false)
-            MicrophoneDecision.Allow -> answer(true)
-            is MicrophoneDecision.Ask -> ask(decision.host) { allowed ->
-                if (allowed) policy().rememberMicrophoneAllowed(decision.host)
-                answer(allowed)
-            }
-        }
+        val host = MicrophonePolicy.requestingHost(pageUrl()) ?: return answer(false)
+        policy().requestMicrophone(host, answer)
     }
 
     fun startSpeech(language: String) {
@@ -49,17 +38,5 @@ internal class PageMicrophone(
     fun stopSpeech() {
         activeSpeech?.stop()
         activeSpeech = null
-    }
-
-    private fun ask(site: String, answer: (Boolean) -> Unit) {
-        if (policy().askMicrophone(site, answer)) return
-        val context = screenContext ?: return answer(false)
-        var allowed = false
-        AlertDialog.Builder(context)
-            .setMessage(texts().microphoneQuestion(site))
-            .setNegativeButton(texts().cancelLabel(), null)
-            .setPositiveButton(texts().allowLabel()) { _, _ -> allowed = true }
-            .setOnDismissListener { answer(allowed) }
-            .show()
     }
 }

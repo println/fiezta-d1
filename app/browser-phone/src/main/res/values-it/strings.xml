@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Vale solo per lo schermo dell\'auto: torna all\'ultima pagina invece che alla pagina iniziale. Sul telefono la schermata iniziale parte sempre vuota.</string>
     <string name="settings_protected_content_title">Consenti i contenuti protetti (DRM)</string>
     <string name="settings_protected_content_summary">Necessario per i servizi di streaming. Potrebbe non funzionare sullo schermo proiettato.</string>
-    <string name="settings_strip_wv_ua_title">Nascondi che si tratta di un WebView</string>
-    <string name="settings_strip_wv_ua_summary">Richiede il riavvio dell\'app per avere effetto. Alcuni servizi rifiutano i WebView. Può cambiare l\'impaginazione di altri siti.</string>
     <string name="settings_car_disable_notifications_title">Disattiva le notifiche</string>
     <string name="settings_car_disable_notifications_summary">Disattiva le notifiche in evidenza in Android Auto</string>
     <string name="settings_zoom_title">Zoom della pagina</string>

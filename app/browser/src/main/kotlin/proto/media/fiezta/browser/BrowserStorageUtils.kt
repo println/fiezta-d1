@@ -10,7 +10,6 @@ object BrowserStorageUtils {
     private const val PREFS = "site_storage"
     private const val KEY_HOSTS = "visited_hosts"
 
-    @JvmStatic
     fun recordHost(context: Context?, url: String?) {
         if (context == null || url == null) {
             return
@@ -31,7 +30,6 @@ object BrowserStorageUtils {
         prefs(context).edit().putStringSet(KEY_HOSTS, updated).apply()
     }
 
-    @JvmStatic
     fun getRecordedHosts(context: Context?): MutableSet<String> {
         if (context == null) {
             return mutableSetOf()
@@ -40,7 +38,6 @@ object BrowserStorageUtils {
         return stored?.toMutableSet() ?: mutableSetOf()
     }
 
-    @JvmStatic
     fun forgetHost(context: Context?, host: String?) {
         if (context == null || host == null) {
             return
@@ -52,7 +49,6 @@ object BrowserStorageUtils {
         prefs(context).edit().putStringSet(KEY_HOSTS, hosts).apply()
     }
 
-    @JvmStatic
     fun forgetAllHosts(context: Context?) {
         if (context == null) {
             return
@@ -60,7 +56,6 @@ object BrowserStorageUtils {
         prefs(context).edit().remove(KEY_HOSTS).apply()
     }
 
-    @JvmStatic
     fun countCookies(host: String?): Int {
         if (host == null) {
             return 0
@@ -78,7 +73,6 @@ object BrowserStorageUtils {
     }
 
     // setCookie(url, value) is asynchronous; only the callback overload says when the removal landed.
-    @JvmStatic
     fun clearCookiesForHost(host: String?, onComplete: Runnable?) {
         if (host == null) {
             runOnComplete(onComplete)
@@ -116,8 +110,9 @@ object BrowserStorageUtils {
         for (entry in toExpire) {
             val url = entry[0]
             val name = entry[1]
-            cm.setCookie(url, "$name=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/", onWritten)
-            cm.setCookie(url, "$name=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Domain=.$host", onWritten)
+            val secure = if (url.startsWith("https://")) "; Secure" else ""
+            cm.setCookie(url, "$name=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/$secure", onWritten)
+            cm.setCookie(url, "$name=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Domain=.$host$secure", onWritten)
         }
     }
 

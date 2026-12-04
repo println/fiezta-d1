@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Geldt alleen voor het autoscherm: keert terug naar de laatste pagina in plaats van naar de startpagina. Op de telefoon begint het startscherm altijd leeg.</string>
     <string name="settings_protected_content_title">Beveiligde inhoud toestaan (DRM)</string>
     <string name="settings_protected_content_summary">Nodig voor streamingdiensten. Werkt mogelijk niet op het geprojecteerde scherm.</string>
-    <string name="settings_strip_wv_ua_title">Verbergen dat dit een WebView is</string>
-    <string name="settings_strip_wv_ua_summary">Werkt pas na het opnieuw starten van de app. Sommige diensten weigeren WebViews. Kan de opmaak van andere sites veranderen.</string>
     <string name="settings_car_disable_notifications_title">Meldingen uitschakelen</string>
     <string name="settings_car_disable_notifications_summary">Schakelt pop-upmeldingen in Android Auto uit</string>
     <string name="settings_zoom_title">Paginazoom</string>

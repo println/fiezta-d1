@@ -23,7 +23,7 @@ class FieztaBrowser(
     profile: HyflexProfile,
     plugins: PluginSource,
     val preferences: BrowserPreferences,
-    policy: HyflexPolicy,
+    val policy: HyflexPolicy,
     texts: HyflexTexts,
     theme: HyflexTheme
 ) {
@@ -32,7 +32,7 @@ class FieztaBrowser(
     val searchEngines: SearchEngineSelector by lazy { SearchEngineCatalog.load(AssetSearchEngineFiles(appContext)) }
 
     val hyflex = HyflexBrowser(appContext, profile).apply {
-        this.policy = policy
+        this.policy = this@FieztaBrowser.policy
         this.texts = texts
         this.theme = theme
         searchUrl = { query -> searchEngines.fallback.searchUrl(query) }

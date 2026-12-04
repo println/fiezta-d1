@@ -33,6 +33,7 @@ import proto.media.fiezta.browser.BrowserSettings
 import proto.media.fiezta.browser.bookmarks.Bookmark
 import proto.media.fiezta.browser.bookmarks.BookmarksClickCallback
 import proto.media.fiezta.browser.FieztaBrowser
+import proto.media.fiezta.browser.FieztaBrowserPolicy
 import proto.media.fiezta.browser.SettingsStorage
 import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
@@ -41,6 +42,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.browser.AutocompleteUtils
 import proto.media.fiezta.browser.SearchSuggestClient
 import proto.media.hyflex.api.LoadingState
+import proto.media.fiezta.browser.SitePermission
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.navigation.NavigationFailure
@@ -60,6 +62,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
     private lateinit var progressBar: ProgressBar
     private lateinit var eraseButton: ImageButton
     private lateinit var shieldView: ImageView
+    private lateinit var microphoneView: ImageView
     private lateinit var clearButton: ImageButton
     private lateinit var castButton: ImageButton
     private lateinit var overflowButton: ImageButton
@@ -67,6 +70,10 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
     private lateinit var editOverlay: View
 
     private var barHasPage = false
+
+    private var pageIconsShown = false
+
+    private val siteSettingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> updateMicrophoneIcon() }
 
     private var currentFavicon: Bitmap? = null
 
@@ -107,6 +114,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         editText = view.findViewById(R.id.edittext_url)
         eraseButton = view.findViewById(R.id.btn_erase)
         shieldView = view.findViewById(R.id.img_shield)
+        microphoneView = view.findViewById(R.id.img_microphone)
         clearButton = view.findViewById(R.id.btn_clear)
         castButton = view.findViewById(R.id.btn_send_to_car)
         overflowButton = view.findViewById(R.id.btn_overflow)
@@ -122,9 +130,11 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         suggestionFillButtons = Array(suggestionRows.size) { i -> suggestionRows[i].findViewById(R.id.suggestion_fill) }
         searchSuggestClient = SearchSuggestClient("search-suggest", PHONE_SUGGEST_DEBOUNCE_MILLIS, PHONE_SUGGEST_MAX_RESULTS)
         setupBarResources()
+        SettingsStorage.registerChangeListener(requireActivity(), siteSettingsListener)
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
         fieztaBrowser = createBrowser()
+        (fieztaBrowser.policy as? FieztaBrowserPolicy)?.microphonePrompt = PhoneMicrophonePrompt(requireActivity())
         browser = fieztaBrowser.hyflex.apply { allowUniversalFileAccess = true }
         browser.navigation.addListener(browserListener)
         browser.page.addListener(browserListener)
@@ -204,11 +214,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
             editText.setText("")
             editText.requestFocus()
         }
-        shieldView.setOnClickListener {
-            SiteInfoPopup.show(requireActivity(), browser.navigation.url, currentFavicon, blockedCount.get()) {
-                updateShieldIcon()
-            }
-        }
+        listOf(shieldView, microphoneView).forEach { it.setOnClickListener { showSiteInfo() } }
         castButton.setOnClickListener {
             val url = browser.navigation.url
             if (url != null) {
@@ -306,6 +312,22 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         }
     }
 
+    private fun showSiteInfo() {
+        SiteInfoPopup.show(requireActivity(), browser.navigation.url, currentFavicon, blockedCount.get(), browser.scripts) {
+            updateShieldIcon()
+        }
+    }
+
+    private fun showPageIcons(shown: Boolean) {
+        pageIconsShown = shown
+        updateMicrophoneIcon()
+    }
+
+    private fun updateMicrophoneIcon() {
+        val denied = SettingsStorage.microphonePermission(requireActivity(), HostName.of(browser.navigation.url)) == SitePermission.DENIED
+        microphoneView.visibility = if (pageIconsShown && denied) View.VISIBLE else View.GONE
+    }
+
     private fun updateShieldIcon() = updateShieldIcon(browser.navigation.url, false)
 
     private fun updateShieldIcon(url: String?, isError: Boolean = false) {
@@ -340,6 +362,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         val iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primaryText))
         ImageViewCompat.setImageTintList(eraseButton, iconTint)
         ImageViewCompat.setImageTintList(shieldView, iconTint)
+        ImageViewCompat.setImageTintList(microphoneView, iconTint)
         ImageViewCompat.setImageTintList(clearButton, iconTint)
         ImageViewCompat.setImageTintList(castButton, iconTint)
         ImageViewCompat.setImageTintList(overflowButton, iconTint)
@@ -351,6 +374,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
         eraseButton.visibility = visibility
         shieldView.visibility = visibility
         castButton.visibility = visibility
+        showPageIcons(hasPage)
     }
 
     private fun setEditModeActive(editing: Boolean) {
@@ -361,11 +385,13 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
             eraseButton.visibility = View.GONE
             shieldView.visibility = View.GONE
             castButton.visibility = View.GONE
+            showPageIcons(false)
         } else {
             val visibility = if (barHasPage) View.VISIBLE else View.GONE
             eraseButton.visibility = visibility
             shieldView.visibility = visibility
             castButton.visibility = visibility
+            showPageIcons(barHasPage)
         }
         clearButton.setBackgroundResource(if (editing) R.drawable.clear_button_circle_background else 0)
         if (!editing) {
@@ -375,8 +401,10 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        SettingsStorage.unregisterChangeListener(requireActivity(), siteSettingsListener)
         searchSuggestClient.shutdown()
         screen.detach()
+        (fieztaBrowser.policy as? FieztaBrowserPolicy)?.microphonePrompt = null
         browser.destroy()
     }
 
@@ -533,6 +561,7 @@ abstract class PhoneBrowserFragment : Fragment(), BookmarksClickCallback {
             if ("about:blank" == url || editText.hasFocus()) return
             editText.setText(url)
             updateShieldIcon(url, pageHadError)
+            updateMicrophoneIcon()
         }
 
         override fun onNavigationFailed(transaction: NavigationTransaction, failure: NavigationFailure) {

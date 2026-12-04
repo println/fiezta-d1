@@ -48,7 +48,7 @@ class NavigationFailureTest {
 
 class UserAgentPolicyTest {
 
-    private val default = "Mozilla/5.0 (Linux; Android 14; Pixel; wv) AppleWebKit Chrome/120"
+    private val default = "Mozilla/5.0 (Linux; Android 14; Pixel; wv) AppleWebKit Version/4.0 Chrome/120"
 
     @Test
     fun desktopWinsOverEverything() {
@@ -56,8 +56,8 @@ class UserAgentPolicyTest {
     }
 
     @Test
-    fun mobileStripsTheWebViewMarkerWhenAsked() {
-        assertFalse("; wv" in UserAgentPolicy.userAgentFor(false, true, default))
+    fun mobileStripsTheWebViewMarkersWhenAsked() {
+        assertEquals("Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit Chrome/120", UserAgentPolicy.userAgentFor(false, true, default))
     }
 
     @Test

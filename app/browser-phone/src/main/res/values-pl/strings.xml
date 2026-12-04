@@ -88,8 +88,6 @@
     <string name="settings_restore_last_url_summary">Dotyczy tylko ekranu samochodu: wraca do ostatniej strony zamiast do strony głównej. W telefonie ekran startowy zawsze zaczyna się pusty.</string>
     <string name="settings_protected_content_title">Zezwalaj na treści chronione (DRM)</string>
     <string name="settings_protected_content_summary">Potrzebne dla serwisów streamingowych. Może nie działać na wyświetlanym ekranie samochodu.</string>
-    <string name="settings_strip_wv_ua_title">Ukryj, że to WebView</string>
-    <string name="settings_strip_wv_ua_summary">Wymaga ponownego uruchomienia aplikacji. Niektóre serwisy odrzucają WebView. Może zmienić układ innych stron.</string>
     <string name="settings_car_disable_notifications_title">Wyłącz powiadomienia</string>
     <string name="settings_car_disable_notifications_summary">Wyłącza powiadomienia wyskakujące w Android Auto</string>
     <string name="settings_zoom_title">Powiększenie strony</string>

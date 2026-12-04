@@ -54,6 +54,15 @@
                     android:visibility="gone"
                     app:srcCompat="@drawable/mozac_ic_shield" />
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/img_microphone"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@string/browser_microphone_denied"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_microphone_off_24" />
+
                 <proto.media.fiezta.browser.phone.UrlEditText
                     android:id="@+id/edittext_url"
                     android:layout_width="0dp"

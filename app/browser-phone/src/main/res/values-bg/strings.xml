@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Важи само за екрана на автомобила: връща последната страница вместо началната. На телефона началният екран винаги започва празен.</string>
     <string name="settings_protected_content_title">Разрешаване на защитено съдържание (DRM)</string>
     <string name="settings_protected_content_summary">Нужно за стрийминг услугите. Може да не работи на проектирания екран.</string>
-    <string name="settings_strip_wv_ua_title">Скриване, че това е WebView</string>
-    <string name="settings_strip_wv_ua_summary">Влиза в сила след рестартиране на приложението. Някои услуги отказват WebView. Може да промени оформлението на други сайтове.</string>
     <string name="settings_car_disable_notifications_title">Изключване на известията</string>
     <string name="settings_car_disable_notifications_summary">Изключва изскачащите известия в Android Auto</string>
     <string name="settings_zoom_title">Мащаб на страницата</string>

@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Yalnızca araç ekranı için geçerlidir: ana sayfa yerine son sayfaya döner. Telefonda başlangıç ekranı her zaman boş açılır.</string>
     <string name="settings_protected_content_title">Korumalı içeriğe izin ver (DRM)</string>
     <string name="settings_protected_content_summary">Yayın hizmetleri için gereklidir. Yansıtılan ekranda çalışmayabilir.</string>
-    <string name="settings_strip_wv_ua_title">Bunun bir WebView olduğunu gizle</string>
-    <string name="settings_strip_wv_ua_summary">Etkili olması için uygulamanın yeniden başlatılması gerekir. Bazı hizmetler WebView\'ları reddeder. Diğer sitelerin düzenini değiştirebilir.</string>
     <string name="settings_car_disable_notifications_title">Bildirimleri kapat</string>
     <string name="settings_car_disable_notifications_summary">Android Auto\'daki açılır bildirimleri kapatır</string>
     <string name="settings_zoom_title">Sayfa yakınlaştırması</string>

@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Koskee vain auton näyttöä: palaa viimeiselle sivulle etusivun sijaan. Puhelimessa aloitusnäyttö alkaa aina tyhjänä.</string>
     <string name="settings_protected_content_title">Salli suojattu sisältö (DRM)</string>
     <string name="settings_protected_content_summary">Tarvitaan suoratoistopalveluille. Ei välttämättä toimi heijastetulla näytöllä.</string>
-    <string name="settings_strip_wv_ua_title">Piilota, että tämä on WebView</string>
-    <string name="settings_strip_wv_ua_summary">Vaatii sovelluksen uudelleenkäynnistyksen. Jotkin palvelut hylkäävät WebView-selaimet. Voi muuttaa muiden sivustojen asettelua.</string>
     <string name="settings_car_disable_notifications_title">Poista ilmoitukset käytöstä</string>
     <string name="settings_car_disable_notifications_summary">Poistaa ponnahdusilmoitukset käytöstä Android Autossa</string>
     <string name="settings_zoom_title">Sivun zoomaus</string>

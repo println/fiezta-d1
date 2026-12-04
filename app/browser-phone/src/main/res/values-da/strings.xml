@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Gælder kun bilskærmen: vender tilbage til den sidste side i stedet for startsiden. På telefonen starter startskærmen altid tom.</string>
     <string name="settings_protected_content_title">Tillad beskyttet indhold (DRM)</string>
     <string name="settings_protected_content_summary">Nødvendigt for streamingtjenester. Virker muligvis ikke på den projicerede skærm.</string>
-    <string name="settings_strip_wv_ua_title">Skjul, at dette er en WebView</string>
-    <string name="settings_strip_wv_ua_summary">Kræver genstart af appen for at træde i kraft. Nogle tjenester afviser WebViews. Kan ændre layoutet på andre websteder.</string>
     <string name="settings_car_disable_notifications_title">Slå notifikationer fra</string>
     <string name="settings_car_disable_notifications_summary">Slår pop op-notifikationer fra i Android Auto</string>
     <string name="settings_zoom_title">Sidezoom</string>

@@ -1,28 +1,24 @@
 package proto.media.hyflex.microphone
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MicrophonePolicyTest {
 
     @Test
-    fun httpsPageAllowedByHostGetsTheMicrophone() {
-        assertEquals(MicrophoneDecision.Allow, MicrophonePolicy.decide("https://m.youtube.com/") { true })
-    }
-
-    @Test
-    fun httpsPageNotAllowedYetIsAskedByItsHost() {
-        assertEquals(MicrophoneDecision.Ask("www.google.com"), MicrophonePolicy.decide("https://www.google.com/search?q=x") { false })
+    fun httpsPageAsksByItsHost() {
+        assertEquals("www.google.com", MicrophonePolicy.requestingHost("https://www.google.com/search?q=x"))
     }
 
     @Test
     fun plainHttpPageIsDeniedWithoutAsking() {
-        assertEquals(MicrophoneDecision.Deny, MicrophonePolicy.decide("http://example.com/") { true })
+        assertNull(MicrophonePolicy.requestingHost("http://example.com/"))
     }
 
     @Test
     fun missingOrMalformedPageIsDenied() {
-        assertEquals(MicrophoneDecision.Deny, MicrophonePolicy.decide(null) { true })
-        assertEquals(MicrophoneDecision.Deny, MicrophonePolicy.decide("https://bad host/") { true })
+        assertNull(MicrophonePolicy.requestingHost(null))
+        assertNull(MicrophonePolicy.requestingHost("https://bad host/"))
     }
 }

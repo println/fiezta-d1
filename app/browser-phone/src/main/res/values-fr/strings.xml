@@ -86,8 +86,6 @@
     <string name="settings_restore_last_url_summary">Ne concerne que l\'écran de la voiture : revient à la dernière page au lieu de la page d\'accueil. Sur le téléphone, l\'écran d\'accueil démarre toujours vide.</string>
     <string name="settings_protected_content_title">Autoriser le contenu protégé (DRM)</string>
     <string name="settings_protected_content_summary">Nécessaire pour les services de streaming. Peut ne pas fonctionner sur l\'écran projeté.</string>
-    <string name="settings_strip_wv_ua_title">Masquer qu\'il s\'agit d\'un WebView</string>
-    <string name="settings_strip_wv_ua_summary">Nécessite de redémarrer l\'application pour prendre effet. Certains services refusent les WebViews. Peut modifier la mise en page d\'autres sites.</string>
     <string name="settings_car_disable_notifications_title">Désactiver les notifications</string>
     <string name="settings_car_disable_notifications_summary">Désactive les notifications en surimpression dans Android Auto</string>
     <string name="settings_zoom_title">Zoom de la page</string>

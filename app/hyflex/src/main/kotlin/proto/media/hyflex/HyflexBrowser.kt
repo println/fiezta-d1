@@ -198,7 +198,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
     val scripts = PageScripts(lifecycle) { webView }
 
-    private val microphone = PageMicrophone(appContext, { policy }, { texts }, scripts, { navigation.url }) { lifecycle.documentId }
+    private val microphone = PageMicrophone(appContext, { policy }, scripts, { navigation.url }) { lifecycle.documentId }
 
     private val surface = RenderSurface(appContext, gearhead, browserListeners)
 
@@ -219,6 +219,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         AndroidAudioOutputSignal(appContext).observe(verdictObserver::onAudioOutput)
         val mediaSession = appContext.assets.open(MEDIA_SESSION_ASSET).bufferedReader().use { it.readText() }
         scripts.add(mediaSession + "\n" + bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, ""), RunAt.DOCUMENT_START)
+        scripts.add(speechSource, RunAt.DOCUMENT_START)
     }
 
     val renderMode: RenderMode
@@ -472,7 +473,6 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     internal fun attachTo(container: ViewGroup, windowContext: Context) {
         val created = webView ?: createView(windowContext, loadInitial = true, onScreen = true)
         contextWrapper?.baseContext = windowContext
-        microphone.screenContext = windowContext
         this.container = container
         addTo(container, created)
         gearhead?.onAttachedToScreen(created, container, media.playback)
@@ -485,7 +485,6 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     internal fun detachFromScreen() {
         val current = webView
         container = null
-        microphone.screenContext = null
         if (current == null) return
         surface.rememberAttachedSize(current)
         (current.parent as? ViewGroup)?.removeView(current)
@@ -560,7 +559,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     private fun applyUserAgentFor(url: String) {
         val current = webView ?: return
         val pageHost = hostOf(url)
-        BrowserSettings.applyUserAgent(appContext, current, policy.prefersDesktop(pageHost), policy.stripWebViewMarker())
+        BrowserSettings.applyUserAgent(appContext, current, policy.prefersDesktop(pageHost), policy.stripWebViewMarker(pageHost))
     }
 
     private fun hostOf(url: String?): String? = HostName.of(url)
@@ -584,7 +583,6 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         scripts.onDocumentCommitted()
         view.evaluateJavascript(bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, documentId), null)
         microphone.stopSpeech()
-        view.evaluateJavascript(speechSource, null)
         publishLoading()
         navigationListeners.forEach { it.onNavigationStarted(transaction, address, favicon, false) }
         onDocumentStage(documentId, DocumentStage.COMMITTED, address)

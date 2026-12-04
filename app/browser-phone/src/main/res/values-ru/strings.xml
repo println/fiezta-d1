@@ -88,8 +88,6 @@
     <string name="settings_restore_last_url_summary">Действует только для экрана автомобиля: возвращает к последней странице вместо домашней. На телефоне главный экран всегда открывается пустым.</string>
     <string name="settings_protected_content_title">Разрешить защищённый контент (DRM)</string>
     <string name="settings_protected_content_summary">Нужно для стриминговых сервисов. Может не работать на проецируемом экране.</string>
-    <string name="settings_strip_wv_ua_title">Скрывать, что это WebView</string>
-    <string name="settings_strip_wv_ua_summary">Вступает в силу после перезапуска приложения. Некоторые сервисы отказывают WebView. Может изменить вёрстку других сайтов.</string>
     <string name="settings_car_disable_notifications_title">Отключить уведомления</string>
     <string name="settings_car_disable_notifications_summary">Отключает всплывающие уведомления в Android Auto</string>
     <string name="settings_zoom_title">Масштаб страницы</string>

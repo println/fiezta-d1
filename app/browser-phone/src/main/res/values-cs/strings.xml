@@ -88,8 +88,6 @@
     <string name="settings_restore_last_url_summary">Platí jen pro obrazovku vozu: vrátí se na poslední stránku místo na domovskou. V telefonu začíná úvodní obrazovka vždy prázdná.</string>
     <string name="settings_protected_content_title">Povolit chráněný obsah (DRM)</string>
     <string name="settings_protected_content_summary">Potřebné pro streamovací služby. Na promítané obrazovce nemusí fungovat.</string>
-    <string name="settings_strip_wv_ua_title">Skrýt, že jde o WebView</string>
-    <string name="settings_strip_wv_ua_summary">Projeví se až po restartu aplikace. Některé služby WebView odmítají. Může změnit rozvržení jiných webů.</string>
     <string name="settings_car_disable_notifications_title">Vypnout oznámení</string>
     <string name="settings_car_disable_notifications_summary">Vypne vyskakující oznámení v Android Auto</string>
     <string name="settings_zoom_title">Přiblížení stránky</string>

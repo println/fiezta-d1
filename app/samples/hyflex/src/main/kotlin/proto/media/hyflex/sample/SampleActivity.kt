@@ -228,7 +228,6 @@ class SampleActivity : Activity() {
     }
 
     private object SamplePolicy : HyflexPolicy {
-        override fun stripWebViewMarker() = true
         override fun isDebuggable() = true
     }
 

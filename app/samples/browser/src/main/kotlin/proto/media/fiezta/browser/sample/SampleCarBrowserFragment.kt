@@ -53,7 +53,12 @@ class SampleCarBrowserFragment : CarBrowserFragment() {
             profile = HyflexProfile.ANDROID_AUTO,
             plugins = AppPlugins.source(context),
             preferences = SamplePreferences,
-            policy = FieztaBrowserPolicy(context),
+            policy = object : FieztaBrowserPolicy(context) {
+                override fun askMicrophone(host: String, answer: (Boolean) -> Unit): Boolean {
+                    onMicrophoneRequested(host, answer)
+                    return true
+                }
+            },
             texts = DefaultHyflexTexts,
             theme = HyflexTheme.DARK
         )
