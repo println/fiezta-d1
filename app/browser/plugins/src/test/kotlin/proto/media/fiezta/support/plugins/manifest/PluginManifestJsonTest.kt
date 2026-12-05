@@ -101,7 +101,7 @@ class PluginManifestJsonTest {
 
     @Test
     fun theBuiltInPluginsLoad() {
-        val assets = File("../browser-core/src/main/assets/plugins")
+        val assets = File("../core/src/main/assets/plugins")
         listOf("youtube", "generic").forEach { id ->
             val plugin = PluginManifestJson.parse(File(assets, "$id/manifest.json").readText(), PluginOrigin.DEFAULT) {
                 File(assets, "$id/$it").readText()

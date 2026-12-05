@@ -1,5 +1,9 @@
 include ':app'
 include ':hyflex', ':plugins', ':browser-core', ':browser', ':browser-phone', ':browser-car', ':player', ':hyflex-sample', ':browser-sample'
+project(':browser-core').projectDir = file('browser/core')
+project(':browser-phone').projectDir = file('browser/phone')
+project(':browser-car').projectDir = file('browser/car')
+project(':plugins').projectDir = file('browser/plugins')
 project(':hyflex-sample').projectDir = file('samples/hyflex')
 project(':browser-sample').projectDir = file('samples/browser')
 rootProject.name = 'fiezta'

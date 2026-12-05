@@ -5,13 +5,13 @@ Referência para quem escreve um plugin do Fiezta D1. Histórico das decisões:
 
 ## O que é um plugin
 
-Uma pasta em `app/browser-core/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
+Uma pasta em `app/browser/core/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
 `filesDir/plugins/<id>/` no aparelho (plugin instalado pelo usuário), contendo um
 `manifest.json`, os textos em `locales/` e os scripts que ele referencia. A URL da página decide
 o que roda — não há detecção de site por outro meio.
 
 ```
-app/browser-core/src/main/assets/plugins/youtube/
+app/browser/core/src/main/assets/plugins/youtube/
   manifest.json
   locales/en/messages.json
   locales/pt_BR/messages.json
@@ -441,9 +441,9 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 
 | O quê | Onde |
 |---|---|
-| plugins padrão | `app/browser-core/src/main/assets/plugins/<id>/` |
-| runtime | `app/browser-core/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
-| ordem de primeiro contato dos padrão | `app/browser-core/src/main/assets/plugins/defaults.json` |
+| plugins padrão | `app/browser/core/src/main/assets/plugins/<id>/` |
+| runtime | `app/browser/core/src/main/assets/plugins/fiezta-runtime.js` (não é um plugin) |
+| ordem de primeiro contato dos padrão | `app/browser/core/src/main/assets/plugins/defaults.json` |
 | plugins instalados | `filesDir/plugins/<id>/` |
 | índice dos instalados | `filesDir/plugins/index.json` |
 | pilha de ativação | preferências `pref_plugin_activation_order`, `pref_plugin_seen_defaults`,
@@ -454,7 +454,7 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
 - `support/plugins/` — lib autocontida, em subpacotes (`contract`, `model`, `manifest`,
   `archive`, `activation`, `injection`, `voice`; ver o README dela): o modelo puro
   (`PluginManifest`, `UrlMatch`, `PluginResolver`, `PluginActivationStack`,
-  `PluginManifestValidator`, ...), no módulo `:plugins`, com testes JUnit em `app/plugins/src/test/.../support/plugins/`, o
+  `PluginManifestValidator`, ...), no módulo `:plugins`, com testes JUnit em `app/browser/plugins/src/test/.../support/plugins/`, o
   `PluginManifestJson` (parse + validação), `PluginSource` (resolve a pilha, instala/remove, por
   portas), `PluginInjector` (decide o que injetar a cada evento do `WebView`) e
   `ZipPluginArchive` (extrai o pacote `.zip`).
@@ -463,7 +463,7 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
   `PreferencesPluginStateStore`, `AndroidPluginLog`, `PluginHandlersBridge` (ponte
   `fieztaplugins`, só no carro), `PluginZipInstaller` (abre o `.zip` escolhido pelo usuário e
   delega a extração ao `ZipPluginArchive`) e `PluginLifecycleAlignment`.
-- `browser-phone/.../plugins/ui/` — telas do celular: `PluginsPhoneActivity` (ativar/desativar,
+- `browser/phone/.../plugins/ui/` — telas do celular: `PluginsPhoneActivity` (ativar/desativar,
   apagar, instalar de `.zip`, restaurar padrões, escolher o ouvinte de voz) e
   `PluginDetailsPhoneActivity` (switch do plugin, e uma seção por página — "Todo o site"
   primeiro — com um checkbox por funcionalidade).
