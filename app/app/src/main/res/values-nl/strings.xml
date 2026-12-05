@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Versie </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">De pagina kon niet worden geladen</string>
+    <string name="error_page_retry">Opnieuw proberen</string>
+    <string name="error_page_ssl">Ongeldig beveiligingscertificaat. De verbinding is geblokkeerd.</string>
+    <string name="error_msg_offline">Je bent offline. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="error_msg_dns">Het adres kon niet worden gevonden.</string>
+    <string name="error_msg_connection">De site heeft de verbinding geweigerd.</string>
+    <string name="error_msg_timeout">De site deed er te lang over om te reageren.</string>
+    <string name="error_msg_cleartext">Deze site staat geen onversleutelde verbinding toe.</string>
+    <string name="error_msg_scheme">Dit type link wordt niet ondersteund.</string>
+    <string name="error_msg_app_missing">Geen enkele app kan deze link openen.</string>
+    <string name="error_msg_blocked">Deze pagina is geblokkeerd door het inhoudsfilter.</string>
+    <string name="error_msg_http">De site gaf een fout terug (%1$d).</string>
+    <string name="error_msg_unknown">Er ging iets mis bij het laden van de pagina.</string>
+    <string name="error_action_back">Terug</string>
+    <string name="error_action_retry_http">Proberen via http</string>
+    <string name="error_action_open_external">Openen in de systeembrowser</string>
+    <string name="error_action_cancel_recovery">Stoppen met opnieuw proberen</string>
+    <string name="error_details">Technische details</string>
+    <string name="error_recovering">Opnieuw proberen (poging %1$d) over %2$d s</string>
+    <string name="error_reconnecting">Opnieuw verbinden…</string>
+    <string name="error_waiting_network">Wachten tot de verbinding terug is…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Fiezta openen</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Ontgrendelen op Android Auto</string>
+    <string name="settings_topic_about_title">Over</string>
+    <string name="settings_topic_about_summary">Over de app, project, credits</string>
+
+    <string name="settings_unlock_title">Ontgrendelen op Android Auto</string>
+    <string name="settings_unlock_summary">Vereist root (SuperSU of vergelijkbaar). Werkt pas na het opnieuw opstarten van de telefoon.</string>
+
+    <string name="settings_about_icons_title">Pictogrammen</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0-licentie</string>
+    <string name="settings_about_font_title">Lettertype</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Tank Fiezta vol</string>
+    <string name="settings_topic_donate_summary">Houd Fiezta op de weg</string>
+    <string name="settings_donate_title">Tank Fiezta vol</string>
+    <string name="settings_donate_reason_free">Gratis</string>
+    <string name="settings_donate_reason_no_ads">Geen advertenties</string>
+    <string name="settings_donate_reason_no_telemetry">Geen telemetrie</string>
+    <string name="settings_donate_purpose">Donaties betalen voor reparaties als een site verandert, nieuwe plugins en tests in een echte auto.</string>
+    <string name="settings_donate_page">Kies hoe je wilt tanken</string>
+    <string name="settings_donate_page_a11y">Kies hoe je wilt tanken, opent in de browser</string>
+    <string name="settings_donate_no_browser">Geen browser gevonden om de pagina te openen</string>
+    <string name="settings_donate_footer_start">Gemaakt met</string>
+    <string name="settings_donate_footer_end">in de vrije tijd</string>
+    <string name="settings_donate_footer_a11y">Met liefde gemaakt in de vrije tijd</string>
+    <string name="settings_about_tagline">Meer weg. Minder grenzen.</string>
+    <string name="settings_about_description">Handen aan het stuur, ogen op de weg en vrijheid voor je media. Een driving-first-app, gemaakt voor wie graag rijdt. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Project</string>
+    <string name="settings_about_credits_category">Credits</string>
+    <string name="settings_about_license_title">Licentie</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d tracker geblokkeerd op deze pagina</item>
+        <item quantity="other">%d trackers geblokkeerd op deze pagina</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Start</string>
+    <string name="car_media_tab_playlist">Afspeellijst</string>
+    <string name="car_media_tab_history">Geschiedenis</string>
+    <string name="car_media_queue_history">Geschiedenis</string>
+    <string name="car_media_searching_for">Zoeken naar \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Kon \"%1$s\" niet vinden</string>
+
+</resources>

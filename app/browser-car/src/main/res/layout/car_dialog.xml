@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/car_dialog_panel"
+        android:layout_width="@dimen/car_overlay_panel_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:minHeight="@dimen/car_overlay_panel_height"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/car_dialog_countdown"
+            android:layout_width="match_parent"
+            android:layout_height="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/car_dialog_title"
+                style="@style/CarOverlayTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textColor="@color/primaryText" />
+
+            <ImageButton
+                android:id="@+id/car_dialog_close"
+                android:layout_width="@dimen/car_overlay_title_height"
+                android:layout_height="@dimen/car_overlay_title_height"
+                android:layout_marginEnd="8dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/close"
+                android:src="@drawable/ic_car_close"
+                android:tint="@color/brandSecondary" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/car_dialog_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</merge>

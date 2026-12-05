@@ -8,6 +8,7 @@
     <dimen name="car_search_engine_circle_size">52dp</dimen>
     <dimen name="car_search_mode_icon_size">64dp</dimen>
     <dimen name="car_overlay_panel_height">176dp</dimen>
+    <dimen name="car_dialog_elevation">14dp</dimen>
     <dimen name="car_search_box_radius">32dp</dimen>
     <dimen name="car_search_url_icon_padding">6dp</dimen>
     <dimen name="car_search_engine_tile_height">104dp</dimen>

@@ -1,59 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/confirm_prompt"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/editOverlayScrim"
-    android:clickable="true"
-    android:elevation="14dp"
-    android:visibility="gone">
+    android:visibility="gone"
+    app:carDialogTheme="dark">
 
     <LinearLayout
-        android:layout_width="@dimen/car_overlay_panel_width"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:background="@drawable/car_fullscreen_menu_background"
-        android:minHeight="@dimen/car_overlay_panel_height"
-        android:orientation="vertical">
+        android:layout_gravity="center_horizontal"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp">
 
         <TextView
-            android:id="@+id/confirm_prompt_title"
-            style="@style/CarOverlayTitle"
-            android:textColor="@color/primaryText" />
-
-        <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/confirm_prompt_choice_0"
+            style="@style/CarQuickMenuItem"
+            android:layout_width="128dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:baselineAligned="false"
-            android:orientation="horizontal"
-            android:paddingTop="6dp"
-            android:paddingBottom="20dp">
+            android:minHeight="88dp"
+            android:maxLines="1"
+            android:focusable="true"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp" />
 
-            <TextView
-                android:id="@+id/confirm_prompt_cancel"
-                style="@style/CarQuickMenuItem"
-                android:layout_width="128dp"
-                android:layout_height="wrap_content"
-                android:minHeight="88dp"
-                android:paddingBottom="12dp"
-                android:maxLines="1"
-                android:drawableTop="@drawable/ic_car_close"
-                android:focusable="true"
-                android:paddingTop="14dp"
-                android:text="@string/car_prompt_cancel" />
+        <TextView
+            android:id="@+id/confirm_prompt_choice_1"
+            style="@style/CarQuickMenuItem"
+            android:layout_width="128dp"
+            android:layout_height="wrap_content"
+            android:minHeight="88dp"
+            android:maxLines="1"
+            android:focusable="true"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp" />
 
-            <TextView
-                android:id="@+id/confirm_prompt_confirm"
-                style="@style/CarQuickMenuItem"
-                android:layout_width="128dp"
-                android:layout_height="wrap_content"
-                android:minHeight="88dp"
-                android:paddingBottom="12dp"
-                android:maxLines="1"
-                android:focusable="true"
-                android:paddingTop="14dp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/confirm_prompt_choice_2"
+            style="@style/CarQuickMenuItem"
+            android:layout_width="128dp"
+            android:layout_height="wrap_content"
+            android:minHeight="88dp"
+            android:maxLines="1"
+            android:focusable="true"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp" />
     </LinearLayout>
 
-</FrameLayout>
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>

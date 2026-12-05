@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="CarDialog">
+        <attr name="carDialogTitle" format="string" />
+        <attr name="carCloseButton" format="boolean" />
+        <attr name="carDeadlineMillis" format="integer" />
+        <attr name="carFixedHeight" format="boolean" />
+        <attr name="carDialogTheme" format="enum">
+            <enum name="dark" value="0" />
+            <enum name="voice" value="1" />
+        </attr>
+    </declare-styleable>
+</resources>

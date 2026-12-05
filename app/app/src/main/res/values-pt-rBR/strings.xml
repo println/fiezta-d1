@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Versão </string>
+
+
+
+
+
+    <string name="settings_update_notice_title">Verificar novas versões</string>
+    <string name="settings_update_notice_summary">Ao abrir o app, avisa se há versão nova</string>
+    <string name="app_warnings_all_set">Tudo configurado.</string>
+    <string name="app_warning_battery_title">A economia de bateria pode parar a música</string>
+    <string name="app_warning_battery_message">Em sessões longas com a tela apagada, o celular pode interromper o Fiezta D1. Toque para deixar a bateria sem restrições.</string>
+    <string name="app_warning_microphone_title">Falta o acesso ao microfone</string>
+    <string name="app_warning_microphone_message">A busca por voz no celular e no carro não funciona sem ele. Toque para permitir.</string>
+    <string name="update_available_title">Nova versão disponível</string>
+    <string name="update_available_message">O Fiezta %1$s está disponível.</string>
+    <string name="update_available_download">Baixar</string>
+    <string name="update_dont_show_again">Não avisar mais</string>
+    <string name="update_no_browser">Nenhum navegador encontrado para abrir a página</string>
+
+
+    <string name="error_page_title">Não foi possível carregar a página</string>
+    <string name="error_page_retry">Tentar novamente</string>
+    <string name="error_page_ssl">Certificado de segurança inválido. A conexão foi bloqueada.</string>
+    <string name="error_msg_offline">Você está offline. Verifique sua conexão e tente novamente.</string>
+    <string name="error_msg_dns">Não foi possível encontrar o endereço.</string>
+    <string name="error_msg_connection">O site recusou a conexão.</string>
+    <string name="error_msg_timeout">O site demorou demais para responder.</string>
+    <string name="error_msg_cleartext">Este site não permite conexão sem criptografia.</string>
+    <string name="error_msg_scheme">Este tipo de link não é compatível.</string>
+    <string name="error_msg_app_missing">Nenhum aplicativo pode abrir este link.</string>
+    <string name="error_msg_blocked">Esta página foi bloqueada pelo filtro de conteúdo.</string>
+    <string name="error_msg_http">O site retornou um erro (%1$d).</string>
+    <string name="error_msg_unknown">Algo deu errado ao carregar a página.</string>
+    <string name="error_action_back">Voltar</string>
+    <string name="error_action_retry_http">Tentar por http</string>
+    <string name="error_action_open_external">Abrir no navegador do sistema</string>
+    <string name="error_action_cancel_recovery">Parar de tentar</string>
+    <string name="error_details">Detalhes técnicos</string>
+    <string name="error_recovering">Tentando novamente (tentativa %1$d) em %2$d s</string>
+    <string name="error_reconnecting">Reconectando…</string>
+    <string name="error_waiting_network">Aguardando a conexão voltar…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Abrir Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Desbloquear no Android Auto</string>
+    <string name="settings_topic_about_title">Sobre</string>
+    <string name="settings_topic_about_summary">Sobre o app, projeto, créditos</string>
+
+    <string name="settings_unlock_title">Desbloquear no Android Auto</string>
+    <string name="settings_unlock_summary">Exige root (SuperSU ou similar). Só tem efeito depois de reiniciar o celular.</string>
+
+    <string name="settings_about_icons_title">Ícones</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, licença MPL-2.0</string>
+    <string name="settings_about_font_title">Fonte</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Abasteça o Fiezta</string>
+    <string name="settings_topic_donate_summary">Mantenha o Fiezta na estrada</string>
+    <string name="settings_donate_title">Abasteça o Fiezta</string>
+    <string name="settings_donate_reason_free">Grátis</string>
+    <string name="settings_donate_reason_no_ads">Sem anúncios</string>
+    <string name="settings_donate_reason_no_telemetry">Sem telemetria</string>
+    <string name="settings_donate_purpose">As doações pagam correções quando um site muda, novos plugins e testes em carro de verdade.</string>
+    <string name="settings_donate_page">Escolher como abastecer</string>
+    <string name="settings_donate_page_a11y">Escolher como abastecer, abre no navegador</string>
+    <string name="settings_donate_no_browser">Nenhum navegador encontrado para abrir a página</string>
+    <string name="settings_donate_footer_start">Feito com</string>
+    <string name="settings_donate_footer_end">nas horas vagas</string>
+    <string name="settings_donate_footer_a11y">Feito com amor nas horas vagas</string>
+    <string name="settings_about_tagline">Mais estrada. Menos limites.</string>
+    <string name="settings_about_description">Mãos no volante, olhos na estrada e liberdade para a sua multimídia. Um app driving-first, feito para quem gosta de dirigir. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Projeto</string>
+    <string name="settings_about_website_title">Site</string>
+    <string name="settings_about_website_url">https://println.github.io/fiezta-d1/pt-br/</string>
+    <string name="settings_about_credits_category">Créditos</string>
+    <string name="settings_about_license_title">Licença</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d rastreador bloqueado nesta página</item>
+        <item quantity="other">%d rastreadores bloqueados nesta página</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Início</string>
+    <string name="car_media_tab_playlist">Playlist</string>
+    <string name="car_media_tab_history">Histórico</string>
+    <string name="car_media_queue_history">Histórico</string>
+    <string name="car_media_searching_for">Buscando \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Não foi possível encontrar \"%1$s\"</string>
+
+
+</resources>

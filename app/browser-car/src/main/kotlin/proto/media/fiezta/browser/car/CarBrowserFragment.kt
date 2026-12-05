@@ -1,5 +1,10 @@
 package proto.media.fiezta.browser.car
 
+import proto.media.fiezta.browser.car.dialog.ui.CarDialog
+import proto.media.fiezta.browser.car.gestures.WheelCommand
+import proto.media.fiezta.browser.car.gestures.WheelCommandHandler
+import proto.media.fiezta.browser.car.gestures.WheelFocus
+import proto.media.fiezta.browser.car.gestures.WheelKeyHandler
 import proto.media.fiezta.browser.car.phonelink.PhoneLinkNotification
 import proto.media.fiezta.browser.car.projection.CarActivityHost
 import proto.media.fiezta.browser.car.projection.CarFragment
@@ -52,7 +57,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -123,7 +127,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     private val microphonePrompt = MicrophonePrompt { host, answer ->
-        onMicrophoneRequested(host) { allowed -> answer(if (allowed) MicrophoneChoice.ALWAYS else null) }
+        onMicrophoneRequested(host, answer)
     }
 
     private fun bindToBrowser() {
@@ -217,7 +221,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private var activeVoiceOverlay: View? = null
     private lateinit var progressBar: ProgressBar
     private lateinit var toolbar: View
-    private val toolbarHideRunnable = Runnable { hideToolbar() }
+    private val toolbarHideRunnable = Runnable { if (canAutoHideNow() || browser.page.isVideoFullscreen()) hideToolbar() }
     private var fullScreenToggleFromPanel = false
     private var swallowingVideoTouch = false
     private val panelToggleExpiryRunnable = Runnable { fullScreenToggleFromPanel = false }
@@ -366,12 +370,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val homeButton = view.findViewById<ImageButton>(R.id.home_button)
         homeButton.setOnClickListener { browser.navigation.open(BrowserSettings.getHomeUrl(context!!)) }
         fullscreenControls = FullscreenControls(view.findViewById(R.id.fullscreen_corner_controls), fullscreenControlsHost)
-        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu)) { item -> item.command?.let(::runCommand) }
+        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), wheelFocus) { item -> item.command?.let(::runCommand) }
+        keyHandlers.add(wheelGestures)
         keyHandlers.add(quickMenu)
         keyHandlers.add(voiceCommandKey)
         pendingCommandView = view.findViewById(R.id.car_pending_command)
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
-        confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt)) { webView.requestFocus() }
+        confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt), wheelFocus) { webView.requestFocus() }
         val refreshButton = view.findViewById<ImageButton>(R.id.refresh_button)
         refreshButton.setOnClickListener { browser.navigation.reload() }
         val voiceButton = view.findViewById<ImageButton>(R.id.voice_button)
@@ -585,6 +590,25 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     protected val keyHandlers = KeyHandlerChain()
 
+    private val wheelFocus = WheelFocus { command ->
+        when (command) {
+            WheelCommand.LEFT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_LEFT)
+            WheelCommand.RIGHT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_RIGHT)
+            WheelCommand.COMMIT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_CENTER)
+            WheelCommand.SHORTCUT1 -> quickMenu.open()
+            WheelCommand.SHORTCUT2 -> openVoiceCommand()
+        }
+    }
+
+    private val wheelGestures = WheelKeyHandler { command ->
+        Log.d(TAG, "wheel $command")
+        wheelFocus.dispatch(command)
+    }
+
+    private val voiceWheelHandler = WheelCommandHandler { command ->
+        if (command == WheelCommand.LEFT && !closeVoiceCommand()) stopVoiceInput(resumeVideo = true)
+    }
+
     private val voiceCommandKey = object : KeyPressHandler() {
         override fun onKeyPress(keyCode: Int): Boolean {
             if (keyCode != KeyEvent.KEYCODE_VOICE_ASSIST) return false
@@ -600,10 +624,10 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     protected fun openVoiceCommand() {
-        val prompt = view?.findViewById<View>(R.id.voice_command_prompt) ?: return
+        val prompt = view?.findViewById<CarDialog>(R.id.voice_command_prompt) ?: return
         val engine = searchEngines.forUrl(browser.navigation.url)
-        startVoiceInput(
-            VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
+        val started = startVoiceInput(
+            voiceCommandOverlay(prompt),
             onResult = { candidates ->
                 val command = voiceCommands.command(candidates)
                 Log.d(TAG, "voice command heard $candidates -> ${command ?: "search"}")
@@ -611,35 +635,26 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
             },
             onInterrupted = { browser.media.resumeIfInterrupted() }
         )
-        prompt.bringToFront()
-        startVoiceCommandCountdown(prompt.findViewById(R.id.voice_command_countdown))
     }
 
-    private val closeVoiceCommandWhenIdle = Runnable { closeVoiceCommand() }
-
-    private fun startVoiceCommandCountdown(countdown: View) {
-        (countdown.parent as View).clipToOutline = true
-        countdown.removeCallbacks(closeVoiceCommandWhenIdle)
-        countdown.postDelayed(closeVoiceCommandWhenIdle, VOICE_COMMAND_IDLE_CLOSE_MILLIS)
-        countdown.animate().cancel()
-        countdown.post { countdown.pivotX = countdown.width.toFloat() }
-        countdown.scaleX = 1f
-        countdown.animate().scaleX(0f).setDuration(VOICE_COMMAND_IDLE_CLOSE_MILLIS).setInterpolator(LinearInterpolator()).start()
+    private fun voiceCommandOverlay(prompt: CarDialog): VoiceOverlay {
+        prompt.onClose = { closeVoiceCommand() }
+        return VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.closeButton)
     }
 
     override fun onExternalLinkRequested(url: String) =
-        confirmPrompt.show(getString(R.string.car_external_link_title), getString(R.string.car_external_link_open), R.drawable.mozac_ic_open_in) { open ->
-            if (!open) return@show
+        confirmPrompt.confirm(getString(R.string.car_external_link_title), getString(R.string.car_prompt_cancel), getString(R.string.car_external_link_open), R.drawable.mozac_ic_open_in) { open ->
+            if (!open) return@confirm
             val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
             showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
         }
 
     override val pageSpeechRecognizer = object : PageSpeechRecognizer {
         override fun listen(language: String, onResult: (List<String>) -> Unit, onFailure: (String) -> Unit) {
-            val prompt = view?.findViewById<View>(R.id.voice_command_prompt) ?: return onFailure(PageSpeechErrors.AUDIO_CAPTURE)
+            val prompt = view?.findViewById<CarDialog>(R.id.voice_command_prompt) ?: return onFailure(PageSpeechErrors.AUDIO_CAPTURE)
             abandonPageSpeech = { onFailure(PageSpeechErrors.NO_SPEECH) }
-            startVoiceInput(
-                VoiceOverlay(prompt, prompt.findViewById(R.id.voice_command_speech_view), prompt.findViewById(R.id.voice_command_close)),
+            val started = startVoiceInput(
+                voiceCommandOverlay(prompt),
                 onResult = { candidates ->
                     abandonPageSpeech = null
                     browser.media.resumeIfInterrupted()
@@ -651,8 +666,10 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                     onFailure(PageSpeechErrors.ABORTED)
                 }
             )
-            prompt.bringToFront()
-            startVoiceCommandCountdown(prompt.findViewById(R.id.voice_command_countdown))
+            if (!started) {
+                abandonPageSpeech = null
+                onFailure(PageSpeechErrors.NOT_ALLOWED)
+            }
         }
 
         override fun stop() {
@@ -661,8 +678,16 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
     }
 
-    override fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit) =
-        confirmPrompt.show(getString(R.string.microphone_prompt_title, host), getString(R.string.microphone_prompt_allow), R.drawable.ic_car_voice, answer)
+    override fun onMicrophoneRequested(host: String, answer: (MicrophoneChoice?) -> Unit) {
+        if (!isRecordAudioGranted()) {
+            showCarToast(toolbar, getString(R.string.car_voice_search_no_permission))
+            return answer(null)
+        }
+        val choices = MICROPHONE_CHOICES.map { (choice, text, icon) -> CarConfirmPrompt.Choice(getString(text), icon) }
+        confirmPrompt.show(getString(R.string.microphone_prompt_title, host), choices, MICROPHONE_CHOICES.lastIndex) { index ->
+            answer(index?.let { MICROPHONE_CHOICES[it].first })
+        }
+    }
 
     override fun onWebViewRecreated() {
         listenToPlaybackAdvance()
@@ -687,6 +712,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 keyboard = CarScreen(context!!).keyboard(),
                 startVoiceInput = { overlay, onResult, onInterrupted ->
                     startVoiceInput(overlay, { candidates -> if (!runVoiceCommand(candidates)) onResult(candidates.first()) }, onInterrupted)
+                    Unit
                 },
                 stopVoiceInput = { stopVoiceInput(resumeVideo = false) },
                 onClosedWithoutNavigation = { browser.media.resumeIfInterrupted() },
@@ -819,7 +845,11 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         browser.media.markInterrupted()
     }
 
-    private fun startVoiceInput(overlay: VoiceOverlay, onResult: (List<String>) -> Unit, onInterrupted: () -> Unit) {
+    private fun startVoiceInput(overlay: VoiceOverlay, onResult: (List<String>) -> Unit, onInterrupted: () -> Unit): Boolean {
+        if (!isRecordAudioGranted()) {
+            showCarToast(toolbar, getString(R.string.car_voice_search_no_permission))
+            return false
+        }
         if (speechRecognizer != null) {
             stopVoiceInput(resumeVideo = false)
         }
@@ -828,6 +858,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val voiceOverlay = overlay.container
         val recognitionProgressView = overlay.progressView
         activeVoiceOverlay = voiceOverlay
+        wheelFocus.take(voiceWheelHandler)
         activeRecognitionProgressView = recognitionProgressView
         val exitVoiceMode = View.OnClickListener {
             stopVoiceInput(resumeVideo = false)
@@ -853,7 +884,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
             override fun onSpeechHeard() {
                 if (speechRecognizer === newRecognizer && isVoiceCommandOpen) {
-                    voiceOverlay.findViewById<View>(R.id.voice_command_countdown)?.let(::startVoiceCommandCountdown)
+                    (voiceOverlay as? CarDialog)?.restartDeadline()
                 }
             }
         }, visuals = recognitionProgressView)
@@ -883,6 +914,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
         voiceOverlay.visibility = View.VISIBLE
         recognitionProgressView.play()
+        return true
     }
 
     private fun voiceErrorMessage(error: Int): Int = when (error) {
@@ -894,10 +926,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     private fun stopVoiceInput(resumeVideo: Boolean) {
-        view?.findViewById<View>(R.id.voice_command_countdown)?.let {
-            it.removeCallbacks(closeVoiceCommandWhenIdle)
-            it.animate().cancel()
-        }
+        wheelFocus.release(voiceWheelHandler)
         carMicrophone?.stop()
         carMicrophone = null
         speechRecognizer?.let {
@@ -1517,6 +1546,11 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     companion object {
+        private val MICROPHONE_CHOICES = listOf(
+            Triple(MicrophoneChoice.DENY, R.string.microphone_prompt_deny, R.drawable.ic_car_close),
+            Triple(MicrophoneChoice.ALWAYS, R.string.microphone_prompt_allow_always, R.drawable.ic_car_voice),
+            Triple(MicrophoneChoice.ONCE, R.string.microphone_prompt_allow_once, R.drawable.ic_car_voice)
+        )
         const val SAFETY_WARNING_FRAGMENT_TAG = "safety"
         private const val TAG = "WebViewCarFragment"
         private const val PREFS = "car"
@@ -1525,7 +1559,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         private const val VOICE_CANDIDATES = 5
         private const val PENDING_COMMAND_MAX_AGE_MILLIS = 3_000L
         private const val APPLYING_NOTICE_MILLIS = 600L
-        private const val VOICE_COMMAND_IDLE_CLOSE_MILLIS = 8_000L
         private const val AUTO_HIDE_IDLE_DELAY_MILLIS = 5000L
         private const val PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS = 3000L
 

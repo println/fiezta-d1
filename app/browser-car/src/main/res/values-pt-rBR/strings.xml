@@ -85,7 +85,9 @@
     <string name="car_voice_command_exit_full_screen">Sair da tela cheia</string>
     <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
     <string name="microphone_prompt_title">Permitir que %1$s use o microfone?</string>
-    <string name="microphone_prompt_allow">Permitir</string>
+    <string name="microphone_prompt_allow_always">Permitir sempre</string>
+    <string name="microphone_prompt_allow_once">Somente agora</string>
+    <string name="microphone_prompt_deny">Não permitir</string>
     <string name="car_external_link_title">Abrir no celular?</string>
     <string-array name="voice_command_enlarge">
         <item>aumenta</item>

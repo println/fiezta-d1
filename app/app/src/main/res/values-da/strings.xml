@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Version </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Siden kunne ikke indlæses</string>
+    <string name="error_page_retry">Prøv igen</string>
+    <string name="error_page_ssl">Ugyldigt sikkerhedscertifikat. Forbindelsen blev blokeret.</string>
+    <string name="error_msg_offline">Du er offline. Tjek din forbindelse, og prøv igen.</string>
+    <string name="error_msg_dns">Adressen kunne ikke findes.</string>
+    <string name="error_msg_connection">Webstedet afviste forbindelsen.</string>
+    <string name="error_msg_timeout">Webstedet var for længe om at svare.</string>
+    <string name="error_msg_cleartext">Dette websted tillader ikke en ukrypteret forbindelse.</string>
+    <string name="error_msg_scheme">Denne type link understøttes ikke.</string>
+    <string name="error_msg_app_missing">Ingen app kan åbne dette link.</string>
+    <string name="error_msg_blocked">Denne side blev blokeret af indholdsfilteret.</string>
+    <string name="error_msg_http">Webstedet returnerede en fejl (%1$d).</string>
+    <string name="error_msg_unknown">Noget gik galt under indlæsning af siden.</string>
+    <string name="error_action_back">Tilbage</string>
+    <string name="error_action_retry_http">Prøv via http</string>
+    <string name="error_action_open_external">Åbn i systemets browser</string>
+    <string name="error_action_cancel_recovery">Stop med at prøve igen</string>
+    <string name="error_details">Tekniske detaljer</string>
+    <string name="error_recovering">Prøver igen (forsøg %1$d) om %2$d s</string>
+    <string name="error_reconnecting">Genopretter forbindelse…</string>
+    <string name="error_waiting_network">Venter på, at forbindelsen vender tilbage…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Åbn Fiezta</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Lås op i Android Auto</string>
+    <string name="settings_topic_about_title">Om</string>
+    <string name="settings_topic_about_summary">Om appen, projekt, krediteringer</string>
+
+    <string name="settings_unlock_title">Lås op i Android Auto</string>
+    <string name="settings_unlock_summary">Kræver root (SuperSU eller lignende). Træder først i kraft efter genstart af telefonen.</string>
+
+    <string name="settings_about_icons_title">Ikoner</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0-licens</string>
+    <string name="settings_about_font_title">Skrifttype</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Tank Fiezta op</string>
+    <string name="settings_topic_donate_summary">Hold Fiezta på vejen</string>
+    <string name="settings_donate_title">Tank Fiezta op</string>
+    <string name="settings_donate_reason_free">Gratis</string>
+    <string name="settings_donate_reason_no_ads">Ingen annoncer</string>
+    <string name="settings_donate_reason_no_telemetry">Ingen telemetri</string>
+    <string name="settings_donate_purpose">Donationer betaler for rettelser, når en side ændrer sig, nye plugins og test i en rigtig bil.</string>
+    <string name="settings_donate_page">Vælg, hvordan du vil tanke op</string>
+    <string name="settings_donate_page_a11y">Vælg, hvordan du vil tanke op, åbner i browseren</string>
+    <string name="settings_donate_no_browser">Ingen browser fundet til at åbne siden</string>
+    <string name="settings_donate_footer_start">Lavet med</string>
+    <string name="settings_donate_footer_end">i fritiden</string>
+    <string name="settings_donate_footer_a11y">Lavet med kærlighed i fritiden</string>
+    <string name="settings_about_tagline">Mere vej. Færre grænser.</string>
+    <string name="settings_about_description">Hænderne på rattet, øjnene på vejen og frihed til dine medier. En driving-first-app til dem, der elsker at køre. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Projekt</string>
+    <string name="settings_about_credits_category">Krediteringer</string>
+    <string name="settings_about_license_title">Licens</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">%d sporingsenhed blokeret på denne side</item>
+        <item quantity="other">%d sporingsenheder blokeret på denne side</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Hjem</string>
+    <string name="car_media_tab_playlist">Afspilningsliste</string>
+    <string name="car_media_tab_history">Historik</string>
+    <string name="car_media_queue_history">Historik</string>
+    <string name="car_media_searching_for">Søger efter \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">Kunne ikke finde \"%1$s\"</string>
+
+</resources>

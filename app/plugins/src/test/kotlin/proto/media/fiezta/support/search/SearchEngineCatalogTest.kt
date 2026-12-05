@@ -15,7 +15,7 @@ class SearchEngineCatalogTest {
         override fun readDefaults() = defaults
 
         override fun openDescription(engineId: String): InputStream {
-            val xml = File("../browser/src/main/assets/search/$engineId.xml").readText()
+            val xml = File("../browser-core/src/main/assets/search/$engineId.xml").readText()
             val renamedId = renamed[engineId] ?: return ByteArrayInputStream(xml.toByteArray())
             return ByteArrayInputStream(xml.replace("<cs:Id>$engineId</cs:Id>", "<cs:Id>$renamedId</cs:Id>").toByteArray())
         }

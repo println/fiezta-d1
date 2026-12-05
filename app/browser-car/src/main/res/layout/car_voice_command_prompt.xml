@@ -1,56 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/voice_command_prompt"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/editOverlayScrim"
-    android:clickable="true"
-    android:elevation="14dp"
-    android:visibility="gone">
+    android:visibility="gone"
+    app:carCloseButton="true"
+    app:carDeadlineMillis="8000"
+    app:carDialogTheme="voice"
+    app:carDialogTitle="@string/car_voice_command_prompt"
+    app:carFixedHeight="true">
 
-    <LinearLayout
-        android:layout_width="@dimen/car_overlay_panel_width"
-        android:layout_height="@dimen/car_overlay_panel_height"
-        android:layout_gravity="center"
-        android:background="@drawable/car_voice_command_background"
-        android:orientation="vertical">
+    <com.github.zagum.speechrecognitionview.RecognitionProgressView
+        android:id="@+id/voice_command_speech_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true" />
 
-        <View
-            android:id="@+id/voice_command_countdown"
-            android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:background="@drawable/car_voice_command_bar" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/CarOverlayTitle"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:text="@string/car_voice_command_prompt"
-                android:textColor="@color/primaryText" />
-
-            <ImageButton
-                android:id="@+id/voice_command_close"
-                android:layout_width="@dimen/car_overlay_title_height"
-                android:layout_height="@dimen/car_overlay_title_height"
-                android:layout_marginEnd="8dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/close"
-                android:src="@drawable/ic_car_close"
-                android:tint="@color/brandSecondary" />
-        </LinearLayout>
-
-        <com.github.zagum.speechrecognitionview.RecognitionProgressView
-            android:id="@+id/voice_command_speech_view"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clickable="true" />
-    </LinearLayout>
-
-</FrameLayout>
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>

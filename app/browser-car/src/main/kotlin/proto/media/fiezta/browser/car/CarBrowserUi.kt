@@ -1,6 +1,7 @@
 package proto.media.fiezta.browser.car
 
 import android.view.KeyEvent
+import proto.media.fiezta.browser.permissions.MicrophoneChoice
 import proto.media.hyflex.microphone.PageSpeechRecognizer
 
 interface CarBrowserUi {
@@ -12,6 +13,6 @@ interface CarBrowserUi {
     fun onUnhandledKeyEvent(event: KeyEvent)
     fun onWebViewRecreated()
     fun onExternalLinkRequested(url: String)
-    fun onMicrophoneRequested(host: String, answer: (Boolean) -> Unit)
+    fun onMicrophoneRequested(host: String, answer: (MicrophoneChoice?) -> Unit)
     val pageSpeechRecognizer: PageSpeechRecognizer?
 }

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version">Sürüm </string>
+
+
+
+
+
+
+
+    <string name="error_page_title">Sayfa yüklenemedi</string>
+    <string name="error_page_retry">Yeniden dene</string>
+    <string name="error_page_ssl">Geçersiz güvenlik sertifikası. Bağlantı engellendi.</string>
+    <string name="error_msg_offline">Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="error_msg_dns">Adres bulunamadı.</string>
+    <string name="error_msg_connection">Site bağlantıyı reddetti.</string>
+    <string name="error_msg_timeout">Site yanıt vermekte çok gecikti.</string>
+    <string name="error_msg_cleartext">Bu site şifrelenmemiş bağlantıya izin vermiyor.</string>
+    <string name="error_msg_scheme">Bu tür bir bağlantı desteklenmiyor.</string>
+    <string name="error_msg_app_missing">Hiçbir uygulama bu bağlantıyı açamıyor.</string>
+    <string name="error_msg_blocked">Bu sayfa içerik filtresi tarafından engellendi.</string>
+    <string name="error_msg_http">Site bir hata döndürdü (%1$d).</string>
+    <string name="error_msg_unknown">Sayfa yüklenirken bir sorun oluştu.</string>
+    <string name="error_action_back">Geri</string>
+    <string name="error_action_retry_http">http ile dene</string>
+    <string name="error_action_open_external">Sistem tarayıcısında aç</string>
+    <string name="error_action_cancel_recovery">Yeniden denemeyi durdur</string>
+    <string name="error_details">Teknik ayrıntılar</string>
+    <string name="error_recovering">Yeniden deneniyor (deneme %1$d) %2$d sn sonra</string>
+    <string name="error_reconnecting">Yeniden bağlanılıyor…</string>
+    <string name="error_waiting_network">Bağlantının gelmesi bekleniyor…</string>
+
+
+
+
+
+
+
+    <string name="car_media_open_browser">Fiezta\'yı aç</string>
+
+
+
+    <string name="settings_topic_hack_title">Hack</string>
+    <string name="settings_topic_hack_summary">Android Auto\'da kilidi açma</string>
+    <string name="settings_topic_about_title">Hakkında</string>
+    <string name="settings_topic_about_summary">Uygulama hakkında, proje, katkıda bulunanlar</string>
+
+    <string name="settings_unlock_title">Android Auto\'da kilidi açma</string>
+    <string name="settings_unlock_summary">Root gerektirir (SuperSU veya benzeri). Yalnızca telefon yeniden başlatıldıktan sonra etkili olur.</string>
+
+    <string name="settings_about_icons_title">Simgeler</string>
+    <string name="settings_about_icons_summary">mozilla-mobile/android-components, MPL-2.0 lisansı</string>
+    <string name="settings_about_font_title">Yazı tipi</string>
+    <string name="settings_about_font_summary">Inter (rsms/inter), SIL Open Font License 1.1</string>
+    <string name="settings_topic_donate_title">Fiezta\'nın deposunu doldur</string>
+    <string name="settings_topic_donate_summary">Fiezta\'yı yolda tut</string>
+    <string name="settings_donate_title">Fiezta\'nın deposunu doldur</string>
+    <string name="settings_donate_reason_free">Ücretsiz</string>
+    <string name="settings_donate_reason_no_ads">Reklamsız</string>
+    <string name="settings_donate_reason_no_telemetry">Telemetrisiz</string>
+    <string name="settings_donate_purpose">Bağışlar bir site değiştiğinde yapılan düzeltmeleri, yeni eklentileri ve gerçek bir arabada yapılan testleri karşılar.</string>
+    <string name="settings_donate_page">Depoyu nasıl dolduracağını seç</string>
+    <string name="settings_donate_page_a11y">Depoyu nasıl dolduracağını seç, tarayıcıda açılır</string>
+    <string name="settings_donate_no_browser">Sayfayı açacak bir tarayıcı bulunamadı</string>
+    <string name="settings_donate_footer_start">Boş zamanlarda</string>
+    <string name="settings_donate_footer_end">ile yapıldı</string>
+    <string name="settings_donate_footer_a11y">Boş zamanlarda sevgiyle yapıldı</string>
+    <string name="settings_about_tagline">Daha çok yol. Daha az sınır.</string>
+    <string name="settings_about_description">Eller direksiyonda, gözler yolda ve medyan için özgürlük. Sürmeyi sevenler için driving-first bir uygulama. Drive. Explore. Play.</string>
+    <string name="settings_about_project_category">Proje</string>
+    <string name="settings_about_credits_category">Katkıda bulunanlar</string>
+    <string name="settings_about_license_title">Lisans</string>
+
+
+    <plurals name="browser_blocked_count">
+        <item quantity="one">Bu sayfada %d izleyici engellendi</item>
+        <item quantity="other">Bu sayfada %d izleyici engellendi</item>
+    </plurals>
+
+
+
+
+
+    <string name="car_media_tab_home">Ana sayfa</string>
+    <string name="car_media_tab_playlist">Oynatma listesi</string>
+    <string name="car_media_tab_history">Geçmiş</string>
+    <string name="car_media_queue_history">Geçmiş</string>
+    <string name="car_media_searching_for">Aranıyor: \"%1$s\"</string>
+    <string name="car_media_voice_search_failed">\"%1$s\" bulunamadı</string>
+
+</resources>

@@ -53,7 +53,9 @@
     <string name="car_voice_command_exit_full_screen">Exit full screen</string>
     <string name="car_settings_zoom_percent">Zoom: %1$d%%</string>
     <string name="microphone_prompt_title">Allow %1$s to use the microphone?</string>
-    <string name="microphone_prompt_allow">Allow</string>
+    <string name="microphone_prompt_allow_always">Always allow</string>
+    <string name="microphone_prompt_allow_once">Only this time</string>
+    <string name="microphone_prompt_deny">Don't allow</string>
     <string name="car_external_link_title">Open on the phone?</string>
     <string name="car_fullscreen_exit">Exit</string>
     <string name="car_settings_fullscreen_unavailable">No video playing</string>

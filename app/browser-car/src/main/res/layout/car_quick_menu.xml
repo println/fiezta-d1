@@ -1,64 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/quick_menu"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/editOverlayScrim"
-    android:clickable="true"
-    android:elevation="14dp"
-    android:visibility="gone">
+    android:visibility="gone"
+    app:carDeadlineMillis="8000"
+    app:carDialogTheme="dark"
+    app:carDialogTitle="@string/car_quick_menu_title">
 
-    <LinearLayout
-        android:layout_width="@dimen/car_overlay_panel_width"
+    <GridLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:background="@drawable/car_fullscreen_menu_background"
-        android:minHeight="@dimen/car_overlay_panel_height"
-        android:orientation="vertical">
-
-        <View
-            android:id="@+id/quick_menu_countdown"
-            android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:background="@drawable/car_quick_menu_countdown_fill" />
+        android:layout_gravity="center_horizontal"
+        android:columnCount="4"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp">
 
         <TextView
-            style="@style/CarOverlayTitle"
-            android:text="@string/car_quick_menu_title"
-            android:textColor="@color/primaryText" />
+            android:id="@+id/quick_menu_back"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_undo"
+            android:contentDescription="@string/webview_back" />
 
-        <GridLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:columnCount="4"
-            android:paddingTop="6dp"
-            android:paddingBottom="20dp">
+        <TextView
+            android:id="@+id/quick_menu_home"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_home"
+            android:contentDescription="@string/car_quick_menu_home" />
 
-            <TextView
-                android:id="@+id/quick_menu_back"
-                style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_undo"
-                android:contentDescription="@string/webview_back" />
+        <TextView
+            android:id="@+id/quick_menu_play_pause"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_play_pause"
+            android:contentDescription="@string/car_quick_menu_play_pause" />
 
-            <TextView
-                android:id="@+id/quick_menu_home"
-                style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_home"
-                android:contentDescription="@string/car_quick_menu_home" />
+        <TextView
+            android:id="@+id/quick_menu_full_screen"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_fullscreen"
+            android:contentDescription="@string/car_quick_menu_full_screen" />
+    </GridLayout>
 
-            <TextView
-                android:id="@+id/quick_menu_play_pause"
-                style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_play_pause"
-                android:contentDescription="@string/car_quick_menu_play_pause" />
-
-            <TextView
-                android:id="@+id/quick_menu_full_screen"
-                style="@style/CarQuickMenuItem"
-                android:drawableTop="@drawable/ic_car_fullscreen"
-                android:contentDescription="@string/car_quick_menu_full_screen" />
-        </GridLayout>
-    </LinearLayout>
-
-</FrameLayout>
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>

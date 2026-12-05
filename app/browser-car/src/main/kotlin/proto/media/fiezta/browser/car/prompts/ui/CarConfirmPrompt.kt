@@ -1,57 +1,86 @@
 package proto.media.fiezta.browser.car.prompts.ui
 
-import proto.media.fiezta.browser.car.R
-
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
+import proto.media.fiezta.browser.car.R
+import proto.media.fiezta.browser.car.dialog.ui.CarDialog
+import proto.media.fiezta.browser.car.gestures.WheelCommand
+import proto.media.fiezta.browser.car.gestures.WheelFocus
 
 class CarConfirmPrompt(
-    private val prompt: View,
+    private val dialog: CarDialog,
+    wheelFocus: WheelFocus,
     private val onDismissed: () -> Unit
 ) {
 
-    private val title = prompt.findViewById<TextView>(R.id.confirm_prompt_title)
-    private val confirmButton = prompt.findViewById<TextView>(R.id.confirm_prompt_confirm)
-    private val cancelButton = prompt.findViewById<View>(R.id.confirm_prompt_cancel)
-    private var answer: ((Boolean) -> Unit)? = null
+    class Choice(val text: CharSequence, val icon: Int)
+
+    private val buttons = BUTTON_IDS.map { dialog.findViewById<TextView>(it) }
+    private var shownCount = 0
+    private var selected = 0
+    private var answer: ((Int?) -> Unit)? = null
 
     init {
-        cancelButton.setOnClickListener { finish(false) }
-        confirmButton.setOnClickListener { finish(true) }
-        val backCancels = View.OnKeyListener { _, keyCode, event ->
+        dialog.wheelFocus = wheelFocus
+        dialog.onCommand = ::handle
+        dialog.onClose = { finish(null) }
+        val backDismisses = View.OnKeyListener { _, keyCode, event ->
             if (keyCode != KeyEvent.KEYCODE_BACK) return@OnKeyListener false
-            if (event.action == KeyEvent.ACTION_UP) finish(false)
+            if (event.action == KeyEvent.ACTION_UP) finish(null)
             true
         }
-        listOf(confirmButton, cancelButton).forEach { button ->
-            button.setOnKeyListener(backCancels)
-            button.setOnFocusChangeListener { focused, hasFocus -> focused.isActivated = hasFocus }
+        buttons.forEachIndexed { index, button ->
+            button.setOnClickListener { finish(index) }
+            button.setOnKeyListener(backDismisses)
+            button.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) select(index) }
         }
     }
 
-    private val isShown: Boolean
-        get() = prompt.visibility == View.VISIBLE
-
-    fun show(titleText: CharSequence, confirmText: CharSequence, confirmIcon: Int, answer: (Boolean) -> Unit) {
-        finish(false)
+    fun show(titleText: CharSequence, choices: List<Choice>, selectedChoice: Int, answer: (Int?) -> Unit) {
+        finish(null)
         this.answer = answer
-        title.text = titleText
-        confirmButton.text = confirmText
-        confirmButton.setCompoundDrawablesWithIntrinsicBounds(0, confirmIcon, 0, 0)
-        prompt.visibility = View.VISIBLE
-        prompt.bringToFront()
-        cancelButton.isActivated = false
-        confirmButton.isActivated = true
-        confirmButton.requestFocus()
+        dialog.title = titleText
+        shownCount = choices.size
+        buttons.forEachIndexed { index, button ->
+            val choice = choices.getOrNull(index)
+            button.visibility = if (choice != null) View.VISIBLE else View.GONE
+            if (choice == null) return@forEachIndexed
+            button.text = choice.text
+            button.setCompoundDrawablesWithIntrinsicBounds(0, choice.icon, 0, 0)
+        }
+        dialog.show()
+        select(selectedChoice)
+        buttons[selectedChoice].requestFocus()
     }
 
-    private fun finish(confirmed: Boolean) {
-        if (!isShown) return
+    fun confirm(titleText: CharSequence, cancelText: CharSequence, confirmText: CharSequence, confirmIcon: Int, answer: (Boolean) -> Unit) =
+        show(titleText, listOf(Choice(cancelText, R.drawable.ic_car_close), Choice(confirmText, confirmIcon)), 1) { answer(it == 1) }
+
+    private fun handle(command: WheelCommand) {
+        when (command) {
+            WheelCommand.LEFT -> select(selected - 1)
+            WheelCommand.RIGHT -> select(selected + 1)
+            WheelCommand.COMMIT -> finish(selected)
+            WheelCommand.SHORTCUT1, WheelCommand.SHORTCUT2 -> Unit
+        }
+    }
+
+    private fun select(index: Int) {
+        selected = index.coerceIn(0, shownCount - 1)
+        buttons.forEachIndexed { i, button -> button.isActivated = i == selected }
+    }
+
+    private fun finish(choice: Int?) {
+        if (!dialog.isOpen) return
         val pending = answer
         answer = null
-        prompt.visibility = View.GONE
+        dialog.hide()
         onDismissed()
-        pending?.invoke(confirmed)
+        pending?.invoke(choice)
+    }
+
+    private companion object {
+        val BUTTON_IDS = listOf(R.id.confirm_prompt_choice_0, R.id.confirm_prompt_choice_1, R.id.confirm_prompt_choice_2)
     }
 }
