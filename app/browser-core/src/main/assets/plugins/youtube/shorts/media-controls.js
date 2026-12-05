@@ -8,19 +8,19 @@
     return window.fieztaPage.lastElements('youtube:navigationChanged')[name];
   }
 
-  fiezta.on(['nextClick', 'mediaNext'], function() {
+  fiezta.on(['right', 'mediaNext'], function() {
     var button = navigationButton('nextButton');
     if (button && !button.disabled) {
       button.click();
-      window.fieztaPage.feedback('youtube:nextShort', 'Next short');
+      window.fieztaPage.feedback('youtube:nextShort', fieztaI18n.youtube.getMessage('nextShort'));
     }
   });
 
-  fiezta.on(['previousClick', 'mediaPrevious'], function() {
+  fiezta.on(['left', 'mediaPrevious'], function() {
     var button = navigationButton('previousButton');
     if (button && !button.disabled) {
       button.click();
-      window.fieztaPage.feedback('youtube:previousShort', 'Previous short');
+      window.fieztaPage.feedback('youtube:previousShort', fieztaI18n.youtube.getMessage('previousShort'));
     }
   });
 

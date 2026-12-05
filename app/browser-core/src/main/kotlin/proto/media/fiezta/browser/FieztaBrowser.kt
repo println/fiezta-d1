@@ -62,8 +62,8 @@ class FieztaBrowser private constructor(
                 Requirement.ADBLOCK -> SettingsStorage.isAdBlockEnabledForHost(appContext, Uri.parse(url).host)
             }
         },
-        isOptionEnabled = { pluginId, script, option ->
-            val (key, default) = plugins.effectiveOptionKey(pluginId, script, option)
+        isFeatureEnabled = { feature ->
+            val (key, default) = plugins.optionKey(feature)
             BrowserSettings.isPluginOptionEnabled(appContext, key, default)
         },
         onEventsCleared = {},
@@ -99,9 +99,9 @@ class FieztaBrowser private constructor(
 
     fun dispatchDpad(keyCode: Int): Boolean {
         val event = when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT -> CarEvent.NEXT_CLICK
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT -> CarEvent.PREVIOUS_CLICK
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> CarEvent.NEXT_LONG_PRESS
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT -> CarEvent.RIGHT
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT -> CarEvent.LEFT
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> CarEvent.COMMIT
             else -> return false
         }
         return pluginInjector.dispatch(event)

@@ -123,7 +123,7 @@ class PluginsPhoneActivity : AppCompatActivity() {
     }
 
     private fun matchesQuery(manifest: PluginManifest): Boolean =
-        manifest.name.contains(query, ignoreCase = true)
+        manifest.displayName.contains(query, ignoreCase = true)
 
     private fun sectionLabel(text: String): TextView =
         (layoutInflater.inflate(R.layout.item_plugin_section, listContainer, false) as TextView).apply {
@@ -132,9 +132,9 @@ class PluginsPhoneActivity : AppCompatActivity() {
 
     private fun addPlugin(manifest: PluginManifest, position: Int?) {
         val row = layoutInflater.inflate(R.layout.item_plugin, listContainer, false)
-        bindMonogram(row.findViewById(R.id.plugin_monogram), manifest.name)
+        bindMonogram(row.findViewById(R.id.plugin_monogram), manifest.displayName)
         row.findViewById<TextView>(R.id.plugin_name).text =
-            if (position != null) "$position. ${manifest.name}" else manifest.name
+            if (position != null) "$position. ${manifest.displayName}" else manifest.displayName
 
         val originText = if (isInstalled(manifest.id)) R.string.plugins_origin_installed else R.string.plugins_origin_default
         row.findViewById<TextView>(R.id.plugin_origin).text = "${getString(originText)} · v${manifest.version}"
@@ -240,4 +240,6 @@ class PluginsPhoneActivity : AppCompatActivity() {
         private const val MENU_VOICE_LISTENER = 3
         private const val MENU_FEEDBACK = 4
     }
+
+    private val PluginManifest.displayName: String get() = source.text(this, PluginManifest.NAME_KEY)
 }

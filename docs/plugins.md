@@ -1,20 +1,25 @@
 # Plugins por URL
 
-Referência para quem escreve um plugin do Fiezta D1. Histórico da decisão:
-`docs/plans/35-plugins-por-url.md`.
+Referência para quem escreve um plugin do Fiezta D1. Histórico das decisões:
+`docs/plans/35-plugins-por-url.md` e `docs/plans/71-plugins-por-pagina.md`.
 
 ## O que é um plugin
 
 Uma pasta em `app/browser-core/src/main/assets/plugins/<id>/` (plugin padrão, embutido no APK) ou em
 `filesDir/plugins/<id>/` no aparelho (plugin instalado pelo usuário), contendo um
-`manifest.json` e os scripts que ele referencia. A URL da página decide qual plugin (e qual
-script dentro dele) roda — não há detecção de site por outro meio.
+`manifest.json`, os textos em `locales/` e os scripts que ele referencia. A URL da página decide
+o que roda — não há detecção de site por outro meio.
 
 ```
 app/browser-core/src/main/assets/plugins/youtube/
   manifest.json
-  watch.events.js
-  shorts.events.js
+  locales/en/messages.json
+  locales/pt_BR/messages.json
+  core.common.js
+  video/media-controls.js
+  video/fullscreen.js
+  shorts/media-controls.js
+  list/wheel-navigation.js
   voice-search.js
   ad-prune.tweak.js
   mobile-site.tweak.js
@@ -24,69 +29,92 @@ app/browser-core/src/main/assets/plugins/youtube/
 
 Nomes de script são relativos à pasta do plugin: sem `/` inicial, sem `..`, sem `\`.
 
-## `manifest.json`
+## `manifest.json` (versão 3)
+
+O plugin declara os domínios uma vez; cada página declara só o caminho. Cada funcionalidade diz
+em que páginas age, e a tela de configurações agrupa por página.
 
 ```json
 {
+  "manifest_version": 3,
   "id": "youtube",
-  "name": "YouTube",
-  "version": 1,
-  "rules": [
-    {
-      "match": ["https://youtube.com/shorts/*", "https://*.youtube.com/shorts/*"],
-      "events": "shorts.events.js"
-    },
-    {
-      "match": ["https://youtube.com/*", "https://*.youtube.com/*"],
-      "tweaks": [
-        { "script": "ad-prune.tweak.js", "runAt": "start", "requires": "adblock", "env": "both" },
-        {
-          "script": "player-scroll.tweak.js", "runAt": "loaded", "rerun": "urlChange", "env": "car",
-          "option": { "key": "pref_youtube_scroll_to_player", "default": true }
-        }
-      ]
-    }
+  "version": 3,
+  "default_locale": "en",
+  "domains": ["youtube.com"],
+  "core": [
+    { "hosts": ["m.youtube.com"], "scripts": ["core.common.js", "core.mobile.js"] },
+    { "scripts": ["core.common.js", "core.desktop.js"] }
+  ],
+  "pages": [
+    { "id": "video", "paths": ["/watch?*"] },
+    { "id": "home", "paths": ["/", "/?*"] }
+  ],
+  "features": [
+    { "id": "ad-skip", "script": "ad-prune.tweak.js", "runAt": "start", "requires": "adblock" },
+    { "id": "media-controls", "pages": ["video"], "script": "video/media-controls.js", "env": "car" },
+    { "id": "wheel-navigation", "pages": ["home"], "script": "list/wheel-navigation.js", "env": "car" }
   ]
 }
 ```
 
 | Campo | Tipo | Regra |
 |---|---|---|
+| `manifest_version` | int | tem de ser `3`; qualquer outro valor recusa o plugin |
 | `id` | string | casa `^[a-z0-9][a-z0-9_-]{0,31}$`; é o nome da pasta |
-| `name` | string | não vazio |
-| `version` | int | ≥ 1 |
-| `rules` | lista | ≥ 1 regra |
-| `fallback` | bool? | `false`. Só em plugin padrão. Marca o plugin de fallback: não pode ser desativado nem removido, e é mantido sempre **no fim** da pilha, para não passar na frente dos plugins de site |
+| `version` | int | ≥ 1; versão do plugin |
+| `default_locale` | string | obrigatório, um inglês (`en` ou `en_XX`); `locales/<default_locale>/messages.json` tem de existir |
+| `domains` | lista? | domínios do site (`youtube.com` cobre `youtube.com` e `*.youtube.com`, só https). Sem `domains`, o plugin vale para qualquer site — só em plugin padrão |
+| `pages` | lista? | `{ "id", "paths" }`; cada caminho começa com `/` e é juntado a cada domínio. `all` é reservado |
+| `features` | lista? | ver tabela abaixo |
+| `core` | lista? | `{ "hosts"?, "scripts" }`; vale o primeiro cujo host case (sem `hosts`, o site todo). Não aparece na tela e só desliga com o plugin |
+| `fallback` | bool? | `false`. Só em plugin padrão. Marca o plugin de fallback: não pode ser desativado nem removido, e é mantido sempre **no fim** da pilha |
 | `voice` | objeto? | ausente. Candidata o plugin a ouvinte de voz do carro; exatamente um de `resource` ou `search` (`id` de um motor em `assets/search/`) |
-| `voice.resource` | string? | caminho de busca do site, começando por `/` e com um `{searchTerms}`. O domínio vem das regras `match` do plugin, que têm de convergir para um só |
-| `voice.script` | string? | script que o app injeta no documento que ele abriu para a busca por voz; exige `resource`. É o plugin que decide o que fazer ao chegar |
-| `rules[].match` | lista de string | ≥ 1; padrão de URL, ver abaixo |
-| `rules[].events` | string? | nome do script de eventos |
-| `rules[].tweaks` | lista? | ver tabela abaixo |
+| `voice.resource` | string? | caminho de busca do site, começando por `/` e com um `{searchTerms}`. O plugin tem de ter um só domínio |
+| `voice.script` | string? | script que o app injeta no documento que ele abriu para a busca por voz; exige `resource` |
 
-Uma regra sem `events` e sem `tweaks` é inválida.
-
-Item de `tweaks`:
+Item de `features`:
 
 | Campo | Tipo | Padrão | Regra |
 |---|---|---|---|
+| `id` | string | — | obrigatório; o nome vem de `feature_<id>` |
+| `pages` | lista? | site todo | ids de `pages`; sem `pages`, a funcionalidade vale no site inteiro e aparece em "Todo o site" |
 | `script` | string | — | obrigatório |
-| `runAt` | `"committed"` \| `"domReady"` \| `"loaded"` \| `"idle"` \| `"route"` | `"loaded"` | Estágio do documento em que o script roda, ver "Estágios de documento". São os estágios do `hyflex`, um para um; `"start"` e `"ready"` continuam aceitos como nomes antigos de `committed` e `loaded` |
-| `rerun` | `"load"` \| `"urlChange"` | `"load"` | `load`: no máximo uma vez por carregamento de página. `urlChange`: de novo a cada mudança de URL que case e seja diferente da última em que rodou |
-| `requires` | `"adblock"`? | ausente | pré-condição de recurso do app; hoje só existe `adblock` (`SettingsStorage.isAdBlockEnabledForHost`) |
-| `env` | `"car"` \| `"phone"` \| `"both"` | `"both"` | onde o tweak roda |
-| `option` | `{ "key": string?, "default": bool }`? | ausente | personaliza a chave e o padrão do liga/desliga do tweak |
+| `runAt` | `"committed"` \| `"domReady"` \| `"loaded"` \| `"idle"` \| `"route"` | ausente | **sem `runAt` é evento** (o script registra `fiezta.on`, só no carro); com `runAt` é tweak, que roda nesse estágio. `"start"` e `"ready"` são nomes antigos de `committed` e `loaded` |
+| `rerun` | `"load"` \| `"urlChange"` | `"load"` | só tweak. `load`: uma vez por carregamento. `urlChange`: de novo a cada URL nova que case |
+| `requires` | `"adblock"`? | ausente | pré-condição; hoje só `adblock` (`SettingsStorage.isAdBlockEnabledForHost`) |
+| `env` | `"car"` \| `"phone"` \| `"both"` | `"both"` | onde o tweak roda; evento é sempre do carro |
+| `option` | `{ "key": string?, "default": bool? }`? | ausente | outra chave (uma preferência que já existia) ou outro padrão |
 
-- **Todo tweak tem liga/desliga**, com ou sem `option`. Sem `option`, a chave é
-  `pref_plugin_<id>_<script>` e o padrão é ligado; `option` só serve para escolher outra
-  chave (por exemplo uma já existente nas configurações) ou outro padrão.
-- Um tweak com `requires` não atendido não roda e aparece **desabilitado** na tela: com o
-  ad block desligado, não dá para ligar o `ad-prune.tweak.js`.
-- `option.key` só é honrada em **plugin padrão**; em **plugin instalado** a chave
-  efetiva é sempre `pref_plugin_<id>_<script sem .js, com . e - trocados por _>`
-  (`InstalledOptionKey.of`) e o default é forçado para `false`.
+- **Toda funcionalidade tem um checkbox por página** onde age. A chave é
+  `pref_plugin_<plugin>_<página ou all>_<funcionalidade>` (`FeatureOptionKey`, com `.` e `-`
+  trocados por `_`), padrão ligado.
+- O mesmo `id` pode aparecer em vários itens, com script diferente por página
+  (`media-controls` no Vídeo e nos Shorts); a mesma página não pode ter o mesmo `id` duas vezes.
+- Uma funcionalidade com `requires` não atendido não roda e aparece **desabilitada** na tela.
+- `option.key` só vale em **plugin padrão**; em **plugin instalado** a chave é sempre a derivada,
+  e os tweaks começam desligados (eventos, ligados).
 - Campo desconhecido em qualquer nível é ignorado.
-- Eventos são sempre do carro; não têm `env`.
+
+### Textos (`locales/`)
+
+No padrão das extensões do Firefox, com a pasta `locales/` sem o `_` (o `aapt` descarta pasta de
+asset que começa com `_`). Todo texto visível fica em `locales/<idioma>/messages.json`, nunca no
+manifesto nem no script:
+
+```json
+{
+  "name": { "message": "YouTube" },
+  "page_video": { "message": "Video" },
+  "feature_media-controls": { "message": "Steering wheel media control" },
+  "nextVideo": { "message": "Next video" }
+}
+```
+
+- O `default_locale` tem de ser um inglês (`en`, `en_US`, `en_GB`…), com `name`, todo `page_<id>` e todo `feature_<id>`; `pt_BR` e os outros são opcionais. Faltando,
+  o plugin não carrega.
+- O idioma do aparelho é procurado como `pt_BR`, depois `pt`, depois o `default_locale`.
+- Nos scripts: `fieztaI18n.<id>.getMessage('nextVideo')`. O app injeta `window.fieztaI18n[<id>]`
+  no documento antes do primeiro script do plugin.
 
 ### Estágios de documento
 
@@ -117,9 +145,8 @@ chega com a URL daquele documento, e é `committed` que zera o que já rodou nes
 - `*` casa qualquer sequência, inclusive vazia. Nenhum outro caractere é especial (`?` é
   literal).
 - Comparação **case-insensitive**.
-- Um padrão **universal** (que casaria qualquer URL, ex.: `*`) só é aceito em **plugin
-  padrão**; em plugin instalado é erro de validação — evita que um plugin de terceiros
-  sequestre o app inteiro.
+- Os padrões são montados a partir de `domains` e `paths`. Plugin instalado tem de declarar
+  `domains` — evita que um plugin de terceiros sequestre o app inteiro.
 
 ### Resolução
 
@@ -134,12 +161,11 @@ chega com a URL daquele documento, e é `committed` que zera o que já rodou nes
   usuário (`pref_voice_plugin`, tela "Voice listener" no menu de plugins). Escolha ausente,
   ou plugin escolhido que saiu da pilha, cai no **último candidato**, que é o de
   `fallback`. Não existe "nenhum".
-- **Eventos**: dado a pilha de plugins ativos (ordem de ativação, do primeiro ao
-  último), o primeiro plugin da pilha com uma regra de `events` cujo `match` case com a
-  URL atual vence. **Não** desce para o próximo plugin por especificidade — o primeiro
-  da pilha que tiver *alguma* regra de eventos casando já responde.
-- **Tweaks**: todos os tweaks de todas as regras que casam, de todos os plugins da
-  pilha, com `env` compatível, sem repetir o mesmo `(pluginId, script)`.
+- **Eventos**: dada a pilha de plugins ativos, o primeiro plugin com alguma funcionalidade de
+  evento casando com a URL vence, e rodam **todas** as dele que casam e estão ligadas. Desligar
+  uma funcionalidade não passa a vez ao próximo plugin: o evento cai no comportamento padrão.
+- **Tweaks**: todas as funcionalidades com `runAt` que casam, de todos os plugins da pilha, com
+  `env` compatível e ligadas.
 
 ## Núcleo e barramento de eventos (Plano 66)
 
@@ -208,7 +234,7 @@ volta da faixa atual — e so isso; os recem-tocados nunca entram nela, vivem na
 - `list` e playlist de verdade: vira a fila **e** a aba Playlist.
 - `stream` e fluxo: vira a fila, e a aba Playlist fica vazia. Declarar `{ shape: 'stream' }`
   sem `entries` basta — o runtime preenche a faixa atual a partir da metadata ja resolvida.
-  E o que `watch.events.js` e `shorts.events.js` fazem, porque essas paginas nao listam
+  E o que `video/media-controls.js` e `shorts/media-controls.js` fazem, porque essas paginas nao listam
   vizinho: quem move entre faixas ali sao os botoes do player, pelo `setAvailable`.
 - `none` (ou nenhum provider) deixa a fila para o historico do `WebView`, que e a base para
   navegar sem video.
@@ -236,7 +262,7 @@ fiezta.setQueueProvider(function () {
 
 Num `'stream'`, `entries` traz só o item atual — o passado é do app. O `id` de cada item da fila
 publicada é atribuído pelo app (o índice na lista completa), não pelo plugin; é esse índice que
-volta no evento `queueItem`. A informação 9 (há próximo/anterior) é independente da fila: um feed
+não é usado pelo plugin. A informação 9 (há próximo/anterior) é independente da fila: um feed
 tem próximo sem ter lista, e isso é normal.
 
 ### `id` no metadata
@@ -251,18 +277,21 @@ Sem `id`, a identidade da faixa (informação 5) é `url + título + autor`; um 
 próprio site é preferível quando título/autor podem se repetir entre faixas diferentes (por
 exemplo, dois vídeos com o mesmo título).
 
-### Eventos novos
+### Eventos
 
-Além dos já existentes (`nextClick`, `previousClick`, `nextLongPress`, `previousLongPress`,
-`play`, `pause`):
+O plugin recebe a **intenção**, não o gesto: o app traduz volante, botões, tela cheia
+automática, menu rápido e voz para estes nomes (`CarEvent` em `support/plugins/model`):
 
-- `restart` — comando 6; opcional. Sem handler, a base resolve (`currentTime = 0` com mídia,
-  `reload()` sem).
-- `seekTo` — recebe a posição em segundos, como string. Sem handler, a queda vai para o
-  handler `seekto` que o próprio site registrou em `navigator.mediaSession` e, sem ele, para o
-  `currentTime` do elemento eleito.
-- `queueItem` — comando 9; recebe o índice do item em `entries` (o mesmo que o app atribuiu ao
-  publicar a fila). Sem handler, o app tenta os recém-tocados e depois o histórico do `WebView`.
+| Evento | Quando |
+|---|---|
+| `left` / `right` | navegar para trás / para a frente fora da reprodução |
+| `commit` | confirmar (o centro do volante) fora da reprodução |
+| `mediaNext` / `mediaPrevious` | próxima / anterior com mídia tocando |
+| `mediaSeekForward` / `mediaSeekBackward` | avançar / voltar 10 s |
+| `mediaPlayPause` | tocar ou pausar |
+| `mediaToggleFullscreen` / `mediaEnterFullscreen` / `mediaExitFullscreen` | tela cheia |
+
+Sem handler, o app cai no comportamento padrão (tecla do D-pad ou comando de mídia do `hyflex`).
 
 ### De-para entre contextos
 
@@ -303,11 +332,6 @@ seletores de YouTube, Instagram ou Twitter, e não devem ser copiados como se fo
     };
   });
 
-  fiezta.on('queueItem', function (index) {
-    var playlist = currentPlaylist();
-    var item = playlist.items[Number(index)];
-    if (item) { location.href = item.url; }
-  });
 })();
 ```
 
@@ -335,8 +359,8 @@ seletores de YouTube, Instagram ou Twitter, e não devem ser copiados como se fo
     };
   });
 
-  fiezta.on('nextClick', function () { window.scrollBy(0, window.innerHeight); });
-  fiezta.on('previousClick', function () { window.scrollBy(0, -window.innerHeight); });
+  fiezta.on('right', function () { window.scrollBy(0, window.innerHeight); });
+  fiezta.on('left', function () { window.scrollBy(0, -window.innerHeight); });
 })();
 ```
 
@@ -344,7 +368,7 @@ seletores de YouTube, Instagram ou Twitter, e não devem ser copiados como se fo
 
 Nada declarado: sem `setQueueProvider`, a fila publicada é o histórico do `WebView`; sem
 `setMetadataProvider`, título e autor vêm de `navigator.mediaSession` ou do título da página e do
-host; sem handlers de `nextClick`/`previousClick`, não há próximo/anterior. O app cobre os dez
+host; sem handlers de `right`/`left`, não há próximo/anterior. O app cobre os dez
 comandos e as dez informações sozinho.
 
 ## Runtime JS (`fiezta`)
@@ -352,10 +376,8 @@ comandos e as dez informações sozinho.
 Todo script de eventos roda depois de `assets/plugins/fiezta-runtime.js`, que expõe
 `window.fiezta` (`window.fiesta` continua existindo como alias do mesmo objeto, para plugins instalados antes da renomeação):
 
-- `fiezta.on(nome, fn)` — nome é um dos eventos do carro:
-  `nextClick`, `previousClick`, `nextLongPress`, `previousLongPress`, `play`, `pause`
-  (também disparado pelo stop do painel). Sem handler para `play`/`pause`, o app toca ou pausa
-  o `<video>` da página. Registrar de novo substitui o handler.
+- `fiezta.on(nome, fn)` — nome é um dos eventos da tabela "Eventos" (ou uma lista deles).
+  Registrar de novo substitui o handler.
 - `fiezta.setAvailable({ next, previous })` — reporta se cada tecla tem efeito agora. A queda
   para o site é por chave: a que o plugin informar vale, e a que ele **omitir** vem do que o
   site registrou em `navigator.mediaSession.setActionHandler('nexttrack'/'previoustrack', fn)`,
@@ -405,16 +427,15 @@ Todo script de eventos roda depois de `assets/plugins/fiezta-runtime.js`, que ex
   `queueProvider` e o último JSON de fila publicado.
 
 Um script de tweak não usa `fiezta` — é JS livre, avaliado uma vez (ou a cada URL,
-conforme `rerun`) na página. Para dar feedback ao motorista do que fez, chama
-`window.fieztaPage.feedback('<id>:<codigoDaAcao>', 'Default text in English')`: o prefixo é o id
-do plugin, o código identifica a ação (é por ele que uma tradução entra depois) e o texto em
-inglês é o que aparece hoje. O feedback vira um toast só no carro, e a opção "Feedback do
+conforme `rerun`) na página. Para dar feedback do que fez, chama
+`window.fieztaPage.feedback('<id>:<codigo>', fieztaI18n.<id>.getMessage('<codigo>'))`: o prefixo
+é o id do plugin, o código identifica a ação e é também a chave do texto em `locales/`. O feedback vira um toast só no carro, e a opção "Feedback do
 plugin", no menu da tela de Plugins do celular, desliga o de todos os plugins. Três tweaks do
 YouTube dão feedback: `skippingAd` uma vez por anúncio, `scrollingToPlayer` uma vez por faixa
 trazida de volta e `unmuted` ao tirar o mudo. O `still-watching` age calado. Os scripts de
 eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `nextVideo`,
 `previousVideo`, `restartingVideo`, `seekingForward`, `seekingBackward` e `skippingAd` em
-`watch.events.js`; `nextShort` e `previousShort` em `shorts.events.js`.
+`video/media-controls.js`; `nextShort` e `previousShort` em `shorts/media-controls.js`.
 
 ## Onde ficam
 
@@ -442,9 +463,10 @@ eventos chamam a mesma função a cada tecla do volante que de fato fez algo: `n
   `PreferencesPluginStateStore`, `AndroidPluginLog`, `PluginHandlersBridge` (ponte
   `fieztaplugins`, só no carro), `PluginZipInstaller` (abre o `.zip` escolhido pelo usuário e
   delega a extração ao `ZipPluginArchive`) e `PluginLifecycleAlignment`.
-- `features/domain/phone/plugins/PluginsPhoneActivity` — tela de gerenciamento no
-  celular (ativar/desativar, ligar/desligar cada tweak, apagar, instalar de `.zip`,
-  restaurar padrões, escolher o ouvinte de voz).
+- `browser-phone/.../plugins/ui/` — telas do celular: `PluginsPhoneActivity` (ativar/desativar,
+  apagar, instalar de `.zip`, restaurar padrões, escolher o ouvinte de voz) e
+  `PluginDetailsPhoneActivity` (switch do plugin, e uma seção por página — "Todo o site"
+  primeiro — com um checkbox por funcionalidade).
 
 ## Testes
 

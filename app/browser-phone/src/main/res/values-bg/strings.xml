@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Търсене</string>
     <string name="plugins_restore_defaults">Възстановяване по подразбиране</string>
     <string name="plugins_review_files">Файлове</string>
-    <string name="page_plugins_events_section">Събития от волана</string>
     <string name="settings_topic_general_title">Общи</string>
     <string name="plugins_origin_installed">Инсталиран</string>
     <string name="plugins_install_failed">Плъгинът не можа да бъде инсталиран: %1$s</string>
-    <string name="page_plugins_tweaks_section">Настройки на страницата</string>
     <string name="voice_listener_summary">Само един плъгин може да отговаря на гласови команди от автомобила.</string>
     <string name="plugins_origin_default">Вграден</string>
     <string name="plugins_requires_ad_block">изисква блокиране на реклами</string>

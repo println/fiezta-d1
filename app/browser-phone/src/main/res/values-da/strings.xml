@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Søg</string>
     <string name="plugins_restore_defaults">Gendan standarder</string>
     <string name="plugins_review_files">Filer</string>
-    <string name="page_plugins_events_section">Rathændelser</string>
     <string name="settings_topic_general_title">Generelt</string>
     <string name="plugins_origin_installed">Installeret</string>
     <string name="plugins_install_failed">Pluginnet kunne ikke installeres: %1$s</string>
-    <string name="page_plugins_tweaks_section">Sidejusteringer</string>
     <string name="voice_listener_summary">Kun ét plugin kan besvare stemmekommandoer fra bilen.</string>
     <string name="plugins_origin_default">Indbygget</string>
     <string name="plugins_requires_ad_block">kræver annonceblokering</string>

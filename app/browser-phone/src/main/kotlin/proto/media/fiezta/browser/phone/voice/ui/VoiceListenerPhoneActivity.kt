@@ -40,7 +40,7 @@ class VoiceListenerPhoneActivity : AppCompatActivity() {
         (layoutInflater.inflate(R.layout.item_voice_listener, options, false) as RadioButton).apply {
             id = View.generateViewId()
             tag = plugin.id
-            text = plugin.name
+            text = AppPlugins.source(context).text(plugin, PluginManifest.NAME_KEY)
         }
 
     private fun checkedOptionFor(candidates: List<PluginManifest>, options: RadioGroup): View? {

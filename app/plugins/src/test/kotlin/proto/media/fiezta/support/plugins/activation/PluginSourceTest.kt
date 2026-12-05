@@ -72,7 +72,7 @@ class PluginSourceTest {
 
     @Test
     fun scriptsOfPluginsThatAreNotInstalledComeFromTheDefaults() {
-        assertEquals("default:youtube/watch.events.js", source(FakeStore(state())).script("youtube", "watch.events.js"))
+        assertEquals("default:youtube/video/media-controls.js", source(FakeStore(state())).script("youtube", "video/media-controls.js"))
     }
 
     @Test

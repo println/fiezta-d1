@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Otsi</string>
     <string name="plugins_restore_defaults">Taasta vaikeseaded</string>
     <string name="plugins_review_files">Failid</string>
-    <string name="page_plugins_events_section">Rooliratta sündmused</string>
     <string name="settings_topic_general_title">Üldine</string>
     <string name="plugins_origin_installed">Paigaldatud</string>
     <string name="plugins_install_failed">Plugina paigaldamine ebaõnnestus: %1$s</string>
-    <string name="page_plugins_tweaks_section">Lehekohandused</string>
     <string name="voice_listener_summary">Auto häälkäsklustele saab vastata ainult üks plugin.</string>
     <string name="plugins_origin_default">Sisseehitatud</string>
     <string name="plugins_requires_ad_block">nõuab reklaamiblokeerijat</string>

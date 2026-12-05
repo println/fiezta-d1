@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Hae</string>
     <string name="plugins_restore_defaults">Palauta oletukset</string>
     <string name="plugins_review_files">Tiedostot</string>
-    <string name="page_plugins_events_section">Ratin tapahtumat</string>
     <string name="settings_topic_general_title">Yleiset</string>
     <string name="plugins_origin_installed">Asennettu</string>
     <string name="plugins_install_failed">Laajennuksen asennus epäonnistui: %1$s</string>
-    <string name="page_plugins_tweaks_section">Sivusäädöt</string>
     <string name="voice_listener_summary">Vain yksi laajennus voi vastata auton puhekomentoihin.</string>
     <string name="plugins_origin_default">Sisäänrakennettu</string>
     <string name="plugins_requires_ad_block">vaatii mainosten eston</string>

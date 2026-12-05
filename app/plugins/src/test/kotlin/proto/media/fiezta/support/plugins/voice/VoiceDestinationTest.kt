@@ -1,7 +1,6 @@
 package proto.media.fiezta.support.plugins.voice
 
-import proto.media.fiezta.support.plugins.model.PluginManifest
-import proto.media.fiezta.support.plugins.model.PluginRule
+import proto.media.fiezta.support.plugins.testManifest
 import proto.media.fiezta.support.plugins.model.VoiceSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,13 +22,8 @@ class VoiceDestinationTest {
     private val youtubeEngine = FakeEngine("youtube", "youtube.com")
     private val destination = VoiceDestination(SearchEngineSelector(listOf(google, youtubeEngine), google))
 
-    private fun manifest(voice: VoiceSpec?, match: String = "https://*.youtube.com/*") = PluginManifest(
-        id = "youtube",
-        name = "YouTube",
-        version = 1,
-        rules = listOf(PluginRule(listOf(match), "events.js", emptyList())),
-        voice = voice
-    )
+    private fun manifest(voice: VoiceSpec?, domains: List<String> = listOf("youtube.com")) =
+        testManifest("youtube", "YouTube", domains = domains, voice = voice)
 
     @Test
     fun pluginResourceIsJoinedToThePluginDomain() {
@@ -67,7 +61,7 @@ class VoiceDestinationTest {
     fun aPluginOfManyDomainsFallsBackToTheEngine() {
         val listener = manifest(
             VoiceSpec(resource = "/results?search_query={searchTerms}", script = "voice-search.js", searchEngineId = null),
-            match = "https://*/*"
+            domains = listOf("youtube.com", "youtu.be")
         )
         assertEquals("https://google.com/search?q=x", destination.of(listOf(listener), selectedPluginId = null, query = "x", contextUrl = null).url)
     }
@@ -76,7 +70,7 @@ class VoiceDestinationTest {
     fun theUserChoosesWhichPluginListens() {
         val youtube = manifest(VoiceSpec(resource = "/results?search_query={searchTerms}", script = "voice-search.js", searchEngineId = null))
         val other = manifest(VoiceSpec(resource = null, script = null, searchEngineId = "google"))
-            .copy(id = "other", rules = listOf(PluginRule(listOf("https://*.other.com/*"), "events.js", emptyList())))
+            .copy(id = "other", domains = listOf("other.com"))
         assertEquals(
             "https://google.com/search?q=x",
             destination.of(listOf(youtube, other), selectedPluginId = "other", query = "x", contextUrl = null).url

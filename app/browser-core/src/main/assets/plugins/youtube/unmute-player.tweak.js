@@ -2,13 +2,13 @@
   if (!window.fieztaPage || window.__fieztaUnmutePlayer) { return; }
   window.__fieztaUnmutePlayer = true;
 
-  var onWatch = false;
+  var onPlayerPage = false;
   var state = null;
-  window.fieztaPage.on('youtube:pageChanged', function(detail) { onWatch = detail.kind === 'watch'; });
+  window.fieztaPage.on('youtube:pageChanged', function(detail) { onPlayerPage = detail.kind === 'watch' || detail.kind === 'shorts'; });
   window.fieztaPage.on('youtube:playerStateChanged', function(detail, elements) {
     var startedPlaying = detail.state === 'playing' && state !== 'playing';
     state = detail.state;
-    if (onWatch && startedPlaying && detail.muted) { unmute(elements.video, elements.player); }
+    if (onPlayerPage && startedPlaying && detail.muted) { unmute(elements.video, elements.player); }
   });
 
   function unmute(video, player) {
@@ -16,6 +16,6 @@
     if (player && typeof player.unMute === 'function') { player.unMute(); }
     video.muted = false;
     if (video.volume === 0) { video.volume = 1; }
-    window.fieztaPage.feedback('youtube:unmuted', 'Sound turned on');
+    window.fieztaPage.feedback('youtube:unmuted', fieztaI18n.youtube.getMessage('unmuted'));
   }
 })();

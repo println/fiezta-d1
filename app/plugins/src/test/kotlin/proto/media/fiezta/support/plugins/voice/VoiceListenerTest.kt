@@ -1,7 +1,6 @@
 package proto.media.fiezta.support.plugins.voice
 
-import proto.media.fiezta.support.plugins.model.PluginManifest
-import proto.media.fiezta.support.plugins.model.PluginRule
+import proto.media.fiezta.support.plugins.testManifest
 import proto.media.fiezta.support.plugins.model.VoiceSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,14 +8,8 @@ import org.junit.Test
 
 class VoiceListenerTest {
 
-    private fun manifest(id: String, voice: VoiceSpec?, fallback: Boolean = false) = PluginManifest(
-        id = id,
-        name = id,
-        version = 1,
-        rules = listOf(PluginRule(match = listOf("*"), events = "$id.events.js", tweaks = emptyList())),
-        voice = voice,
-        fallback = fallback
-    )
+    private fun manifest(id: String, voice: VoiceSpec?, fallback: Boolean = false) =
+        testManifest(id, voice = voice, fallback = fallback)
 
     private val youtube = manifest("youtube", VoiceSpec(resource = "/results?search_query={searchTerms}", script = "voice-search.js", searchEngineId = null))
     private val generic = manifest("generic", VoiceSpec(resource = null, script = null, searchEngineId = "google"))

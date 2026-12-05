@@ -1,129 +1,102 @@
 package proto.media.fiezta.support.plugins.manifest
 
-import proto.media.fiezta.support.plugins.model.PageStage
-import proto.media.fiezta.support.plugins.model.PluginEnv
+import proto.media.fiezta.support.plugins.eventFeature
+import proto.media.fiezta.support.plugins.model.CoreSpec
+import proto.media.fiezta.support.plugins.model.FeatureSpec
 import proto.media.fiezta.support.plugins.model.PluginManifest
 import proto.media.fiezta.support.plugins.model.PluginOrigin
-import proto.media.fiezta.support.plugins.model.PluginRule
-import proto.media.fiezta.support.plugins.model.Requirement
-import proto.media.fiezta.support.plugins.model.Rerun
-import proto.media.fiezta.support.plugins.model.TweakOption
-import proto.media.fiezta.support.plugins.model.TweakSpec
+import proto.media.fiezta.support.plugins.model.PluginPage
+import proto.media.fiezta.support.plugins.testManifest
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PluginManifestValidatorTest {
 
-    private fun manifest(
+    private val video = PluginPage("video", listOf("/watch?*"))
+
+    private fun isValid(manifest: PluginManifest, origin: PluginOrigin = PluginOrigin.DEFAULT) =
+        PluginManifestValidator.errors(manifest, origin).isEmpty()
+
+    private fun youtube(
         id: String = "youtube",
         version: Int = 1,
-        rules: List<PluginRule> = listOf(PluginRule(listOf("https://youtube.com/*"), "events.js", emptyList()))
-    ) = PluginManifest(id, "YouTube", version, rules)
+        pages: List<PluginPage> = listOf(video),
+        features: List<FeatureSpec> = listOf(eventFeature("controls", listOf("video")))
+    ) = testManifest(id, version = version, domains = listOf("youtube.com"), pages = pages, features = features)
 
     @Test
-    fun ruleWithOnlyACoreIsValid() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), null, emptyList(), listOf("core.js")))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.INSTALLED).isEmpty())
+    fun youtubeShapedManifestIsValid() {
+        assertTrue(isValid(youtube(), PluginOrigin.INSTALLED))
     }
 
     @Test
-    fun coreScriptNameCannotEscapeThePluginFolder() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), null, emptyList(), listOf("../core.js")))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.INSTALLED).isNotEmpty())
+    fun manifestWithOnlyACoreIsValid() {
+        assertTrue(isValid(youtube(pages = emptyList(), features = emptyList()).copy(core = listOf(CoreSpec(emptyList(), listOf("core.js"))))))
     }
 
     @Test
-    fun youtubeManifestIsValid() {
-        val rules = listOf(
-            PluginRule(
-                listOf("https://youtube.com/shorts/*", "https://*.youtube.com/shorts/*"),
-                "shorts.events.js",
-                emptyList()
-            ),
-            PluginRule(
-                listOf("https://youtube.com/watch?*", "https://*.youtube.com/watch?*"),
-                "watch.events.js",
-                emptyList()
-            ),
-            PluginRule(
-                listOf("https://youtube.com/*", "https://*.youtube.com/*"),
-                null,
-                listOf(
-                    TweakSpec("ad-prune.tweak.js", PageStage.COMMITTED, Rerun.LOAD, Requirement.ADBLOCK, PluginEnv.BOTH, null),
-                    TweakSpec(
-                        "player-scroll.tweak.js", PageStage.COMMITTED, Rerun.LOAD, null, PluginEnv.CAR,
-                        TweakOption("pref_youtube_scroll_to_player", true)
-                    )
-                )
-            )
-        )
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isEmpty())
+    fun manifestWithNothingToRunIsInvalid() {
+        assertFalse(isValid(youtube(pages = emptyList(), features = emptyList())))
     }
 
     @Test
-    fun invalidIdWithPathTraversal() {
-        assertTrue(PluginManifestValidator.errors(manifest(id = "../x"), PluginOrigin.DEFAULT).isNotEmpty())
-    }
-
-    @Test
-    fun invalidIdWithUppercase() {
-        assertTrue(PluginManifestValidator.errors(manifest(id = "YouTube"), PluginOrigin.DEFAULT).isNotEmpty())
-    }
-
-    @Test
-    fun invalidIdWhenBlank() {
-        assertTrue(PluginManifestValidator.errors(manifest(id = ""), PluginOrigin.DEFAULT).isNotEmpty())
-    }
-
-    @Test
-    fun invalidIdWhenTooLong() {
-        assertTrue(PluginManifestValidator.errors(manifest(id = "a".repeat(33)), PluginOrigin.DEFAULT).isNotEmpty())
+    fun invalidIds() {
+        listOf("../x", "YouTube", "", "a".repeat(33)).forEach { assertFalse(it, isValid(youtube(id = it))) }
     }
 
     @Test
     fun invalidVersionZero() {
-        assertTrue(PluginManifestValidator.errors(manifest(version = 0), PluginOrigin.DEFAULT).isNotEmpty())
+        assertFalse(isValid(youtube(version = 0)))
     }
 
     @Test
-    fun invalidRuleWithoutEventsOrTweaks() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), null, emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isNotEmpty())
+    fun featureOnAnUnknownPageIsInvalid() {
+        assertFalse(isValid(youtube(features = listOf(eventFeature("controls", listOf("shorts"))))))
     }
 
     @Test
-    fun invalidRuleWithEmptyMatch() {
-        val rules = listOf(PluginRule(emptyList(), "events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isNotEmpty())
+    fun theSameFeatureTwiceOnOnePageIsInvalid() {
+        val twice = listOf(eventFeature("controls", listOf("video"), "a.js"), eventFeature("controls", listOf("video"), "b.js"))
+        assertFalse(isValid(youtube(features = twice)))
     }
 
     @Test
-    fun universalMatchInvalidForInstalled() {
-        val rules = listOf(PluginRule(listOf("*"), "events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.INSTALLED).isNotEmpty())
+    fun theSameFeatureOnTwoPagesIsValid() {
+        val shorts = PluginPage("shorts", listOf("/shorts/*"))
+        val features = listOf(eventFeature("controls", listOf("video"), "a.js"), eventFeature("controls", listOf("shorts"), "b.js"))
+        assertTrue(isValid(youtube(pages = listOf(video, shorts), features = features)))
     }
 
     @Test
-    fun universalMatchValidForDefault() {
-        val rules = listOf(PluginRule(listOf("*"), "events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isEmpty())
+    fun pagePathMustStartWithSlash() {
+        assertFalse(isValid(youtube(pages = listOf(PluginPage("video", listOf("watch?*"))))))
     }
 
     @Test
-    fun invalidScriptWithParentDirectory() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), "../events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isNotEmpty())
+    fun allIsReservedForTheWholeSite() {
+        assertFalse(isValid(youtube(pages = listOf(PluginPage("all", listOf("/x"))), features = listOf(eventFeature("controls", listOf("all"))))))
     }
 
     @Test
-    fun invalidScriptWithLeadingSlash() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), "/events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isNotEmpty())
+    fun everyNameNeedsAMessageInTheDefaultLocale() {
+        val manifest = youtube()
+        assertFalse(isValid(manifest.copy(messages = manifest.messages - PluginManifest.pageNameKey("video"))))
+        assertFalse(isValid(manifest.copy(messages = manifest.messages - PluginManifest.featureNameKey("controls"))))
+        assertFalse(isValid(manifest.copy(messages = manifest.messages - PluginManifest.NAME_KEY)))
     }
 
     @Test
-    fun invalidScriptWithBackslash() {
-        val rules = listOf(PluginRule(listOf("https://youtube.com/*"), "sub\\events.js", emptyList()))
-        assertTrue(PluginManifestValidator.errors(manifest(rules = rules), PluginOrigin.DEFAULT).isNotEmpty())
+    fun installedPluginsMustDeclareDomains() {
+        val universal = testManifest("generic")
+        assertTrue(isValid(universal, PluginOrigin.DEFAULT))
+        assertFalse(isValid(universal, PluginOrigin.INSTALLED))
+    }
+
+    @Test
+    fun scriptNamesCannotEscapeThePluginFolder() {
+        listOf("../events.js", "/events.js", "sub\\events.js").forEach {
+            assertFalse(it, isValid(youtube(features = listOf(eventFeature("controls", listOf("video"), it)))))
+        }
     }
 }

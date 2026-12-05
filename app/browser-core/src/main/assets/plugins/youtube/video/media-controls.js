@@ -6,7 +6,7 @@
   var queue = null;
 
   function elementsOf(name) { return bus.lastElements('youtube:' + name) || {}; }
-  function feedback(code, text) { bus.feedback('youtube:' + code, text); }
+  function feedback(code) { bus.feedback('youtube:' + code, fieztaI18n.youtube.getMessage(code)); }
 
   function publishAvailability() {
     var available = {};
@@ -44,43 +44,43 @@
     return videoId ? 'https://i.ytimg.com/vi/' + videoId + '/' + quality + 'default.jpg' : '';
   }
 
-  fiezta.on(['nextClick', 'mediaNext'], function() {
+  fiezta.on(['right', 'mediaNext'], function() {
     var ads = elementsOf('adChanged');
     if (ads.skipButton) {
       ads.skipButton.click();
-      feedback('skippingAd', 'Skipping ad');
+      feedback('skippingAd');
       return;
     }
     if (ads.adVideo && isFinite(ads.adVideo.duration)) {
       ads.adVideo.currentTime = ads.adVideo.duration;
-      feedback('skippingAd', 'Skipping ad');
+      feedback('skippingAd');
       return;
     }
     var next = elementsOf('navigationChanged').nextButton;
     if (next) {
       if (navigation.next) {
         next.click();
-        feedback('nextVideo', 'Next video');
+        feedback('nextVideo');
       }
       return;
     }
     var player = elementsOf('trackChanged').player;
     if (player && typeof player.nextVideo === 'function') {
       player.nextVideo();
-      feedback('nextVideo', 'Next video');
+      feedback('nextVideo');
     }
   });
 
-  fiezta.on(['previousClick', 'mediaPrevious'], function() {
+  fiezta.on(['left', 'mediaPrevious'], function() {
     var previous = elementsOf('navigationChanged').previousButton;
     if (previous && navigation.previous) {
       previous.click();
-      feedback('previousVideo', 'Previous video');
+      feedback('previousVideo');
     } else {
       var video = elementsOf('playerStateChanged').video;
       if (video) {
         video.currentTime = 0;
-        feedback('restartingVideo', 'Restarting video');
+        feedback('restartingVideo');
       }
     }
   });
@@ -105,31 +105,13 @@
     setTimeout(function() { tapPlayerSide(forward); }, 200);
   }
 
-  fiezta.on(['nextLongPress', 'mediaSeekForward'], function() {
+  fiezta.on(['commit', 'mediaSeekForward'], function() {
     doubleTapSeek(true);
-    feedback('seekingForward', 'Forward 10 seconds');
+    feedback('seekingForward');
   });
-  fiezta.on(['previousLongPress', 'mediaSeekBackward'], function() {
+  fiezta.on('mediaSeekBackward', function() {
     doubleTapSeek(false);
-    feedback('seekingBackward', 'Back 10 seconds');
-  });
-
-  var FULLSCREEN_BUTTONS = '.ytp-fullscreen-button, button.fullscreen-icon, .fullscreen-icon';
-
-  function enterFullscreen() {
-    if (document.fullscreenElement) { return; }
-    var button = document.querySelector(FULLSCREEN_BUTTONS);
-    if (button) { button.click(); return; }
-    var player = elementsOf('trackChanged').player;
-    if (player && player.requestFullscreen) { player.requestFullscreen(); }
-  }
-  function exitFullscreen() {
-    if (document.fullscreenElement) { document.exitFullscreen(); }
-  }
-  fiezta.on('mediaEnterFullscreen', enterFullscreen);
-  fiezta.on('mediaExitFullscreen', exitFullscreen);
-  fiezta.on('mediaToggleFullscreen', function() {
-    if (document.fullscreenElement) { exitFullscreen(); } else { enterFullscreen(); }
+    feedback('seekingBackward');
   });
 
   function queueEntry(entry, quality) {
@@ -153,14 +135,6 @@
   }
 
   fiezta.setQueueProvider(queueForRuntime);
-  fiezta.on('queueItem', function(index) {
-    var link = (elementsOf('queueChanged').itemLinks || [])[Number(index)];
-    if (link) {
-      link.click();
-    } else if (Number(index) > 0) {
-      fiezta.dispatch('nextClick');
-    }
-  });
   fiezta.setMetadataProvider(function() {
     if (!track || !track.title) { return null; }
     return { id: track.videoId, title: track.title, artist: track.author, artwork: thumbnailOf(track.videoId, 'hq') };

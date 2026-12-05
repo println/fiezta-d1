@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Suchen</string>
     <string name="plugins_restore_defaults">Standard wiederherstellen</string>
     <string name="plugins_review_files">Dateien</string>
-    <string name="page_plugins_events_section">Lenkrad-Ereignisse</string>
     <string name="settings_topic_general_title">Allgemein</string>
     <string name="plugins_origin_installed">Installiert</string>
     <string name="plugins_install_failed">Plugin konnte nicht installiert werden: %1$s</string>
-    <string name="page_plugins_tweaks_section">Seitenanpassungen</string>
     <string name="voice_listener_summary">Nur ein Plugin kann auf Sprachbefehle aus dem Fahrzeug reagieren.</string>
     <string name="plugins_origin_default">Integriert</string>
     <string name="plugins_requires_ad_block">erfordert Werbeblocker</string>

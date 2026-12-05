@@ -86,8 +86,8 @@ test('a plugin handler shadows the one the site registered', () => {
   let siteCalls = 0;
   let pluginCalls = 0;
   page.mediaSession.setActionHandler('nexttrack', () => { siteCalls += 1; });
-  page.fiezta.on('nextClick', () => { pluginCalls += 1; });
-  page.fiezta.dispatch('nextClick');
+  page.fiezta.on('right', () => { pluginCalls += 1; });
+  page.fiezta.dispatch('right');
   assert.equal(pluginCalls, 1);
   assert.equal(siteCalls, 0);
   page.close();
@@ -201,7 +201,7 @@ test('site metadata and action handlers with nothing actually playing is not a t
 
 test('the generic plugin registering handlers with nothing playing is not a track', () => {
   const page = startPage({});
-  page.fiezta.on('nextClick', () => {});
+  page.fiezta.on('right', () => {});
   page.fiezta.setAvailable({ next: true, previous: true });
   const reading = page.lastReading();
   assert.equal(reading.isTrack, false);

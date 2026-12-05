@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Пребарај</string>
     <string name="plugins_restore_defaults">Врати ги стандардните</string>
     <string name="plugins_review_files">Датотеки</string>
-    <string name="page_plugins_events_section">Настани од воланот</string>
     <string name="settings_topic_general_title">Општо</string>
     <string name="plugins_origin_installed">Инсталиран</string>
     <string name="plugins_install_failed">Приклучокот не можеше да се инсталира: %1$s</string>
-    <string name="page_plugins_tweaks_section">Прилагодувања на страницата</string>
     <string name="voice_listener_summary">Само еден приклучок може да одговара на гласовни команди од автомобилот.</string>
     <string name="plugins_origin_default">Вграден</string>
     <string name="plugins_requires_ad_block">бара блокирање реклами</string>

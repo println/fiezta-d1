@@ -52,7 +52,7 @@ function listPage(url, html) {
     event.preventDefault();
     page.opened.push(link.getAttribute('href'));
   }));
-  page.load('youtube', 'list.events.js');
+  page.load('youtube', 'list', 'wheel-navigation.js');
   page.press = (event) => page.fiezta.dispatch(event);
   page.selected = () => Array.from(document.querySelectorAll('.fiezta-list-selected')).map((card) => (card.matches('a') ? card : card.querySelector('a')).getAttribute('href'));
   return page;
@@ -60,60 +60,58 @@ function listPage(url, html) {
 
 test('on search results the wheel keys stop at video and short thumbnails, in page order', () => {
   const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=one'], 'the first key selects the first visible video');
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/shorts/short'], 'a short is a stop too');
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=two'], 'playlists and the channel link are skipped');
   let scrolled = 0;
   page.window.scrollBy = (_x, y) => { scrolled += y; };
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=two'], 'the last video stays selected');
   assert.ok(scrolled > 0, 'the page scrolls so YouTube loads more videos');
-  page.press('previousClick');
+  page.press('left');
   assert.deepEqual(page.selected(), ['/shorts/short']);
   page.close();
 });
 
-for (const key of ['nextLongPress', 'previousLongPress', 'play', 'pause']) {
-  test(`${key} opens the selected video`, () => {
-    const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
-    page.press('nextClick');
-    page.press('nextClick');
-    page.press('nextClick');
-    page.press(key);
-    assert.deepEqual(page.opened, ['/watch?v=two']);
-    assert.deepEqual(page.selected(), []);
-    page.close();
-  });
-}
+test('commit opens the selected video', () => {
+  const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
+  page.press('right');
+  page.press('right');
+  page.press('right');
+  page.press('commit');
+  assert.deepEqual(page.opened, ['/watch?v=two']);
+  assert.deepEqual(page.selected(), []);
+  page.close();
+});
 
 test('opening with nothing selected does nothing', () => {
   const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
-  page.press('play');
+  page.press('commit');
   assert.deepEqual(page.opened, []);
   page.close();
 });
 
 test('the channel videos grid is walked left, right, then the next row', () => {
   const page = listPage('https://m.youtube.com/@band/videos', CHANNEL);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=left']);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=right'], 'one stop per video, the title link does not count');
   page.close();
 });
 
 test('the home feed is one queue of videos, mixes and shorts', () => {
   const page = listPage('https://m.youtube.com/', HOME);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=first']);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=mix&list=RD1']);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/shorts/short']);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=second']);
   page.close();
 });
@@ -128,7 +126,7 @@ test('past the last loaded video the next one YouTube loads is selected, like a 
     link.scrollIntoView = () => {};
     page.document.body.appendChild(more);
   };
-  ['one', 'short', 'two', 'three'].forEach(() => page.press('nextClick'));
+  ['one', 'short', 'two', 'three'].forEach(() => page.press('right'));
   await page.waitFor(() => page.selected()[0] === '/watch?v=three');
   page.close();
 });
@@ -143,14 +141,14 @@ test('a page with no video loaded yet scrolls and selects the first one that arr
     link.scrollIntoView = () => {};
     page.document.body.appendChild(more);
   };
-  page.press('nextClick');
+  page.press('right');
   await page.waitFor(() => page.selected()[0] === '/watch?v=late');
   page.close();
 });
 
 test('the selected card is painted pink with a play tag', () => {
   const page = listPage('https://m.youtube.com/results?search_query=band', RESULTS);
-  page.press('nextClick');
+  page.press('right');
   const css = page.document.getElementById('fiezta-list-selected').textContent;
   assert.match(css, /cover::before \{ content: "\\25B6"/);
   page.close();
@@ -160,9 +158,9 @@ test('a playlist page is walked video by video', () => {
   const page = listPage('https://m.youtube.com/playlist?list=PL1', `
     <yt-lockup-view-model><a class="ytLockupViewModelContentImage" href="/watch?v=a&list=PL1&index=1">a</a></yt-lockup-view-model>
     <yt-lockup-view-model><a class="ytLockupViewModelContentImage" href="/watch?v=b&list=PL1&index=2">b</a></yt-lockup-view-model>`);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=a&list=PL1&index=1']);
-  page.press('nextClick');
+  page.press('right');
   assert.deepEqual(page.selected(), ['/watch?v=b&list=PL1&index=2']);
   page.close();
 });

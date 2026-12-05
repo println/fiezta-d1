@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Ara</string>
     <string name="plugins_restore_defaults">Varsayılanları geri yükle</string>
     <string name="plugins_review_files">Dosyalar</string>
-    <string name="page_plugins_events_section">Direksiyon olayları</string>
     <string name="settings_topic_general_title">Genel</string>
     <string name="plugins_origin_installed">Yüklendi</string>
     <string name="plugins_install_failed">Eklenti yüklenemedi: %1$s</string>
-    <string name="page_plugins_tweaks_section">Sayfa ayarları</string>
     <string name="voice_listener_summary">Araçtan gelen sesli komutlara yalnızca bir eklenti yanıt verebilir.</string>
     <string name="plugins_origin_default">Yerleşik</string>
     <string name="plugins_requires_ad_block">reklam engelleme gerektirir</string>

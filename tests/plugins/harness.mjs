@@ -83,6 +83,11 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
     feedback: (name, text) => feedbacks.push([name, text])
   };
 
+  window.fieztaI18n = {};
+  for (const id of ['youtube', 'generic']) {
+    const messages = JSON.parse(scriptOf(id, 'locales', 'en', 'messages.json'));
+    window.fieztaI18n[id] = { getMessage: (key) => (messages[key] || {}).message || '' };
+  }
   window.eval(scriptOf('fiezta-page.js'));
   cores.forEach((core) => window.eval(scriptOf(...core)));
   window.eval(scriptOf('fiezta-runtime.js'));

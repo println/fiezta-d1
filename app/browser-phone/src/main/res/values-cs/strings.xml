@@ -57,11 +57,9 @@
     <string name="plugins_search_hint">Hledat</string>
     <string name="plugins_restore_defaults">Obnovit výchozí</string>
     <string name="plugins_review_files">Soubory</string>
-    <string name="page_plugins_events_section">Události volantu</string>
     <string name="settings_topic_general_title">Obecné</string>
     <string name="plugins_origin_installed">Nainstalovaný</string>
     <string name="plugins_install_failed">Plugin se nepodařilo nainstalovat: %1$s</string>
-    <string name="page_plugins_tweaks_section">Úpravy stránky</string>
     <string name="voice_listener_summary">Na hlasové příkazy z vozu může odpovídat jen jeden plugin.</string>
     <string name="plugins_origin_default">Vestavěný</string>
     <string name="plugins_requires_ad_block">vyžaduje blokování reklam</string>

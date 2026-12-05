@@ -1,47 +1,37 @@
 package proto.media.fiezta.support.plugins.manifest
 
+import proto.media.fiezta.support.plugins.eventFeature
+import proto.media.fiezta.support.plugins.model.FeatureSpec
 import proto.media.fiezta.support.plugins.model.PageStage
 import proto.media.fiezta.support.plugins.model.PluginEnv
-import proto.media.fiezta.support.plugins.model.PluginManifest
-import proto.media.fiezta.support.plugins.model.PluginRule
-import proto.media.fiezta.support.plugins.model.Rerun
-import proto.media.fiezta.support.plugins.model.TweakSpec
+import proto.media.fiezta.support.plugins.testManifest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PluginPlatformsTest {
 
-    private fun tweak(env: PluginEnv) = TweakSpec("a.tweak.js", PageStage.COMMITTED, Rerun.LOAD, null, env, null)
+    private fun tweak(env: PluginEnv) = FeatureSpec("tweak", emptyList(), "a.tweak.js", PageStage.COMMITTED, env = env)
 
-    private fun manifest(vararg rules: PluginRule) = PluginManifest("id", "Name", 1, rules.toList())
+    private fun manifest(vararg features: FeatureSpec) = testManifest("id", features = features.toList())
 
     @Test
     fun eventsRunOnlyInCar() {
-        val platforms = PluginPlatforms.of(manifest(PluginRule(listOf("*"), "a.events.js", emptyList())))
-        assertEquals(PluginPlatforms(car = true, phone = false), platforms)
+        assertEquals(PluginPlatforms(car = true, phone = false), PluginPlatforms.of(manifest(eventFeature("controls"))))
     }
 
     @Test
     fun phoneTweakRunsOnlyOnPhone() {
-        val platforms = PluginPlatforms.of(manifest(PluginRule(listOf("*"), null, listOf(tweak(PluginEnv.PHONE)))))
-        assertEquals(PluginPlatforms(car = false, phone = true), platforms)
+        assertEquals(PluginPlatforms(car = false, phone = true), PluginPlatforms.of(manifest(tweak(PluginEnv.PHONE))))
     }
 
     @Test
     fun bothTweakRunsOnBoth() {
-        val platforms = PluginPlatforms.of(manifest(PluginRule(listOf("*"), null, listOf(tweak(PluginEnv.BOTH)))))
-        assertEquals(PluginPlatforms(car = true, phone = true), platforms)
+        assertEquals(PluginPlatforms(car = true, phone = true), PluginPlatforms.of(manifest(tweak(PluginEnv.BOTH))))
     }
 
     @Test
-    fun rulesAreCombined() {
-        val platforms = PluginPlatforms.of(
-            manifest(
-                PluginRule(listOf("*"), "a.events.js", emptyList()),
-                PluginRule(listOf("*"), null, listOf(tweak(PluginEnv.PHONE)))
-            )
-        )
-        assertEquals(PluginPlatforms(car = true, phone = true), platforms)
+    fun featuresAreCombined() {
+        assertEquals(PluginPlatforms(car = true, phone = true), PluginPlatforms.of(manifest(eventFeature("controls"), tweak(PluginEnv.PHONE))))
     }
 
     @Test
@@ -52,7 +42,7 @@ class PluginPlatformsTest {
     }
 
     @Test
-    fun emptyManifestRunsNowhere() {
+    fun manifestWithoutFeaturesRunsNowhere() {
         assertEquals(PluginPlatforms(car = false, phone = false), PluginPlatforms.of(manifest()))
     }
 }

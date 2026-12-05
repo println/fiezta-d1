@@ -14,9 +14,9 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
 
     override fun handle(event: CarEvent) {
         when (event) {
-            CarEvent.LEFT -> toPlugin(PluginEvent.PREVIOUS_CLICK) { browser.sendKey(KeyEvent.KEYCODE_DPAD_LEFT) }
-            CarEvent.RIGHT -> toPlugin(PluginEvent.NEXT_CLICK) { browser.sendKey(KeyEvent.KEYCODE_DPAD_RIGHT) }
-            CarEvent.COMMIT -> toPlugin(PluginEvent.NEXT_LONG_PRESS) { browser.sendKey(KeyEvent.KEYCODE_DPAD_CENTER) }
+            CarEvent.LEFT -> toPlugin(PluginEvent.LEFT) { browser.sendKey(KeyEvent.KEYCODE_DPAD_LEFT) }
+            CarEvent.RIGHT -> toPlugin(PluginEvent.RIGHT) { browser.sendKey(KeyEvent.KEYCODE_DPAD_RIGHT) }
+            CarEvent.COMMIT -> toPlugin(PluginEvent.COMMIT) { browser.sendKey(KeyEvent.KEYCODE_DPAD_CENTER) }
             CarEvent.SHORTCUT1, CarEvent.SHORTCUT2 -> onShortcut(event)
             CarEvent.MEDIA_NEXT -> toPlugin(PluginEvent.MEDIA_NEXT) { media.nextTrack() }
             CarEvent.MEDIA_PREVIOUS -> toPlugin(PluginEvent.MEDIA_PREVIOUS) { media.previousTrack() }

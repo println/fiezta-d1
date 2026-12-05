@@ -9,7 +9,7 @@ function shortsPage() {
     fixture: 'youtube-shorts.html',
     url: 'https://www.youtube.com/shorts/abc123',
     cores: CORES,
-    plugin: ['youtube', 'shorts.events.js']
+    plugin: ['youtube', 'shorts', 'media-controls.js']
   });
   page.addMedia({ currentTime: 2, duration: 30 });
   return page;
@@ -43,8 +43,8 @@ test('next and previous click the buttons, and a disabled one is left alone', as
   previous.addEventListener('click', () => clicks.push('previous'));
   next.addEventListener('click', () => clicks.push('next'));
 
-  page.fiezta.dispatch('previousClick');
-  page.fiezta.dispatch('nextClick');
+  page.fiezta.dispatch('left');
+  page.fiezta.dispatch('right');
   assert.deepEqual(clicks, ['next'], 'the previous button was disabled');
   page.close();
 });
@@ -58,8 +58,8 @@ test('the track id of a short comes from its url', async () => {
 
 test('a wheel key gives feedback only when its button was clicked', async () => {
   const page = shortsPage();
-  page.fiezta.dispatch('previousClick');
-  page.fiezta.dispatch('nextClick');
+  page.fiezta.dispatch('left');
+  page.fiezta.dispatch('right');
   assert.deepEqual(page.feedbacks, [['youtube:nextShort', 'Next short']]);
   page.close();
 });

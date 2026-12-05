@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Zoeken</string>
     <string name="plugins_restore_defaults">Standaardwaarden herstellen</string>
     <string name="plugins_review_files">Bestanden</string>
-    <string name="page_plugins_events_section">Stuurwielgebeurtenissen</string>
     <string name="settings_topic_general_title">Algemeen</string>
     <string name="plugins_origin_installed">Geïnstalleerd</string>
     <string name="plugins_install_failed">Kan de plug-in niet installeren: %1$s</string>
-    <string name="page_plugins_tweaks_section">Pagina-aanpassingen</string>
     <string name="voice_listener_summary">Slechts één plug-in kan spraakopdrachten uit de auto beantwoorden.</string>
     <string name="plugins_origin_default">Ingebouwd</string>
     <string name="plugins_requires_ad_block">vereist advertentieblokkering</string>

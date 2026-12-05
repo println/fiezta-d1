@@ -54,11 +54,9 @@
     <string name="plugins_search_hint">搜索</string>
     <string name="plugins_restore_defaults">恢复默认值</string>
     <string name="plugins_review_files">文件</string>
-    <string name="page_plugins_events_section">方向盘事件</string>
     <string name="settings_topic_general_title">常规</string>
     <string name="plugins_origin_installed">已安装</string>
     <string name="plugins_install_failed">无法安装插件：%1$s</string>
-    <string name="page_plugins_tweaks_section">页面微调</string>
     <string name="voice_listener_summary">只有一个插件能响应车机的语音指令。</string>
     <string name="plugins_origin_default">内置</string>
     <string name="plugins_requires_ad_block">需要开启广告拦截</string>

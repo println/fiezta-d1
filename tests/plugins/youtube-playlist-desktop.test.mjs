@@ -10,7 +10,7 @@ function desktopPlaylistPage() {
     fixture: 'youtube-playlist-desktop.html',
     url: 'https://www.youtube.com/watch?v=azdwsXLmrHE&list=RDI_izvAbhExY&index=2',
     cores: DESKTOP,
-    plugin: ['youtube', 'watch.events.js']
+    plugin: ['youtube', 'video', 'media-controls.js']
   });
 }
 
@@ -47,15 +47,3 @@ test('artwork is derived from the video id here too', async () => {
   page.close();
 });
 
-test('picking a queue item clicks the desktop endpoint of that track', async () => {
-  const page = desktopPlaylistPage();
-  const clicked = [];
-  page.document.querySelectorAll('a#wc-endpoint').forEach((link) => {
-    link.addEventListener('click', () => clicked.push(link.getAttribute('href')));
-  });
-
-  page.fiezta.dispatch('queueItem', '2');
-  assert.equal(clicked.length, 1);
-  assert.match(clicked[0], /v=9jK-NcRmVcw/);
-  page.close();
-});

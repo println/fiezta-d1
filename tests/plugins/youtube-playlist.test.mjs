@@ -10,7 +10,7 @@ function playlistPage() {
     fixture: 'youtube-playlist.html',
     url: 'https://m.youtube.com/watch?v=I_izvAbhExY&list=RDI_izvAbhExY',
     cores: MOBILE,
-    plugin: ['youtube', 'watch.events.js']
+    plugin: ['youtube', 'video', 'media-controls.js']
   });
 }
 
@@ -55,18 +55,6 @@ test('artwork is derived from the video id, because the thumbnail is lazy loaded
   page.close();
 });
 
-test('picking a queue item clicks the track it names', async () => {
-  const page = playlistPage();
-  const clicked = [];
-  page.document.querySelectorAll('a.YtmCompactMediaItemMetadataContent').forEach((link) => {
-    link.addEventListener('click', () => clicked.push(link.getAttribute('href')));
-  });
-
-  page.fiezta.dispatch('queueItem', '2');
-  assert.equal(clicked.length, 1);
-  assert.match(clicked[0], /v=9jK-NcRmVcw/);
-  page.close();
-});
 
 test('a mix whose panel is collapsed falls back to the current track and what comes next', async () => {
   const page = playlistPage();

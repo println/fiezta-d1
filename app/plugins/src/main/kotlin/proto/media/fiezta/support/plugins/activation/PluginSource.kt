@@ -9,8 +9,12 @@ import proto.media.fiezta.support.plugins.model.InvalidPluginException
 import proto.media.fiezta.support.plugins.model.LoadedManifest
 import proto.media.fiezta.support.plugins.model.PluginManifest
 import proto.media.fiezta.support.plugins.model.PluginOrigin
-import proto.media.fiezta.support.plugins.model.TweakOption
+import proto.media.fiezta.support.plugins.model.FeatureSpec
+import proto.media.fiezta.support.plugins.model.ResolvedFeature
+import proto.media.fiezta.support.plugins.injection.JsString
+import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 
@@ -18,10 +22,12 @@ class PluginSource(
     private val files: PluginFiles,
     private val store: PluginStateStore,
     private val log: PluginLog,
+    private val locale: () -> Locale = { Locale.getDefault() },
     private val postToMain: (() -> Unit) -> Unit
 ) {
 
     private val scriptCache = ConcurrentHashMap<String, String>()
+    private val messagesCache = ConcurrentHashMap<String, Map<String, String>>()
 
     @Volatile
     private var runtimeCache: String? = null
@@ -74,7 +80,9 @@ class PluginSource(
     }
 
     fun install(from: File) {
-        val manifest = PluginManifestJson.parse(File(from, PluginManifest.FILE_NAME).readText(), PluginOrigin.INSTALLED)
+        val manifest = PluginManifestJson.parse(File(from, PluginManifest.FILE_NAME).readText(), PluginOrigin.INSTALLED) {
+            File(from, it).readText()
+        }
         val id = manifest.id
         try {
             files.install(id, manifest.version, from)
@@ -109,13 +117,40 @@ class PluginSource(
     }
 
     fun script(pluginId: String, script: String): String =
-        scriptCache.getOrPut("$pluginId/$script") {
-            if (originCache[pluginId] == PluginOrigin.INSTALLED) {
-                files.readInstalled(pluginId, script)
-            } else {
-                files.readDefault(pluginId, script)
-            }
+        scriptCache.getOrPut("$pluginId/$script") { readPluginFile(pluginId, script) }
+
+    fun text(manifest: PluginManifest, key: String): String = messages(manifest)[key] ?: key
+
+    fun messagesScript(pluginId: String): String {
+        val manifest = stack().firstOrNull { it.id == pluginId } ?: return ""
+        val json = JSONObject(messages(manifest)).toString()
+        return "window.fieztaI18n = window.fieztaI18n || {};" +
+            "window.fieztaI18n[${JsString.quote(pluginId)}] = (function(m) {" +
+            " return { getMessage: function(key) { return m[key] || ''; } }; })($json);"
+    }
+
+    private fun messages(manifest: PluginManifest): Map<String, String> =
+        messagesCache.getOrPut("${manifest.id}/${locale()}") {
+            val localized = PluginLocales.candidates(locale(), manifest.defaultLocale)
+                .reversed()
+                .map { readMessages(manifest.id, it) }
+            localized.fold(manifest.messages) { merged, next -> merged + next }
         }
+
+    private fun readMessages(pluginId: String, locale: String): Map<String, String> = try {
+        PluginManifestJson.parseMessages(readPluginFile(pluginId, PluginManifest.messagesFile(locale)))
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    private fun readPluginFile(pluginId: String, file: String): String {
+        stack()
+        return if (originCache[pluginId] == PluginOrigin.INSTALLED) {
+            files.readInstalled(pluginId, file)
+        } else {
+            files.readDefault(pluginId, file)
+        }
+    }
 
     fun runtime(): String =
         runtimeCache ?: files.readRuntime().also { runtimeCache = it }
@@ -128,12 +163,15 @@ class PluginSource(
             .groupBy { it.manifest.id }
             .map { (_, candidates) -> candidates.reduce(::pickWinner) }
 
-    fun effectiveOptionKey(pluginId: String, script: String, option: TweakOption?): Pair<String, Boolean> {
+    fun optionKey(feature: ResolvedFeature): Pair<String, Boolean> = optionKey(feature.pluginId, feature.pageId, feature.spec)
+
+    fun optionKey(pluginId: String, pageId: String, feature: FeatureSpec): Pair<String, Boolean> {
         stack()
+        val derived = FeatureOptionKey.of(pluginId, pageId, feature.id)
         return if (originCache[pluginId] == PluginOrigin.INSTALLED) {
-            InstalledOptionKey.of(pluginId, script) to false
+            derived to feature.isEvent
         } else {
-            (option?.key ?: InstalledOptionKey.of(pluginId, script)) to (option?.default ?: true)
+            (feature.option?.key ?: derived) to (feature.option?.default ?: true)
         }
     }
 
@@ -162,7 +200,8 @@ class PluginSource(
         return ids.mapNotNull { id ->
             try {
                 val text = files.readDefault(id, PluginManifest.FILE_NAME)
-                LoadedManifest(PluginManifestJson.parse(text, PluginOrigin.DEFAULT), PluginOrigin.DEFAULT)
+                val manifest = PluginManifestJson.parse(text, PluginOrigin.DEFAULT) { files.readDefault(id, it) }
+                LoadedManifest(manifest, PluginOrigin.DEFAULT)
             } catch (e: Exception) {
                 log.warn("failed to load default plugin $id", e)
                 null
@@ -173,7 +212,8 @@ class PluginSource(
     private fun loadInstalled(): List<LoadedManifest> =
         files.verifiedInstalledManifests().mapNotNull { (id, text) ->
             try {
-                LoadedManifest(PluginManifestJson.parse(text, PluginOrigin.INSTALLED), PluginOrigin.INSTALLED)
+                val manifest = PluginManifestJson.parse(text, PluginOrigin.INSTALLED) { files.readInstalled(id, it) }
+                LoadedManifest(manifest, PluginOrigin.INSTALLED)
             } catch (e: Exception) {
                 log.warn("failed to load installed plugin $id", e)
                 null
@@ -184,6 +224,7 @@ class PluginSource(
         stackCache = null
         originCache = emptyMap()
         scriptCache.clear()
+        messagesCache.clear()
         val listeners = stackListeners.toList()
         if (listeners.isNotEmpty()) {
             postToMain { listeners.forEach { it() } }

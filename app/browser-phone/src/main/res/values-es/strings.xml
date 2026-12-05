@@ -55,11 +55,9 @@
     <string name="plugins_search_hint">Buscar</string>
     <string name="plugins_restore_defaults">Restaurar los predeterminados</string>
     <string name="plugins_review_files">Archivos</string>
-    <string name="page_plugins_events_section">Eventos del volante</string>
     <string name="settings_topic_general_title">General</string>
     <string name="plugins_origin_installed">Instalado</string>
     <string name="plugins_install_failed">No se ha podido instalar el plugin: %1$s</string>
-    <string name="page_plugins_tweaks_section">Ajustes de página</string>
     <string name="voice_listener_summary">Solo un plugin puede responder a los comandos de voz del coche.</string>
     <string name="plugins_origin_default">Integrado</string>
     <string name="plugins_requires_ad_block">requiere bloqueo de anuncios</string>

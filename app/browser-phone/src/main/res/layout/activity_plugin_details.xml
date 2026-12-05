@@ -54,40 +54,8 @@
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/plugin_details_events_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="8dp"
-            android:text="@string/page_plugins_events_section"
-            android:textColor="?attr/colorAccent"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
         <LinearLayout
-            android:id="@+id/plugin_details_events"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <TextView
-            android:id="@+id/plugin_details_options_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="8dp"
-            android:text="@string/page_plugins_tweaks_section"
-            android:textColor="?attr/colorAccent"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/plugin_details_options"
+            android:id="@+id/plugin_details_sections"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />

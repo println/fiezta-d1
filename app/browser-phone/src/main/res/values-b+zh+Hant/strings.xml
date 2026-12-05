@@ -54,11 +54,9 @@
     <string name="plugins_search_hint">搜尋</string>
     <string name="plugins_restore_defaults">還原預設值</string>
     <string name="plugins_review_files">檔案</string>
-    <string name="page_plugins_events_section">方向盤事件</string>
     <string name="settings_topic_general_title">一般</string>
     <string name="plugins_origin_installed">已安裝</string>
     <string name="plugins_install_failed">無法安裝外掛程式：%1$s</string>
-    <string name="page_plugins_tweaks_section">頁面微調</string>
     <string name="voice_listener_summary">只有一個外掛程式能回應車機的語音指令。</string>
     <string name="plugins_origin_default">內建</string>
     <string name="plugins_requires_ad_block">需要開啟廣告封鎖</string>

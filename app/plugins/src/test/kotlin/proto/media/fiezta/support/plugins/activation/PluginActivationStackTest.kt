@@ -3,6 +3,7 @@ package proto.media.fiezta.support.plugins.activation
 import proto.media.fiezta.support.plugins.model.ActivationState
 import proto.media.fiezta.support.plugins.model.LoadedManifest
 import proto.media.fiezta.support.plugins.model.PluginManifest
+import proto.media.fiezta.support.plugins.testManifest
 import proto.media.fiezta.support.plugins.model.PluginOrigin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -73,7 +74,7 @@ class PluginActivationStackTest {
     @Test
     fun stackIgnoresIdWithoutManifest() {
         val state = ActivationState(listOf("youtube", "missing"), setOf("youtube"), emptySet())
-        val youtube = LoadedManifest(PluginManifest("youtube", "YouTube", 1, emptyList()), PluginOrigin.DEFAULT)
+        val youtube = LoadedManifest(testManifest("youtube", "YouTube", 1), PluginOrigin.DEFAULT)
         val stack = PluginActivationStack.stack(state, listOf(youtube))
         assertEquals(listOf("youtube"), stack.map { it.id })
     }
@@ -81,8 +82,8 @@ class PluginActivationStackTest {
     @Test
     fun higherVersionWinsBetweenDefaultAndInstalled() {
         val state = ActivationState(listOf("youtube"), setOf("youtube"), emptySet())
-        val default = LoadedManifest(PluginManifest("youtube", "YouTube", 1, emptyList()), PluginOrigin.DEFAULT)
-        val installed = LoadedManifest(PluginManifest("youtube", "YouTube", 2, emptyList()), PluginOrigin.INSTALLED)
+        val default = LoadedManifest(testManifest("youtube", "YouTube", 1), PluginOrigin.DEFAULT)
+        val installed = LoadedManifest(testManifest("youtube", "YouTube", 2), PluginOrigin.INSTALLED)
         val stack = PluginActivationStack.stack(state, listOf(default, installed))
         assertEquals(2, stack.single().version)
     }
@@ -90,9 +91,9 @@ class PluginActivationStackTest {
     @Test
     fun installedWinsOnVersionTieAndKeepsIdPosition() {
         val state = ActivationState(listOf("generic", "youtube"), setOf("youtube", "generic"), emptySet())
-        val default = LoadedManifest(PluginManifest("youtube", "YouTube", 1, emptyList()), PluginOrigin.DEFAULT)
-        val installed = LoadedManifest(PluginManifest("youtube", "YouTube Installed", 1, emptyList()), PluginOrigin.INSTALLED)
-        val generic = LoadedManifest(PluginManifest("generic", "Generic", 1, emptyList()), PluginOrigin.DEFAULT)
+        val default = LoadedManifest(testManifest("youtube", "YouTube", 1), PluginOrigin.DEFAULT)
+        val installed = LoadedManifest(testManifest("youtube", "YouTube Installed", 1), PluginOrigin.INSTALLED)
+        val generic = LoadedManifest(testManifest("generic", "Generic", 1), PluginOrigin.DEFAULT)
         val stack = PluginActivationStack.stack(state, listOf(default, installed, generic))
         assertEquals(listOf("generic", "youtube"), stack.map { it.id })
         assertEquals("YouTube Installed", stack[1].name)

@@ -38,7 +38,7 @@
   function tellScroll() {
     if (told) { return; }
     told = true;
-    window.fieztaPage.feedback('youtube:scrollingToPlayer', 'Scrolling to the player');
+    window.fieztaPage.feedback('youtube:scrollingToPlayer', fieztaI18n.youtube.getMessage('scrollingToPlayer'));
   }
 
   function reveal() {

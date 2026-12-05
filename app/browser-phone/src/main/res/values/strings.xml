@@ -85,11 +85,11 @@
     <string name="plugins_search_hint">Search</string>
     <string name="plugins_restore_defaults">Restore defaults</string>
     <string name="plugins_review_files">Files</string>
-    <string name="page_plugins_events_section">Steering wheel events</string>
+    <string name="page_plugins_site_wide_section">Whole site</string>
+    <string name="page_plugins_pages_joined">%1$s and %2$s</string>
     <string name="settings_topic_general_title">General</string>
     <string name="plugins_origin_installed">Installed</string>
     <string name="plugins_install_failed">Couldn\'t install plugin: %1$s</string>
-    <string name="page_plugins_tweaks_section">Page tweaks</string>
     <string name="voice_listener_summary">Only one plugin can answer voice commands from the car.</string>
     <string name="plugins_origin_default">Built-in</string>
     <string name="plugins_requires_ad_block">requires ad blocking</string>

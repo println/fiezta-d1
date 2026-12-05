@@ -98,10 +98,7 @@
   }
 
   fiezta.setAvailable({ next: true, previous: true });
-  fiezta.on('nextClick', function() { move(1); });
-  fiezta.on('previousClick', function() { move(-1); });
-  fiezta.on('nextLongPress', open);
-  fiezta.on('previousLongPress', open);
-  fiezta.on('play', open);
-  fiezta.on('pause', open);
+  fiezta.on('right', function() { move(1); });
+  fiezta.on('left', function() { move(-1); });
+  fiezta.on('commit', open);
 })();

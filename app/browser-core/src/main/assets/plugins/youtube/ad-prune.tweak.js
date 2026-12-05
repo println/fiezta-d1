@@ -21,7 +21,7 @@
   function tellSkip() {
     if (told) { return; }
     told = true;
-    window.fieztaPage.feedback('youtube:skippingAd', 'Skipping ad');
+    window.fieztaPage.feedback('youtube:skippingAd', fieztaI18n.youtube.getMessage('skippingAd'));
   }
 
   function skipAd(elements) {

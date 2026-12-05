@@ -1,19 +1,20 @@
 package proto.media.fiezta.support.plugins.manifest
 
+import proto.media.fiezta.support.plugins.model.FeatureSpec
 import proto.media.fiezta.support.plugins.model.PluginEnv
 import proto.media.fiezta.support.plugins.model.PluginManifest
 
 data class PluginPlatforms(val car: Boolean, val phone: Boolean) {
 
     companion object {
+        private val CAR_ONLY = PluginPlatforms(car = true, phone = false)
+
         fun of(manifest: PluginManifest): PluginPlatforms {
-            val tweakPlatforms = manifest.rules.flatMap { rule -> rule.tweaks.map { of(it.env) } }
-            val hasEvents = manifest.rules.any { it.events != null }
-            return PluginPlatforms(
-                car = hasEvents || tweakPlatforms.any { it.car },
-                phone = tweakPlatforms.any { it.phone }
-            )
+            val platforms = manifest.features.map(::of)
+            return PluginPlatforms(car = platforms.any { it.car }, phone = platforms.any { it.phone })
         }
+
+        fun of(feature: FeatureSpec): PluginPlatforms = if (feature.isEvent) CAR_ONLY else of(feature.env)
 
         fun of(env: PluginEnv): PluginPlatforms = PluginPlatforms(
             car = env == PluginEnv.CAR || env == PluginEnv.BOTH,

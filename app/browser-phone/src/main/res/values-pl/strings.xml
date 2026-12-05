@@ -57,11 +57,9 @@
     <string name="plugins_search_hint">Szukaj</string>
     <string name="plugins_restore_defaults">Przywróć domyślne</string>
     <string name="plugins_review_files">Pliki</string>
-    <string name="page_plugins_events_section">Zdarzenia kierownicy</string>
     <string name="settings_topic_general_title">Ogólne</string>
     <string name="plugins_origin_installed">Zainstalowana</string>
     <string name="plugins_install_failed">Nie udało się zainstalować wtyczki: %1$s</string>
-    <string name="page_plugins_tweaks_section">Poprawki strony</string>
     <string name="voice_listener_summary">Tylko jedna wtyczka może odpowiadać na polecenia głosowe z samochodu.</string>
     <string name="plugins_origin_default">Wbudowana</string>
     <string name="plugins_requires_ad_block">wymaga blokowania reklam</string>

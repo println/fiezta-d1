@@ -9,27 +9,26 @@ import proto.media.fiezta.support.plugins.model.PageVisibility
 import proto.media.fiezta.support.plugins.model.PluginEnv
 import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.plugins.model.Rerun
-import proto.media.fiezta.support.plugins.model.ResolvedEvents
-import proto.media.fiezta.support.plugins.model.ResolvedTweak
-import proto.media.fiezta.support.plugins.model.TweakOption
+import proto.media.fiezta.support.plugins.model.ResolvedFeature
 
 class PluginInjector(
     private val evaluate: (String) -> Boolean,
     private val source: PluginSource,
     private val env: PluginEnv,
     private val isRequirementMet: (Requirement, String) -> Boolean,
-    private val isOptionEnabled: (String, String, TweakOption?) -> Boolean,
+    private val isFeatureEnabled: (ResolvedFeature) -> Boolean,
     private val onEventsCleared: () -> Unit,
     private val log: PluginLog
 ) : PluginPageListener {
 
-    private var activeEvents: ResolvedEvents? = null
+    private var activeEvents: List<ResolvedFeature> = emptyList()
+    private val messagesInjectedThisDocument = mutableSetOf<String>()
     private val coresInjectedThisDocument = mutableSetOf<Pair<String, String>>()
     private var pageBusInjectedThisDocument = false
     private var handlers: Set<String> = emptySet()
     private var voiceSearchContext: VoiceSearchContext? = null
-    private val tweaksRunThisLoad = mutableSetOf<Pair<String, String>>()
-    private val lastUrlRunForTweak = mutableMapOf<Pair<String, String>, String>()
+    private val tweaksRunThisLoad = mutableSetOf<ResolvedFeature>()
+    private val lastUrlRunForTweak = mutableMapOf<ResolvedFeature, String>()
 
     fun onPageStage(stage: PageStage, url: String?) {
         when (stage) {
@@ -55,16 +54,17 @@ class PluginInjector(
 
     fun onViewDestroyed() {
         handlers = emptySet()
-        activeEvents = null
+        activeEvents = emptyList()
     }
 
     private fun beginDocument(url: String?) {
         tweaksRunThisLoad.clear()
         lastUrlRunForTweak.clear()
         coresInjectedThisDocument.clear()
+        messagesInjectedThisDocument.clear()
         pageBusInjectedThisDocument = false
         handlers = emptySet()
-        activeEvents = null
+        activeEvents = emptyList()
         injectCores(url)
         updateEvents(url)
         publishVoiceSearchContext()
@@ -79,9 +79,9 @@ class PluginInjector(
     }
 
     fun runVoiceScript(pluginId: String, script: String) {
-        if (activeEvents == null) evaluate(source.runtime())
+        if (activeEvents.isEmpty()) evaluate(source.runtime())
         log.debug("voice script -> $pluginId/$script")
-        evaluate(source.script(pluginId, script))
+        evaluatePluginScript(pluginId, script)
     }
 
     fun handles(event: CarEvent): Boolean = event.jsName in handlers
@@ -129,7 +129,7 @@ class PluginInjector(
             .filter { (it.pluginId to it.script) !in coresInjectedThisDocument }
         for (core in pending) {
             log.debug("core -> ${core.pluginId}/${core.script}")
-            if (evaluate(source.script(core.pluginId, core.script))) {
+            if (evaluatePluginScript(core.pluginId, core.script)) {
                 coresInjectedThisDocument.add(core.pluginId to core.script)
             }
         }
@@ -137,20 +137,22 @@ class PluginInjector(
 
     private fun updateEvents(url: String?) {
         if (env != PluginEnv.CAR || url == null) return
-        val resolved = PluginResolver(source.stack()).eventsFor(url)
+        val resolved = PluginResolver(source.stack()).eventsFor(url).filter { isEnabled(it) }
         if (resolved == activeEvents) return
-        if (activeEvents != null) {
+        if (activeEvents.isNotEmpty()) {
             evaluate("fiezta.reset();")
             onEventsCleared()
         }
         activeEvents = resolved
         handlers = emptySet()
-        if (resolved != null) {
-            log.debug("events -> ${resolved.pluginId}/${resolved.script}")
-            evaluate(source.runtime())
-            evaluate(source.script(resolved.pluginId, resolved.script))
-        } else {
+        if (resolved.isEmpty()) {
             log.debug("events -> none")
+            return
+        }
+        evaluate(source.runtime())
+        for (feature in resolved) {
+            log.debug("events -> ${feature.pluginId}/${feature.pageId}/${feature.spec.id}")
+            evaluatePluginScript(feature.pluginId, feature.spec.script)
         }
     }
 
@@ -160,28 +162,38 @@ class PluginInjector(
         for (tweak in tweaks) {
             if (tweak.spec.runAt != runAt) continue
             if (!isEligible(url, tweak)) continue
-            if (evaluate(source.script(tweak.pluginId, tweak.spec.script))) markRan(url, tweak)
+            if (evaluatePluginScript(tweak.pluginId, tweak.spec.script)) markRan(url, tweak)
         }
     }
 
-    private fun isEligible(url: String, tweak: ResolvedTweak): Boolean {
+    private fun isEnabled(feature: ResolvedFeature): Boolean {
+        val enabled = isFeatureEnabled(feature)
+        if (!enabled) log.debug("feature off -> ${feature.pluginId}/${feature.pageId}/${feature.spec.id}")
+        return enabled
+    }
+
+    private fun isEligible(url: String, tweak: ResolvedFeature): Boolean {
         val requirement = tweak.spec.requires
         if (requirement != null && !isRequirementMet(requirement, url)) return false
-        if (!isOptionEnabled(tweak.pluginId, tweak.spec.script, tweak.spec.option)) return false
-
-        val key = tweak.pluginId to tweak.spec.script
+        if (!isEnabled(tweak)) return false
         return when (tweak.spec.rerun) {
-            Rerun.LOAD -> key !in tweaksRunThisLoad
-            Rerun.URL_CHANGE -> lastUrlRunForTweak[key] != url
+            Rerun.LOAD -> tweak !in tweaksRunThisLoad
+            Rerun.URL_CHANGE -> lastUrlRunForTweak[tweak] != url
         }
     }
 
-    private fun markRan(url: String, tweak: ResolvedTweak) {
-        val key = tweak.pluginId to tweak.spec.script
+    private fun markRan(url: String, tweak: ResolvedFeature) {
         when (tweak.spec.rerun) {
-            Rerun.LOAD -> tweaksRunThisLoad.add(key)
-            Rerun.URL_CHANGE -> lastUrlRunForTweak[key] = url
+            Rerun.LOAD -> tweaksRunThisLoad.add(tweak)
+            Rerun.URL_CHANGE -> lastUrlRunForTweak[tweak] = url
         }
+    }
+
+    private fun evaluatePluginScript(pluginId: String, script: String): Boolean {
+        if (pluginId !in messagesInjectedThisDocument && evaluate(source.messagesScript(pluginId))) {
+            messagesInjectedThisDocument.add(pluginId)
+        }
+        return evaluate(source.script(pluginId, script))
     }
 
     companion object {

@@ -57,11 +57,9 @@
     <string name="plugins_search_hint">Поиск</string>
     <string name="plugins_restore_defaults">Восстановить стандартные</string>
     <string name="plugins_review_files">Файлы</string>
-    <string name="page_plugins_events_section">События с руля</string>
     <string name="settings_topic_general_title">Общие</string>
     <string name="plugins_origin_installed">Установленный</string>
     <string name="plugins_install_failed">Не удалось установить плагин: %1$s</string>
-    <string name="page_plugins_tweaks_section">Настройки страницы</string>
     <string name="voice_listener_summary">Отвечать на голосовые команды из автомобиля может только один плагин.</string>
     <string name="plugins_origin_default">Встроенный</string>
     <string name="plugins_requires_ad_block">требуется блокировка рекламы</string>

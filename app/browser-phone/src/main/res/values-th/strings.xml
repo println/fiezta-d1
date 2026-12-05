@@ -54,11 +54,9 @@
     <string name="plugins_search_hint">ค้นหา</string>
     <string name="plugins_restore_defaults">คืนค่าเริ่มต้น</string>
     <string name="plugins_review_files">ไฟล์</string>
-    <string name="page_plugins_events_section">เหตุการณ์จากพวงมาลัย</string>
     <string name="settings_topic_general_title">ทั่วไป</string>
     <string name="plugins_origin_installed">ติดตั้งแล้ว</string>
     <string name="plugins_install_failed">ติดตั้งปลั๊กอินไม่สำเร็จ: %1$s</string>
-    <string name="page_plugins_tweaks_section">การปรับแต่งหน้าเว็บ</string>
     <string name="voice_listener_summary">มีเพียงปลั๊กอินเดียวที่ตอบสนองคำสั่งเสียงจากรถได้</string>
     <string name="plugins_origin_default">มีมาให้</string>
     <string name="plugins_requires_ad_block">ต้องเปิดการบล็อกโฆษณา</string>

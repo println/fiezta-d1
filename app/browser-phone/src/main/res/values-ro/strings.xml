@@ -56,11 +56,9 @@
     <string name="plugins_search_hint">Caută</string>
     <string name="plugins_restore_defaults">Restaurează valorile implicite</string>
     <string name="plugins_review_files">Fișiere</string>
-    <string name="page_plugins_events_section">Evenimente de la volan</string>
     <string name="settings_topic_general_title">General</string>
     <string name="plugins_origin_installed">Instalat</string>
     <string name="plugins_install_failed">Pluginul nu a putut fi instalat: %1$s</string>
-    <string name="page_plugins_tweaks_section">Ajustări de pagină</string>
     <string name="voice_listener_summary">Doar un plugin poate răspunde comenzilor vocale din mașină.</string>
     <string name="plugins_origin_default">Încorporat</string>
     <string name="plugins_requires_ad_block">necesită blocarea reclamelor</string>

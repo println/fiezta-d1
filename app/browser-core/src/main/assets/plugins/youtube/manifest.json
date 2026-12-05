@@ -1,47 +1,37 @@
 {
+  "manifest_version": 3,
   "id": "youtube",
-  "name": "YouTube",
-  "version": 2,
+  "version": 3,
+  "default_locale": "en",
+  "domains": ["youtube.com"],
   "voice": { "resource": "/results?search_query={searchTerms}", "script": "voice-search.js" },
-  "rules": [
-    { "match": ["https://m.youtube.com/*"], "core": ["core.common.js", "core.mobile.js"] },
-    { "match": ["https://youtube.com/*", "https://*.youtube.com/*"], "core": ["core.common.js", "core.desktop.js"] },
+  "core": [
+    { "hosts": ["m.youtube.com"], "scripts": ["core.common.js", "core.mobile.js"] },
+    { "scripts": ["core.common.js", "core.desktop.js"] }
+  ],
+  "pages": [
+    { "id": "video", "paths": ["/watch?*"] },
+    { "id": "shorts", "paths": ["/shorts/*"] },
+    { "id": "search", "paths": ["/results?*"] },
+    { "id": "home", "paths": ["/", "/?*"] },
+    { "id": "playlist", "paths": ["/playlist?*"] },
+    { "id": "channel", "paths": ["/@*/videos*", "/channel/*/videos*", "/c/*/videos*", "/user/*/videos*"] }
+  ],
+  "features": [
+    { "id": "mobile-site", "script": "mobile-site.tweak.js", "env": "both", "runAt": "start" },
+    { "id": "ad-skip", "pages": ["video"], "runsOn": "site", "script": "ad-prune.tweak.js", "env": "both", "runAt": "start", "requires": "adblock" },
+    { "id": "unmute", "pages": ["video", "shorts"], "script": "unmute-player.tweak.js", "env": "car", "runAt": "loaded" },
+    { "id": "still-watching", "pages": ["video"], "script": "still-watching.tweak.js", "env": "car", "runAt": "loaded" },
     {
-      "match": ["https://youtube.com/shorts/*", "https://*.youtube.com/shorts/*"],
-      "events": "shorts.events.js"
+      "id": "player-scroll", "pages": ["video"], "script": "player-scroll.tweak.js", "env": "car", "runAt": "loaded",
+      "option": { "key": "pref_youtube_scroll_to_player" }
     },
+    { "id": "media-controls", "pages": ["video"], "script": "video/media-controls.js", "env": "car" },
+    { "id": "fullscreen", "pages": ["video"], "script": "video/fullscreen.js", "env": "car" },
+    { "id": "media-controls", "pages": ["shorts"], "script": "shorts/media-controls.js", "env": "car" },
     {
-      "match": ["https://youtube.com/watch?*", "https://*.youtube.com/watch?*"],
-      "events": "watch.events.js"
-    },
-    {
-      "match": [
-        "https://*.youtube.com/",
-        "https://*.youtube.com/?*",
-        "https://*.youtube.com/results?*",
-        "https://*.youtube.com/playlist?*",
-        "https://*.youtube.com/@*/videos*",
-        "https://*.youtube.com/channel/*/videos*",
-        "https://*.youtube.com/c/*/videos*",
-        "https://*.youtube.com/user/*/videos*"
-      ],
-      "events": "list.events.js"
-    },
-    {
-      "match": ["https://www.youtube.com/*"],
-      "tweaks": [{ "script": "mobile-site.tweak.js", "runAt": "start", "env": "both" }]
-    },
-    {
-      "match": ["https://youtube.com/*", "https://*.youtube.com/*"],
-      "tweaks": [
-        { "script": "unmute-player.tweak.js", "runAt": "ready", "env": "car" },
-        { "script": "ad-prune.tweak.js", "runAt": "start", "requires": "adblock", "env": "both" },
-        { "script": "still-watching.tweak.js", "runAt": "start", "env": "car" },
-        {
-          "script": "player-scroll.tweak.js", "runAt": "loaded", "env": "car",
-          "option": { "key": "pref_youtube_scroll_to_player", "default": true }
-        }
-      ]
+      "id": "wheel-navigation", "pages": ["search", "home", "playlist", "channel"],
+      "script": "list/wheel-navigation.js", "env": "car"
     }
   ]
 }

@@ -83,11 +83,11 @@
     <string name="plugins_search_hint">Pesquisar</string>
     <string name="plugins_restore_defaults">Restaurar padrões</string>
     <string name="plugins_review_files">Arquivos</string>
-    <string name="page_plugins_events_section">Eventos do volante</string>
+    <string name="page_plugins_site_wide_section">Todo o site</string>
+    <string name="page_plugins_pages_joined">%1$s e %2$s</string>
     <string name="settings_topic_general_title">Geral</string>
     <string name="plugins_origin_installed">Instalado</string>
     <string name="plugins_install_failed">Não foi possível instalar o plugin: %1$s</string>
-    <string name="page_plugins_tweaks_section">Ajustes de página</string>
     <string name="voice_listener_summary">Apenas um plugin pode responder aos comandos de voz do carro.</string>
     <string name="plugins_origin_default">Nativo</string>
     <string name="plugins_requires_ad_block">exige bloqueio de anúncios</string>

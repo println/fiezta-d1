@@ -1,10 +1,11 @@
 {
+  "manifest_version": 3,
   "id": "generic",
-  "name": "Generic",
-  "version": 1,
+  "version": 2,
+  "default_locale": "en",
   "fallback": true,
   "voice": { "search": "google" },
-  "rules": [
-    { "match": ["*"], "events": "generic.events.js" }
+  "features": [
+    { "id": "media-controls", "script": "media-controls.js", "env": "car" }
   ]
 }
