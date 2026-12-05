@@ -18,6 +18,7 @@ import proto.media.hyflex.media.fullscreen.PageCallbacks
 import proto.media.hyflex.api.HyflexProfile
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
+import proto.media.hyflex.api.PlaybackVerdict
 import proto.media.hyflex.pagescripts.DocumentStage
 import proto.media.fiezta.browser.history.BrowsingHistory
 import proto.media.fiezta.browser.keys.KeyHandlerChain
@@ -46,6 +47,9 @@ class FieztaBrowser private constructor(
     val hyflex = HyflexBrowser(appContext, profile).apply {
         this.policy = this@FieztaBrowser.policy
         theme = fieztaTheme(appContext)
+        cssVariables = fieztaCssVariables(appContext)
+        val posters = fieztaVideoPosters(appContext, theme)
+        videoPoster = { posters.random() }
         searchUrl = { query -> searchEngines.fallback.searchUrl(query) }
     }
 
@@ -90,10 +94,14 @@ class FieztaBrowser private constructor(
         })
     }
 
+    val isPlaying: Boolean
+        get() = hyflex.media.playback.verdict == PlaybackVerdict.PLAYING
+
     fun dispatchDpad(keyCode: Int): Boolean {
         val event = when (keyCode) {
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT -> CarEvent.NEXT_CLICK
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT -> CarEvent.PREVIOUS_CLICK
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> CarEvent.NEXT_LONG_PRESS
             else -> return false
         }
         return pluginInjector.dispatch(event)

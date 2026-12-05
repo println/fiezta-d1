@@ -1,9 +1,11 @@
 package proto.media.fiezta.browser.car.gestures
 
+import proto.media.fiezta.browser.car.events.CarEvent
+
 class WheelGestures(private val output: Output) {
 
     interface Output {
-        fun command(command: WheelCommand)
+        fun publish(event: CarEvent, forward: Boolean)
         fun waitForSecondPress()
         fun cancelWait()
     }
@@ -25,8 +27,8 @@ class WheelGestures(private val output: Output) {
         if (released.held) return
         if (released.second) {
             pendingTap = null
-            output.command(WheelCommand.move(released.forward))
-            output.command(WheelCommand.move(released.forward))
+            output.publish(CarEvent.move(released.forward), released.forward)
+            output.publish(CarEvent.move(released.forward), released.forward)
         } else {
             pendingTap = released.forward
             output.waitForSecondPress()
@@ -36,7 +38,7 @@ class WheelGestures(private val output: Output) {
     fun onWaitExpired() {
         val forward = pendingTap ?: return
         pendingTap = null
-        output.command(WheelCommand.move(forward))
+        output.publish(CarEvent.move(forward), forward)
     }
 
     private fun onPressed(forward: Boolean) {
@@ -44,7 +46,7 @@ class WheelGestures(private val output: Output) {
         val pending = pendingTap
         if (pending != null && pending != forward) {
             pendingTap = null
-            output.command(WheelCommand.move(pending))
+            output.publish(CarEvent.move(pending), pending)
         }
         press = Press(forward, second = pendingTap == forward)
     }
@@ -55,9 +57,9 @@ class WheelGestures(private val output: Output) {
         held.held = true
         if (held.second) {
             pendingTap = null
-            output.command(WheelCommand.shortcut(held.forward))
+            output.publish(CarEvent.shortcut(held.forward), held.forward)
         } else {
-            output.command(WheelCommand.COMMIT)
+            output.publish(CarEvent.COMMIT, held.forward)
         }
     }
 }

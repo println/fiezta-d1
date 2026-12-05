@@ -1,10 +1,10 @@
 (function() {
   var SELECTED = 'fiezta-list-selected';
   var SELECTED_COVER = 'fiezta-list-selected-cover';
-  var PINK = '#FA089D';
-  var PURPLE = '#6825B0';
-  var FIEZTA_GRADIENT = 'linear-gradient(90deg, #FA089D, #CE4EF6 50%, #02CCFE)';
-  var LIGHT_TEXT = '#FCFCFC';
+  var PINK = 'var(--fiezta-primary)';
+  var PURPLE = 'var(--fiezta-purple)';
+  var FIEZTA_GRADIENT = 'var(--fiezta-gradient)';
+  var LIGHT_TEXT = 'var(--fiezta-text)';
   var CARDS = 'ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-radio-renderer, ytm-shorts-lockup-view-model';
   var VIDEO_LINKS =
     'ytm-video-with-context-renderer a.media-item-thumbnail-container[href*="/watch?v="],' +

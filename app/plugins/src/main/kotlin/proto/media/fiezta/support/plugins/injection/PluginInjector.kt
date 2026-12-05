@@ -84,6 +84,8 @@ class PluginInjector(
         evaluate(source.script(pluginId, script))
     }
 
+    fun handles(event: CarEvent): Boolean = event.jsName in handlers
+
     fun dispatch(event: CarEvent, argument: String? = null): Boolean {
         if (event.jsName !in handlers) return false
         val jsArgument = argument?.let { ", " + JsString.quote(it) } ?: ""

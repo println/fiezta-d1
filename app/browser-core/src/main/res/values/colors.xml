@@ -4,6 +4,7 @@
     <color name="brandSecondary">#FF02CCFE</color>
     <color name="brandAuxPurple">#FF6825B0</color>
     <color name="brandAuxAmber">#FFFCA056</color>
+    <color name="brandGradientMid">#FFCE4EF6</color>
     <color name="brandBackground">#FF000913</color>
     <color name="brandBackgroundElevated">#FF0A2F4B</color>
     <color name="primaryText">#FFFCFCFC</color>

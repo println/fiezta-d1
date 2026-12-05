@@ -8,7 +8,7 @@
     return window.fieztaPage.lastElements('youtube:navigationChanged')[name];
   }
 
-  fiezta.on('nextClick', function() {
+  fiezta.on(['nextClick', 'mediaNext'], function() {
     var button = navigationButton('nextButton');
     if (button && !button.disabled) {
       button.click();
@@ -16,7 +16,7 @@
     }
   });
 
-  fiezta.on('previousClick', function() {
+  fiezta.on(['previousClick', 'mediaPrevious'], function() {
     var button = navigationButton('previousButton');
     if (button && !button.disabled) {
       button.click();

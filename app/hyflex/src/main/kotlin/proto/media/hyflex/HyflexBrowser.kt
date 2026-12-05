@@ -6,6 +6,8 @@ import proto.media.hyflex.api.HyflexTexts
 import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexPolicy
 import proto.media.hyflex.api.HyflexTheme
+import proto.media.hyflex.css.CssVariables
+import proto.media.hyflex.scripts.PageScript
 import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
@@ -92,6 +94,17 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     var policy: HyflexPolicy = object : HyflexPolicy {}
     var texts: HyflexTexts = DefaultHyflexTexts
     var theme: HyflexTheme = HyflexTheme.DARK
+
+    var videoPoster: () -> Bitmap? = { null }
+
+    var cssVariables: Map<String, String> = emptyMap()
+        set(value) {
+            field = value
+            cssVariablesScript?.remove()
+            cssVariablesScript = if (value.isEmpty()) null else scripts.add(CssVariables.script(value), RunAt.DOCUMENT_START)
+        }
+
+    private var cssVariablesScript: PageScript? = null
 
     private val appContext: Context = context.applicationContext
     private val schemeMemory = SchemeMemory(PreferencesSchemeStore(appContext))
@@ -560,6 +573,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val chrome = HyflexChromeClient()
         chrome.hooks = hooks
         chrome.microphoneRequested = microphone::request
+        chrome.videoPoster = { videoPoster() }
         chromeClient = chrome
         created.webViewClient = WebViewClients(hooks)
         created.webChromeClient = chrome

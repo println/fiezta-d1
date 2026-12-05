@@ -44,7 +44,7 @@
     return videoId ? 'https://i.ytimg.com/vi/' + videoId + '/' + quality + 'default.jpg' : '';
   }
 
-  fiezta.on('nextClick', function() {
+  fiezta.on(['nextClick', 'mediaNext'], function() {
     var ads = elementsOf('adChanged');
     if (ads.skipButton) {
       ads.skipButton.click();
@@ -71,7 +71,7 @@
     }
   });
 
-  fiezta.on('previousClick', function() {
+  fiezta.on(['previousClick', 'mediaPrevious'], function() {
     var previous = elementsOf('navigationChanged').previousButton;
     if (previous && navigation.previous) {
       previous.click();
@@ -105,13 +105,31 @@
     setTimeout(function() { tapPlayerSide(forward); }, 200);
   }
 
-  fiezta.on('nextLongPress', function() {
+  fiezta.on(['nextLongPress', 'mediaSeekForward'], function() {
     doubleTapSeek(true);
     feedback('seekingForward', 'Forward 10 seconds');
   });
-  fiezta.on('previousLongPress', function() {
+  fiezta.on(['previousLongPress', 'mediaSeekBackward'], function() {
     doubleTapSeek(false);
     feedback('seekingBackward', 'Back 10 seconds');
+  });
+
+  var FULLSCREEN_BUTTONS = '.ytp-fullscreen-button, button.fullscreen-icon, .fullscreen-icon';
+
+  function enterFullscreen() {
+    if (document.fullscreenElement) { return; }
+    var button = document.querySelector(FULLSCREEN_BUTTONS);
+    if (button) { button.click(); return; }
+    var player = elementsOf('trackChanged').player;
+    if (player && player.requestFullscreen) { player.requestFullscreen(); }
+  }
+  function exitFullscreen() {
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+  }
+  fiezta.on('mediaEnterFullscreen', enterFullscreen);
+  fiezta.on('mediaExitFullscreen', exitFullscreen);
+  fiezta.on('mediaToggleFullscreen', function() {
+    if (document.fullscreenElement) { exitFullscreen(); } else { enterFullscreen(); }
   });
 
   function queueEntry(entry, quality) {

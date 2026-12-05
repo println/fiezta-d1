@@ -10,7 +10,9 @@
   var lastReadingPublishedAt = 0;
   var lastQueueJson = null;
   var capturedActionHandlers = {};
-  var CAPTURED_ACTION_BY_EVENT = { nextClick: 'nexttrack', previousClick: 'previoustrack', seekTo: 'seekto' };
+  var CAPTURED_ACTION_BY_EVENT = {
+    nextClick: 'nexttrack', previousClick: 'previoustrack', mediaNext: 'nexttrack', mediaPrevious: 'previoustrack', seekTo: 'seekto'
+  };
   var TRACK_CHANGE_GRACE_MILLIS = 15000;
   var stickyUrl = null;
   var wasEverAudibleOnThisUrl = false;
@@ -222,8 +224,8 @@
   }
 
   window.fiezta = {
-    on: function(name, fn) {
-      handlers[name] = fn;
+    on: function(names, fn) {
+      [].concat(names).forEach(function(name) { handlers[name] = fn; });
       publishHandlers();
     },
     dispatch: function(name, argument) {

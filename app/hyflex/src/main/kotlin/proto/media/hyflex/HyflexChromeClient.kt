@@ -42,6 +42,8 @@ open class HyflexChromeClient : WebChromeClient(),
 
     var protectedContentAllowed: () -> Boolean = { true }
 
+    internal var videoPoster: () -> Bitmap? = { null }
+
     internal var microphoneRequested: (answer: (Boolean) -> Unit) -> Unit = { answer -> answer(false) }
 
     fun bindViews(nonVideoView: View?, videoView: ViewGroup?, loadingView: View?, webView: VideoWebView?) {
@@ -167,6 +169,8 @@ open class HyflexChromeClient : WebChromeClient(),
 
         toggledFullscreenCallback?.toggledFullscreen(false)
     }
+
+    override fun getDefaultVideoPoster(): Bitmap = videoPoster() ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
 
     override fun getVideoLoadingProgressView(): View? {
         val loadingView = this.loadingView

@@ -5,12 +5,12 @@ import android.view.View
 import android.widget.TextView
 import proto.media.fiezta.browser.car.R
 import proto.media.fiezta.browser.car.dialog.ui.CarDialog
-import proto.media.fiezta.browser.car.gestures.WheelCommand
-import proto.media.fiezta.browser.car.gestures.WheelFocus
+import proto.media.fiezta.browser.car.events.CarEvent
+import proto.media.fiezta.browser.car.events.CarEventBus
 
 class CarConfirmPrompt(
     private val dialog: CarDialog,
-    wheelFocus: WheelFocus,
+    events: CarEventBus,
     private val onDismissed: () -> Unit
 ) {
 
@@ -22,8 +22,8 @@ class CarConfirmPrompt(
     private var answer: ((Int?) -> Unit)? = null
 
     init {
-        dialog.wheelFocus = wheelFocus
-        dialog.onCommand = ::handle
+        dialog.events = events
+        dialog.onEvent = ::handle
         dialog.onClose = { finish(null) }
         val backDismisses = View.OnKeyListener { _, keyCode, event ->
             if (keyCode != KeyEvent.KEYCODE_BACK) return@OnKeyListener false
@@ -57,12 +57,12 @@ class CarConfirmPrompt(
     fun confirm(titleText: CharSequence, cancelText: CharSequence, confirmText: CharSequence, confirmIcon: Int, answer: (Boolean) -> Unit) =
         show(titleText, listOf(Choice(cancelText, R.drawable.ic_car_close), Choice(confirmText, confirmIcon)), 1) { answer(it == 1) }
 
-    private fun handle(command: WheelCommand) {
-        when (command) {
-            WheelCommand.LEFT -> select(selected - 1)
-            WheelCommand.RIGHT -> select(selected + 1)
-            WheelCommand.COMMIT -> finish(selected)
-            WheelCommand.SHORTCUT1, WheelCommand.SHORTCUT2 -> Unit
+    private fun handle(event: CarEvent) {
+        when (event) {
+            CarEvent.LEFT -> select(selected - 1)
+            CarEvent.RIGHT -> select(selected + 1)
+            CarEvent.COMMIT -> finish(selected)
+            else -> Unit
         }
     }
 

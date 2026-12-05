@@ -10,19 +10,19 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import proto.media.fiezta.browser.car.R
-import proto.media.fiezta.browser.car.gestures.WheelCommand
-import proto.media.fiezta.browser.car.gestures.WheelCommandHandler
-import proto.media.fiezta.browser.car.gestures.WheelFocus
+import proto.media.fiezta.browser.car.events.CarEvent
+import proto.media.fiezta.browser.car.events.CarEventBus
+import proto.media.fiezta.browser.car.events.CarEventHandler
 
-class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs), WheelCommandHandler {
+class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs), CarEventHandler {
 
     enum class Theme(val panelBackground: Int, val countdownFill: Int) {
         DARK(R.drawable.car_fullscreen_menu_background, R.drawable.car_quick_menu_countdown_fill),
         VOICE(R.drawable.car_voice_command_background, R.drawable.car_voice_command_bar)
     }
 
-    var wheelFocus: WheelFocus? = null
-    var onCommand: (WheelCommand) -> Unit = {}
+    var events: CarEventBus? = null
+    var onEvent: (CarEvent) -> Unit = {}
     var onClose: () -> Unit = { hide() }
 
     private val panel: LinearLayout
@@ -91,9 +91,9 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
         countdown.animate().scaleX(0f).setDuration(deadlineMillis).setInterpolator(LinearInterpolator()).start()
     }
 
-    override fun handle(command: WheelCommand) {
+    override fun handle(event: CarEvent) {
         restartDeadline()
-        onCommand(command)
+        onEvent(event)
     }
 
     override fun setVisibility(visibility: Int) {
@@ -113,14 +113,14 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
 
     private fun opened() {
         bringToFront()
-        wheelFocus?.take(this)
+        events?.take(this)
         restartDeadline()
     }
 
     private fun closed() {
         removeCallbacks(closeWhenIdle)
         countdown.animate().cancel()
-        wheelFocus?.release(this)
+        events?.release(this)
     }
 
     private fun fixHeight() {

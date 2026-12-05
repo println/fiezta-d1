@@ -48,7 +48,11 @@ enum class CarEvent(val jsName: String) {
     NEXT_CLICK("nextClick"), PREVIOUS_CLICK("previousClick"),
     NEXT_LONG_PRESS("nextLongPress"), PREVIOUS_LONG_PRESS("previousLongPress"),
     PLAY("play"), PAUSE("pause"), RESTART("restart"), SEEK_TO("seekTo"),
-    QUEUE_ITEM("queueItem")
+    QUEUE_ITEM("queueItem"),
+    MEDIA_NEXT("mediaNext"), MEDIA_PREVIOUS("mediaPrevious"),
+    MEDIA_SEEK_FORWARD("mediaSeekForward"), MEDIA_SEEK_BACKWARD("mediaSeekBackward"),
+    MEDIA_PLAY_PAUSE("mediaPlayPause"),
+    MEDIA_TOGGLE_FULLSCREEN("mediaToggleFullscreen"), MEDIA_ENTER_FULLSCREEN("mediaEnterFullscreen"), MEDIA_EXIT_FULLSCREEN("mediaExitFullscreen")
 }
 
 data class ResolvedEvents(val pluginId: String, val script: String)

@@ -1,14 +1,16 @@
 package proto.media.fiezta.browser.car.gestures
 
+import proto.media.fiezta.browser.car.events.CarEvent
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WheelGesturesTest {
 
-    private val commands = mutableListOf<WheelCommand>()
+    private val commands = mutableListOf<CarEvent>()
     private val gestures = WheelGestures(object : WheelGestures.Output {
-        override fun command(command: WheelCommand) {
-            commands.add(command)
+        override fun publish(event: CarEvent, forward: Boolean) {
+            commands.add(event)
         }
 
         override fun waitForSecondPress() = Unit
@@ -30,16 +32,16 @@ class WheelGesturesTest {
     @Test
     fun `a tap moves once the second press window expires`() {
         tap(forward = true)
-        assertEquals(emptyList<WheelCommand>(), commands)
+        assertEquals(emptyList<CarEvent>(), commands)
         gestures.onWaitExpired()
-        assertEquals(listOf(WheelCommand.RIGHT), commands)
+        assertEquals(listOf(CarEvent.RIGHT), commands)
     }
 
     @Test
     fun `a hold commits without waiting for the release`() {
         gestures.onDown(forward = false, repeated = false)
         gestures.onDown(forward = false, repeated = true)
-        assertEquals(listOf(WheelCommand.COMMIT), commands)
+        assertEquals(listOf(CarEvent.COMMIT), commands)
     }
 
     @Test
@@ -47,7 +49,7 @@ class WheelGesturesTest {
         tap(forward = true)
         hold(forward = true)
         gestures.onWaitExpired()
-        assertEquals(listOf(WheelCommand.SHORTCUT1), commands)
+        assertEquals(listOf(CarEvent.SHORTCUT1), commands)
     }
 
     @Test
@@ -55,13 +57,13 @@ class WheelGesturesTest {
         tap(forward = true)
         tap(forward = true)
         gestures.onWaitExpired()
-        assertEquals(listOf(WheelCommand.RIGHT, WheelCommand.RIGHT), commands)
+        assertEquals(listOf(CarEvent.RIGHT, CarEvent.RIGHT), commands)
     }
 
     @Test
     fun `pressing the other key moves for the pending tap first`() {
         tap(forward = true)
         hold(forward = false)
-        assertEquals(listOf(WheelCommand.RIGHT, WheelCommand.COMMIT), commands)
+        assertEquals(listOf(CarEvent.RIGHT, CarEvent.COMMIT), commands)
     }
 }

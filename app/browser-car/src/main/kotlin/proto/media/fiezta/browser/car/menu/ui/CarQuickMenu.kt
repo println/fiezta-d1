@@ -4,15 +4,15 @@ import android.view.KeyEvent
 import android.view.View
 import proto.media.fiezta.browser.car.R
 import proto.media.fiezta.browser.car.dialog.ui.CarDialog
-import proto.media.fiezta.browser.car.gestures.WheelCommand
-import proto.media.fiezta.browser.car.gestures.WheelFocus
+import proto.media.fiezta.browser.car.events.CarEvent
+import proto.media.fiezta.browser.car.events.CarEventBus
 import proto.media.fiezta.browser.car.voice.QuickMenu
 import proto.media.fiezta.browser.car.voice.QuickMenuItem
 import proto.media.fiezta.browser.keys.KeyPressHandler
 
 class CarQuickMenu(
     private val dialog: CarDialog,
-    wheelFocus: WheelFocus,
+    events: CarEventBus,
     private val onItemChosen: (QuickMenuItem) -> Unit
 ) : KeyPressHandler() {
 
@@ -20,8 +20,8 @@ class CarQuickMenu(
     private val itemViews = ITEM_VIEW_IDS.map { dialog.findViewById<View>(it) }
 
     init {
-        dialog.wheelFocus = wheelFocus
-        dialog.onCommand = ::handle
+        dialog.events = events
+        dialog.onEvent = ::handle
         itemViews.forEachIndexed { index, view -> view.setOnClickListener { choose(menu.items[index]) } }
     }
 
@@ -60,12 +60,12 @@ class CarQuickMenu(
         return true
     }
 
-    private fun handle(command: WheelCommand) {
-        when (command) {
-            WheelCommand.LEFT -> move(forward = false)
-            WheelCommand.RIGHT -> move(forward = true)
-            WheelCommand.COMMIT -> confirm()
-            WheelCommand.SHORTCUT1, WheelCommand.SHORTCUT2 -> Unit
+    private fun handle(event: CarEvent) {
+        when (event) {
+            CarEvent.LEFT -> move(forward = false)
+            CarEvent.RIGHT -> move(forward = true)
+            CarEvent.COMMIT -> confirm()
+            else -> Unit
         }
     }
 

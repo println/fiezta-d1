@@ -1,9 +1,10 @@
 package proto.media.fiezta.browser.car
 
 import proto.media.fiezta.browser.car.dialog.ui.CarDialog
-import proto.media.fiezta.browser.car.gestures.WheelCommand
-import proto.media.fiezta.browser.car.gestures.WheelCommandHandler
-import proto.media.fiezta.browser.car.gestures.WheelFocus
+import proto.media.fiezta.browser.car.events.CarEvent
+import proto.media.fiezta.browser.car.events.CarEventHandler
+import proto.media.fiezta.browser.car.events.carEvents
+import proto.media.fiezta.browser.car.events.onCarShortcut
 import proto.media.fiezta.browser.car.gestures.WheelKeyHandler
 import proto.media.fiezta.browser.car.phonelink.PhoneLinkNotification
 import proto.media.fiezta.browser.car.projection.CarActivityHost
@@ -370,13 +371,14 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val homeButton = view.findViewById<ImageButton>(R.id.home_button)
         homeButton.setOnClickListener { browser.navigation.open(BrowserSettings.getHomeUrl(context!!)) }
         fullscreenControls = FullscreenControls(view.findViewById(R.id.fullscreen_corner_controls), fullscreenControlsHost)
-        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), wheelFocus) { item -> item.command?.let(::runCommand) }
+        fieztaBrowser.onCarShortcut = { event -> if (event == CarEvent.SHORTCUT1) quickMenu.open() else openVoiceCommand() }
+        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), events) { item -> item.command?.let(::runCommand) }
         keyHandlers.add(wheelGestures)
         keyHandlers.add(quickMenu)
         keyHandlers.add(voiceCommandKey)
         pendingCommandView = view.findViewById(R.id.car_pending_command)
         view.viewTreeObserver.addOnWindowFocusChangeListener(runPendingCommandOnFocus)
-        confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt), wheelFocus) { webView.requestFocus() }
+        confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt), events) { webView.requestFocus() }
         val refreshButton = view.findViewById<ImageButton>(R.id.refresh_button)
         refreshButton.setOnClickListener { browser.navigation.reload() }
         val voiceButton = view.findViewById<ImageButton>(R.id.voice_button)
@@ -590,23 +592,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     protected val keyHandlers = KeyHandlerChain()
 
-    private val wheelFocus = WheelFocus { command ->
-        when (command) {
-            WheelCommand.LEFT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_LEFT)
-            WheelCommand.RIGHT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_RIGHT)
-            WheelCommand.COMMIT -> fieztaBrowser.sendKey(KeyEvent.KEYCODE_DPAD_CENTER)
-            WheelCommand.SHORTCUT1 -> quickMenu.open()
-            WheelCommand.SHORTCUT2 -> openVoiceCommand()
-        }
-    }
+    private val events
+        get() = fieztaBrowser.carEvents
 
-    private val wheelGestures = WheelKeyHandler { command ->
-        Log.d(TAG, "wheel $command")
-        wheelFocus.dispatch(command)
-    }
+    private val wheelGestures = WheelKeyHandler { events }
 
-    private val voiceWheelHandler = WheelCommandHandler { command ->
-        if (command == WheelCommand.LEFT && !closeVoiceCommand()) stopVoiceInput(resumeVideo = true)
+    private val voiceWheelHandler = CarEventHandler { event ->
+        if (event == CarEvent.LEFT && !closeVoiceCommand()) stopVoiceInput(resumeVideo = true)
     }
 
     private val voiceCommandKey = object : KeyPressHandler() {
@@ -799,7 +791,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         when (command) {
             VoiceCommand.HOME -> browser.navigation.open(BrowserSettings.getHomeUrl(context!!))
             VoiceCommand.BACK -> when {
-                browser.page.isVideoFullscreen() -> browser.page.exitFullScreen()
+                browser.page.isVideoFullscreen() -> events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
                 browser.navigation.canGoBack() -> browser.navigation.goBack()
             }
             VoiceCommand.PLAY -> play()
@@ -809,7 +801,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 toggleFullScreen()
                 browser.media.resumeIfInterrupted()
             }
-            VoiceCommand.EXIT_FULL_SCREEN -> if (browser.page.isVideoFullscreen()) browser.page.exitFullScreen()
+            VoiceCommand.EXIT_FULL_SCREEN -> events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
         }
     }
 
@@ -836,7 +828,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         fullScreenToggleFromPanel = true
         toolbar.removeCallbacks(panelToggleExpiryRunnable)
         toolbar.postDelayed(panelToggleExpiryRunnable, PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS)
-        if (browser.page.isVideoFullscreen()) browser.page.exitFullScreen() else browser.page.requestFullScreen()
+        events.publish(CarEvent.MEDIA_TOGGLE_FULLSCREEN)
     }
 
     private fun pauseForVoiceInput() {
@@ -858,7 +850,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val voiceOverlay = overlay.container
         val recognitionProgressView = overlay.progressView
         activeVoiceOverlay = voiceOverlay
-        wheelFocus.take(voiceWheelHandler)
+        events.take(voiceWheelHandler)
         activeRecognitionProgressView = recognitionProgressView
         val exitVoiceMode = View.OnClickListener {
             stopVoiceInput(resumeVideo = false)
@@ -926,7 +918,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     private fun stopVoiceInput(resumeVideo: Boolean) {
-        wheelFocus.release(voiceWheelHandler)
+        events.release(voiceWheelHandler)
         carMicrophone?.stop()
         carMicrophone = null
         speechRecognizer?.let {
@@ -948,7 +940,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     private fun goBack(): Boolean {
         if (browser.page.isVideoFullscreen()) {
-            browser.page.exitFullScreen()
+            events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
             return true
         }
         if (browser.navigation.canGoBack() && webView.hasFocus()) {
@@ -1277,7 +1269,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private fun requestAutoFullscreen() {
         if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || browser.page.isVideoFullscreen()) return
         autoFullscreenRequested = true
-        browser.page.requestFullScreen()
+        events.publish(CarEvent.MEDIA_ENTER_FULLSCREEN)
     }
 
     private fun isAutoFullscreenBlockedHere(): Boolean =
@@ -1329,6 +1321,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     override fun onDestroyView() {
+        fieztaBrowser.onCarShortcut = {}
         view?.viewTreeObserver?.removeOnWindowFocusChangeListener(runPendingCommandOnFocus)
         stopVoiceInput(resumeVideo = false)
         voiceButton = null
@@ -1477,7 +1470,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
         override fun obstacles(): List<Box> =
             listOfNotNull(boxIfVisible(toolbarWrapper), boxIfVisible(menuBubbleView), boxIfVisible(settingsPanel), boxIfVisible(settingsScreen))
-        override fun onExit() = browser.page.exitFullScreen()
+        override fun onExit() = events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
         override fun onAutoFullscreenChanged(enabled: Boolean) = SettingsStorage.setAutoFullscreenEnabled(context!!, currentHost(), enabled)
         override fun onAspectRatioSelected(aspectRatio: AspectRatio) = setAspectRatio(aspectRatio)
         override fun onInteraction() = showAndHideToolbarAnimation()
