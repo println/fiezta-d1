@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">首頁</string>
+    <string name="player_tab_playlist">播放清單</string>
+    <string name="player_tab_history">記錄</string>
+    <string name="player_open_app">開啟 Fiezta</string>
+</resources>

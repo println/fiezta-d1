@@ -16,9 +16,13 @@ import proto.media.fiezta.browser.phone.menu.PhoneBrowserMenu
 
 class WebViewPhoneFragment : PhoneBrowserFragment() {
 
+    private val warningResolver by lazy {
+        AppWarningResolver(requireActivity()) { microphoneRequest.launch(Manifest.permission.RECORD_AUDIO) }
+    }
+
     private val microphoneRequest: ActivityResultLauncher<String> =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            warningResolver().onMicrophoneAnswered(granted)
+            warningResolver.onMicrophoneAnswered(granted)
             refreshWarnings()
         }
 
@@ -35,9 +39,6 @@ class WebViewPhoneFragment : PhoneBrowserFragment() {
 
     private fun refreshWarnings() {
         val homeWarnings = view?.findViewById<ViewGroup>(R.id.home_warnings) ?: return
-        AppWarningRows.show(homeWarnings, PhoneSetupProbe.read(requireContext()).warnings) { warningResolver().resolve(it) }
+        AppWarningRows.show(homeWarnings, PhoneSetupProbe.read(requireContext()).warnings) { warningResolver.resolve(it) }
     }
-
-    private fun warningResolver(): AppWarningResolver =
-        AppWarningResolver(requireActivity()) { microphoneRequest.launch(Manifest.permission.RECORD_AUDIO) }
 }

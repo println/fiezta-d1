@@ -2,11 +2,15 @@ package proto.media.fiezta.browser.car.events
 
 import java.util.WeakHashMap
 import proto.media.fiezta.browser.FieztaBrowser
+import proto.media.fiezta.support.plugins.model.CarEvent as PluginEvent
 
 private class CarEventChannel(browser: FieztaBrowser) {
     val handler = BrowserEventHandler(browser)
-    val bus = CarEventBus(handler) { browser.isPlaying }
+    val bus = CarEventBus(handler) { browser.isPlaying && !browser.pageNavigatesWithWheel }
 }
+
+private val FieztaBrowser.pageNavigatesWithWheel: Boolean
+    get() = pluginInjector.handles(PluginEvent.RIGHT) && !pluginInjector.handles(PluginEvent.MEDIA_NEXT)
 
 private val channels = WeakHashMap<FieztaBrowser, CarEventChannel>()
 

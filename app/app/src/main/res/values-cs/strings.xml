@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Otevřít Fiezta</string>
 
 
 
@@ -83,9 +82,6 @@
 
 
 
-    <string name="car_media_tab_home">Domů</string>
-    <string name="car_media_tab_playlist">Playlist</string>
-    <string name="car_media_tab_history">Historie</string>
     <string name="car_media_queue_history">Historie</string>
     <string name="car_media_searching_for">Hledání \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Nelze najít \"%1$s\"</string>

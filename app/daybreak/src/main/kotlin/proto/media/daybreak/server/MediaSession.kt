@@ -3,13 +3,12 @@ package proto.media.daybreak.server
 import proto.media.daybreak.config.MediaDefaults
 import proto.media.daybreak.contract.MediaLog
 import proto.media.daybreak.contract.MediaRenderer
-import proto.media.daybreak.contract.SessionStore
 import proto.media.daybreak.dto.MediaCommandDto
 import proto.media.daybreak.dto.MediaQueueDto
 import proto.media.daybreak.dto.MediaReadingDto
 import proto.media.daybreak.dto.MediaSnapshotDto
 import proto.media.daybreak.dto.MediaStateDto
-import proto.media.daybreak.dto.QueueEntryDto
+import proto.media.daybreak.dto.MediaTrackDto
 import proto.media.daybreak.dto.RendererAvailability
 import proto.media.daybreak.dto.RendererEventDto
 
@@ -17,22 +16,18 @@ class MediaSession internal constructor(
     private val lock: Any,
     private val renderer: MediaRenderer,
     private val policy: ServerPolicy,
-    private val store: SessionStore?,
+    private val host: SessionHost,
     private val clock: () -> Long,
     private val scheduleAt: (Long, () -> Unit) -> Unit,
-    private val log: MediaLog,
-    private val onState: (MediaStateDto) -> Unit
+    private val log: MediaLog
 ) {
     private var reading = MediaReadingDto.EMPTY
     private var queue = MediaQueueDto.EMPTY
-    private var history = emptyList<QueueEntryDto>()
     private var availability = RendererAvailability.ABSENT
-    private var preparing: String? = null
-    private var error: String? = null
     private var echo: CommandEcho? = null
     private var pendingSeekMillis: Long? = null
     private var stopped = false
-    private var interrupted = false
+    private var playingUri: String? = null
     private var open = true
 
     val rendererId: String
@@ -42,6 +37,9 @@ class MediaSession internal constructor(
 
     val state: MediaStateDto
         get() = synchronized(lock) { published }
+
+    val slot: MediaSnapshotDto?
+        get() = synchronized(lock) { host.slot }
 
     val pendingCommand: MediaCommandDto?
         get() = synchronized(lock) { echo?.command }
@@ -60,30 +58,19 @@ class MediaSession internal constructor(
                 if (event.reading.playing || event.reading.trackIdentity != reading.trackIdentity) {
                     stopped = false
                 }
-                if (event.reading.playing) interrupted = false
                 reading = event.reading
                 pendingSeekMillis = null
                 if (echo?.survives(event.reading, clock()) == false) echo = null
             }
             is RendererEventDto.QueueRead -> queue = event.queue
-            is RendererEventDto.HistoryRead -> history = event.entries
             is RendererEventDto.AvailabilityChanged -> {
                 if (availability != event.availability) {
                     log.debug("renderer ${renderer.id} is now ${event.availability}")
                 }
                 availability = event.availability
-                if (availability == RendererAvailability.ABSENT) interrupted = false
             }
-            is RendererEventDto.Preparing -> {
-                event.label?.let { log.debug("renderer ${renderer.id} is preparing $it") }
-                preparing = event.label
-            }
-            is RendererEventDto.Failed -> {
-                event.message?.let { log.error("renderer ${renderer.id} reported: $it") }
-                error = event.message
-            }
-            is RendererEventDto.Interrupted -> interrupted = event.interrupted
         }
+        recordIfPlaying()
         republish()
         remember()
     }
@@ -94,6 +81,12 @@ class MediaSession internal constructor(
             log.debug("$command discarded, renderer ${renderer.id} is absent")
             return
         }
+        val routed = QueueNavigation.route(command, queue, positionMillis())
+        if (routed != command) log.debug("$command resolved by the queue as $routed")
+        execute(routed)
+    }
+
+    private fun execute(command: MediaCommandDto) {
         log.debug("$command sent to renderer ${renderer.id}")
         val stopping = command == MediaCommandDto.Stop
         if (stopped != stopping) {
@@ -108,7 +101,7 @@ class MediaSession internal constructor(
         renderer.execute(command)
     }
 
-    fun expect(command: MediaCommandDto) = synchronized(lock) {
+    private fun expect(command: MediaCommandDto) = synchronized(lock) {
         if (!open) return
         val echoed = CommandEcho.of(command, clock() + policy.commandTimeoutMillis) ?: return
         echo = echoed
@@ -130,7 +123,7 @@ class MediaSession internal constructor(
     private fun republish() {
         val previous = published
         published = project()
-        if (worthEventing(previous, published)) onState(published)
+        if (worthEventing(previous, published)) host.publish(published)
     }
 
     private fun worthEventing(previous: MediaStateDto, next: MediaStateDto): Boolean =
@@ -143,55 +136,63 @@ class MediaSession internal constructor(
         val projected = StateProjection.project(
             reading = reading,
             queue = queue,
-            history = history,
+            history = host.history,
             echo = echo,
-            preparing = preparing,
-            error = error,
             rendererId = renderer.id,
             availability = availability,
             stopped = stopped,
-            interrupted = interrupted,
             nowMillis = clock()
         )
         val seek = pendingSeekMillis ?: return projected
         return projected.copy(progress = projected.progress.copy(positionMillis = seek))
     }
 
+    private fun positionMillis(): Long =
+        (reading.positionSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong()
+
     private fun restore() {
-        val snapshot = loadSnapshot() ?: return
+        val snapshot = host.slot ?: return
         log.debug("restored ${snapshot.track.title} for renderer ${renderer.id}")
         reading = MediaReadingDto.EMPTY.copy(
             title = snapshot.track.title,
             artist = snapshot.track.artist,
             artworkUrl = snapshot.track.artworkUrl,
             trackId = snapshot.track.identity,
+            mediaUri = snapshot.uri,
             positionSeconds = snapshot.positionMillis / MediaDefaults.MILLIS_PER_SECOND.toDouble(),
-            durationSeconds = snapshot.durationMillis / MediaDefaults.MILLIS_PER_SECOND.toDouble(),
-            isTrack = snapshot.track.title.isNotEmpty()
+            durationSeconds = snapshot.durationMillis / MediaDefaults.MILLIS_PER_SECOND.toDouble()
         )
         queue = snapshot.queue
     }
 
-    private fun loadSnapshot() = try {
-        store?.load(renderer.id)
-    } catch (e: Exception) {
-        log.error("could not restore the session of renderer ${renderer.id}", e)
-        null
+    private fun recordIfPlaying() {
+        if (!reading.playing) {
+            playingUri = null
+            return
+        }
+        val uri = reading.mediaUri
+        if (uri == playingUri) return
+        playingUri = uri
+        scheduleAt(clock() + MediaDefaults.HISTORY_MIN_PLAY_MILLIS) { recordIfStillPlaying(uri) }
+    }
+
+    private fun recordIfStillPlaying(uri: String) = synchronized(lock) {
+        if (!open || playingUri != uri) return@synchronized
+        val track = MediaTrackDto(reading.trackIdentity, reading.title, reading.artist, reading.artworkUrl)
+        val durationMillis = (reading.durationSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong()
+        host.played(uri, track, durationMillis)
+        republish()
     }
 
     private fun remember() {
-        val keeper = store ?: return
         if (!published.track.hasMetadata) return
         val snapshot = MediaSnapshotDto(
+            uri = reading.mediaUri,
             track = published.track,
             positionMillis = published.progress.positionMillis,
             durationMillis = published.progress.durationMillis,
             queue = published.queue
         )
-        try {
-            keeper.save(renderer.id, snapshot)
-        } catch (e: Exception) {
-            log.error("could not remember the session of renderer ${renderer.id}", e)
-        }
+        host.remember(snapshot)
     }
 }

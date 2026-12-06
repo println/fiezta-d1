@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Domů</string>
+    <string name="player_tab_playlist">Playlist</string>
+    <string name="player_tab_history">Historie</string>
+    <string name="player_open_app">Otevřít Fiezta</string>
+</resources>

@@ -14,11 +14,10 @@ data class MediaReadingDto(
     val canSkipNext: Boolean,
     val canSkipPrevious: Boolean,
     val trackId: String = "",
-    val isTrack: Boolean = false,
-    val pageUrl: String = ""
+    val mediaUri: String = ""
 ) {
     val trackIdentity: String
-        get() = trackId.ifEmpty { listOf(pageUrl, title, artist).joinToString(MediaDefaults.TRACK_IDENTITY_SEPARATOR) }
+        get() = trackId.ifEmpty { listOf(mediaUri, title, artist).joinToString(MediaDefaults.TRACK_IDENTITY_SEPARATOR) }
 
     companion object {
         val EMPTY = MediaReadingDto(

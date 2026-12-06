@@ -15,6 +15,7 @@ import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
 import proto.media.hyflex.media.fullscreen.PageCallbacks
+import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexProfile
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
@@ -23,6 +24,7 @@ import proto.media.hyflex.pagescripts.DocumentStage
 import proto.media.fiezta.browser.history.BrowsingHistory
 import proto.media.fiezta.browser.keys.KeyHandlerChain
 import proto.media.fiezta.browser.keys.KeyInput
+import proto.media.fiezta.browser.media.BrowserMedia
 import proto.media.fiezta.browser.plugins.AndroidPluginLog
 import proto.media.fiezta.browser.plugins.AppPlugins
 import proto.media.fiezta.browser.settings.BrowserSettings
@@ -32,6 +34,7 @@ import proto.media.fiezta.browser.search.AssetSearchEngineFiles
 import proto.media.fiezta.browser.sitedata.BrowserStorageUtils
 import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.fiezta.browser.sitedata.SiteDataDefaults
+import proto.media.fiezta.browser.voice.VoiceSearch
 
 class FieztaBrowser private constructor(
     context: Context,
@@ -70,6 +73,8 @@ class FieztaBrowser private constructor(
         log = AndroidPluginLog("PluginInjector")
     )
 
+    val voiceSearch = VoiceSearch(appContext, hyflex, pluginInjector, plugins) { searchEngines }
+
     var onPluginMessage: ((String) -> Unit)? = null
 
     private var currentDocumentId = ""
@@ -82,6 +87,7 @@ class FieztaBrowser private constructor(
             override fun onDocumentStage(stage: DocumentStage, documentId: String, url: String?) {
                 currentDocumentId = documentId
                 pluginInjector.onPageStage(stage.toPageStage(), url)
+                if (stage == DocumentStage.COMMITTED) voiceSearch.onDocumentCommitted()
             }
         })
         hyflex.navigation.addListener(object : NavigationListener {
@@ -93,6 +99,12 @@ class FieztaBrowser private constructor(
             }
         })
     }
+
+    val media = BrowserMedia(hyflex)
+
+    fun onEnvironmentEnded(action: () -> Unit) = hyflex.addListener(object : BrowserListener {
+        override fun onEnvironmentEnded() = action()
+    })
 
     val isPlaying: Boolean
         get() = hyflex.media.playback.verdict == PlaybackVerdict.PLAYING

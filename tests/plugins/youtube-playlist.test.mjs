@@ -29,6 +29,17 @@ test('the queue is the playlist of the page, titled after it', async () => {
   page.close();
 });
 
+test('each playlist item opens its video inside the playlist', async () => {
+  const page = playlistPage();
+  await page.waitFor(() => page.queues.length > 0);
+  assert.deepEqual(page.lastQueue().entries.map((entry) => entry.url), [
+    'https://m.youtube.com/watch?v=I_izvAbhExY&list=RDI_izvAbhExY',
+    'https://m.youtube.com/watch?v=azdwsXLmrHE&list=RDI_izvAbhExY',
+    'https://m.youtube.com/watch?v=9jK-NcRmVcw&list=RDI_izvAbhExY'
+  ]);
+  page.close();
+});
+
 test('the cursor follows the selected track', async () => {
   const page = playlistPage();
   await page.waitFor(() => page.queues.length > 0);
@@ -56,7 +67,30 @@ test('artwork is derived from the video id, because the thumbnail is lazy loaded
 });
 
 
-test('a mix whose panel is collapsed falls back to the current track and what comes next', async () => {
+test('a collapsed panel still gives the whole playlist from its data', async () => {
+  const page = playlistPage();
+  page.document.querySelectorAll('ytm-playlist-panel-video-renderer').forEach((item) => item.remove());
+  const panel = page.document.createElement('ytm-playlist-engagement-panel');
+  const item = (videoId, title, author, selected) => ({
+    playlistPanelVideoRenderer: { videoId, title: { runs: [{ text: title }] }, shortBylineText: { runs: [{ text: author }] }, selected }
+  });
+  panel.data = {
+    title: 'Mix de Shanghai',
+    currentIndex: 1,
+    contents: [item('aaa', 'First', 'One', false), item('I_izvAbhExY', 'Current', 'Two', true), item('ccc', 'Third', 'Three', false)]
+  };
+  page.document.body.appendChild(panel);
+  await page.waitFor(() => page.queues.length > 0);
+  const queue = page.lastQueue();
+  assert.equal(queue.shape, 'list');
+  assert.equal(queue.title, 'Mix de Shanghai');
+  assert.equal(queue.cursor, 1);
+  assert.deepEqual(queue.entries.map((entry) => [entry.title, entry.subtitle]), [['First', 'One'], ['Current', 'Two'], ['Third', 'Three']]);
+  assert.equal(queue.entries[2].url, 'https://m.youtube.com/watch?v=ccc&list=RDI_izvAbhExY');
+  page.close();
+});
+
+test('a mix with neither panel items nor panel data falls back to the current track and what comes next', async () => {
   const page = playlistPage();
   page.document.querySelectorAll('ytm-playlist-panel-video-renderer').forEach((item) => item.remove());
   await page.waitFor(() => page.queues.length > 0);

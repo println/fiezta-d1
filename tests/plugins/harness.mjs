@@ -74,8 +74,10 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
   const feedbacks = [];
   window.mediacontrol = {
     onReading: (json) => readings.push(JSON.parse(json)),
-    onQueue: (json) => queues.push(JSON.parse(json)),
     onSearchResult: (found) => searchResults.push(found)
+  };
+  window.fieztaqueue = {
+    onQueue: (json) => queues.push(JSON.parse(json))
   };
   window.fieztaplugins = {
     onHandlersChanged: (names) => handlerNames.push(names === '' ? [] : names.split(',')),

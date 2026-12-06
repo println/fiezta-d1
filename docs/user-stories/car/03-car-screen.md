@@ -6,6 +6,8 @@ phone's settings screen. See PH-8.
 
 ## CR-7 — Zoom
 
+**Tags:** `browser` `phone`
+
 > **As a** driver
 > **I want** to zoom the page
 > **So that** I can read it from the driver's seat.
@@ -15,6 +17,8 @@ phone's settings screen. See PH-8.
 **There.**
 
 ## CR-8 — Bookmark a page from the car
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** to bookmark the page I am on
@@ -27,6 +31,8 @@ is a bookmark.
 
 ## CR-9 — Browse the bookmarks on the car screen
 
+**Tags:** `browser`
+
 > **As a** driver
 > **I want** a screen that lists my bookmarks
 > **So that** I can open one with a tap.
@@ -37,6 +43,8 @@ is a bookmark.
 
 ## CR-10 — Make a bookmark the home page in one tap
 
+**Tags:** `browser`
+
 > **As a** driver
 > **I want** to set the home page from the bookmarks screen with one tap
 > **So that** I do not have to go through settings.
@@ -45,6 +53,8 @@ is a bookmark.
 with a message.
 
 ## CR-11 — Show the bookmarks bar
+
+**Tags:** `browser` `phone`
 
 > **As a** driver
 > **I want** to turn the bookmarks bar on and off
@@ -55,6 +65,8 @@ with a message.
 **There.**
 
 ## CR-12 — Search by voice and by text, on YouTube, Google, Bing and DuckDuckGo
+
+**Tags:** `browser` `voice`
 
 > **As a** driver
 > **I want** to search from the car screen, by voice or by typing, on YouTube, Google, Bing and
@@ -84,6 +96,8 @@ car microphone in pt-BR, and "início", "recarregar" and "tela cheia" ran; not y
 
 ## CR-25 — Edit the address of the page
 
+**Tags:** `browser`
+
 > **As a** driver
 > **I want** to see the address of the page that is open and change it
 > **So that** I go somewhere close to where I am without typing the whole address again.
@@ -105,6 +119,8 @@ tapped.
 
 ## CR-13 — Choose where the toolbar sits
 
+**Tags:** `browser` `phone`
+
 > **As a** driver
 > **I want** to put the toolbar where it suits me
 > **So that** it does not sit on the wrong side of the screen.
@@ -118,6 +134,8 @@ tapped.
 
 ## CR-14 — Hide the toolbar
 
+**Tags:** `browser` `phone`
+
 > **As a** driver
 > **I want** to hide the toolbar
 > **So that** the page gets the whole screen.
@@ -127,6 +145,8 @@ tapped.
 **There.**
 
 ## CR-15 — The buttons on the car toolbar
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** the toolbar to carry the actions I use while driving
@@ -141,6 +161,8 @@ the same screen takes typed text and offers the other engines, and it is also re
 settings.
 
 ## CR-19 — Keep the controls on the driver's side
+
+**Tags:** `browser` `phone`
 
 > **As a** driver
 > **I want** the car screen to follow the side the steering wheel is on
@@ -172,11 +194,12 @@ settings.
 > driver.
 > **And** the aspect ratios read Contain, Fill, Cover on either side.
 
-**Partly there.** The mirroring and the steering wheel side setting are there. With the
-setting on automatic, a car that does not say keeps the last side it learned; with none learned,
+**There.** With the setting on automatic, a car that does not say keeps the last side it learned; with none learned,
 the wheel is taken to be on the left, which is exactly the layout from before the option existed.
 
 ## CR-20 — Drag the full-screen controls out of the way
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** to drag the full-screen controls out of the way
@@ -202,6 +225,8 @@ the wheel is taken to be on the left, which is exactly the layout from before th
 **Built, not yet confirmed.** Waiting for the user's check on the DHU; not tried in the car.
 
 ## CR-26 — Automatic full screen for media
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** to turn on automatic full screen for media
@@ -257,6 +282,8 @@ car. The button reuses the full-screen icon.
 
 ## CR-22 — The settings panel closes by itself
 
+**Tags:** `browser`
+
 > **As a** driver
 > **I want** the settings panel to close when I stop using it
 > **So that** it does not stay over the page if I forget it open.
@@ -270,6 +297,8 @@ car. The button reuses the full-screen icon.
 **Built, not yet confirmed.** Not tried on the DHU or in the car.
 
 ## CR-23 — Each site has its colour on the bookmarks bar
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** every bookmark of a site to carry that site's colour
@@ -290,6 +319,8 @@ car. The button reuses the full-screen icon.
 car. The phone's bookmark list keeps its colours by initials.
 
 ## CR-27 — A link to another app opens on the phone
+
+**Tags:** `browser` `phone`
 
 > **As a** driver
 > **I want** a link that needs another app to open on my phone
@@ -315,6 +346,8 @@ notification. Not tried in the car.
 
 ## CR-28 — Simple voice commands
 
+**Tags:** `voice` `browser`
+
 > **As a** driver
 > **I want** to say a short command to the Fiezta microphone
 > **So that** I go home, reload or go full screen without touching the screen.
@@ -335,6 +368,8 @@ notification. Not tried in the car.
 `VoiceCommandsTest`; not tried in the car. Reloading a video page keeps the video where it was.
 
 ## CR-29 — Voice commands from the steering wheel
+
+**Tags:** `wheel` `voice` `browser`
 
 > **As a** driver
 > **I want** the home, reload and full screen buttons of the car screen to work by voice as well
@@ -374,6 +409,8 @@ the app has to wait a moment after a press before going to the next or previous 
 
 ## CR-30 — Quick actions from the steering wheel
 
+**Tags:** `wheel` `browser`
+
 > **As a** driver
 > **I want** a steering wheel gesture to open a small menu of quick actions that I walk with the
 > wheel keys
@@ -408,6 +445,8 @@ walks, runs home and full screen; not tried in the car.
 
 ## CR-31 — Walk a YouTube video list with the steering wheel
 
+**Tags:** `wheel` `site:youtube`
+
 > **As a** driver
 > **I want** to walk the videos of a YouTube list with the wheel keys and open one
 > **So that** I pick a video from the home page, search results or a channel without touching the
@@ -428,7 +467,7 @@ walks, runs home and full screen; not tried in the car.
 > waits for YouTube to load more and selects the next one, so no press is lost.
 > **And** holding `|<` or `>|`, or the play/pause key, opens the selected video.
 > **And** it is a behaviour of the page, not a command of the browser: the YouTube plugin does it
-> (`assets/plugins/youtube/list.events.js`), like the keys on a video page, and Quick actions and
+> (`assets/plugins/youtube/list/wheel-navigation.js`), like the keys on a video page, and Quick actions and
 > the Voice command modal (CR-29, CR-30) are untouched — the gestures still open them.
 
 **Built, not yet confirmed.** Covered by the plugin tests (`tests/plugins/youtube-list.test.mjs`),

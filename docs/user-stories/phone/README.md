@@ -24,7 +24,6 @@ what already works today, which is the detail the app must not lose.
 | PH-16 Legacy CarStream hack for unlocked phones | [Settings](07-settings.md) |
 | PH-17 See the about screen | [Settings](07-settings.md) |
 | PH-18 Browse without redirect errors | [Browsing](01-browsing.md) |
-| PH-19 Speak to the assistant on the phone and have the car obey | [Driving the car from the phone](05-car-from-phone.md) |
 | PH-20 Donate from Settings | [Settings](07-settings.md) |
 | PH-21 Know when a new version is out | [Settings](07-settings.md) |
 | PH-22 Be warned when the phone is set up in a way that stops the app | [App warnings](08-app-warnings.md) |
@@ -37,10 +36,10 @@ what already works today, which is the detail the app must not lose.
 - **PH-15** — the master switch. The global blocking switch is only a default for untouched
   sites today; it neither overrides nor freezes the per-site choices.
 - **PH-18** — not verified. Nobody has checked ordinary browsing against it.
-- **PH-19** — wanted for the future; nothing of it exists.
-- **PH-20** — the donate page is not published on the site yet; the button already opens it.
 
 ## Shared with the car
 
 Tracker/ad blocking per site (PH-5), desktop mode per site (PH-6) and bookmarks (PH-7) are one
 set of data, not a phone copy: what the phone changes is what the car reads.
+
+The tags under each story are listed in [the stories' README](../README.md#tags).

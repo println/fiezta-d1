@@ -1,5 +1,5 @@
 include ':app'
-include ':hyflex', ':plugins', ':browser-core', ':browser', ':browser-phone', ':browser-car', ':player', ':hyflex-sample', ':browser-sample'
+include ':hyflex', ':daybreak', ':plugins', ':browser-core', ':browser', ':browser-phone', ':browser-car', ':player', ':hyflex-sample', ':browser-sample'
 project(':browser-core').projectDir = file('browser/core')
 project(':browser-phone').projectDir = file('browser/phone')
 project(':browser-car').projectDir = file('browser/car')

@@ -9,7 +9,7 @@ import { changedFraction, colourfulFraction, squareAround } from './png.mjs';
 
 const run = promisify(execFile);
 
-const LAUNCHER_FIEZTA_ICON = { x: 165, y: 228 };
+const LAUNCHER_FIEZTA_ICON = { x: 477, y: 68 };
 const LAUNCHER_IN_FRONT = /makeForeground for component ComponentInfo\{[^}]*applauncher\.GhAppLauncherService\}/;
 const LAUNCHER_CAME_OR_WENT = /make(Fore|Back)ground for component ComponentInfo\{[^}]*applauncher\.GhAppLauncherService\}/;
 const ICON_HALF_SIDE = 36;
@@ -19,7 +19,12 @@ const STILL_FRAMES_BEFORE_THE_TAP = 2;
 const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.app.features.domain.car.app.CarService`;
 const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^}]+)\}/;
 
-const TAGS = ['CarPlayer', 'HyflexGearhead', 'PlaybackSession', 'HyflexView', 'MediaServer', 'CarScreenLauncher', 'CAR.CAM'];
+const TAGS = [
+  'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'CarBrowserHolder', 'Daybreak', 'VoiceSearch',
+  'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM'
+];
+const CAR_ROOT_BROWSED = /PlayerService: Children of car_root/;
+const PLAY_REACHED_THE_APP = /PlayerMediaClient: Player command play|PlayerKeys: Player key KEYCODE_MEDIA_PLAY action=0/;
 
 export class CarSession {
   constructor(unit, log) {
@@ -31,7 +36,7 @@ export class CarSession {
     await stopStrayHeadUnits();
     const log = new Logcat(TAGS);
     const session = new CarSession(await HeadUnit.start(), log);
-    await log.waitFor(/onLoadChildren car_root/, { timeout: 60_000 });
+    await log.waitFor(CAR_ROOT_BROWSED, { timeout: 60_000 });
     await session.openLauncher();
     await session.unit.quit();
     await shell(`am force-stop ${config.packageName}`);
@@ -59,7 +64,7 @@ export class CarSession {
   async reconnect() {
     const mark = this.log.mark();
     this.unit = await HeadUnit.start();
-    await this.log.waitFor(/onLoadChildren car_root/, { from: mark, timeout: 60_000 });
+    await this.log.waitFor(CAR_ROOT_BROWSED, { from: mark, timeout: 60_000 });
   }
 
   async disconnectAbruptly() {
@@ -70,7 +75,7 @@ export class CarSession {
   async pressPlay(attempts = 4) {
     const mark = this.log.mark();
     this.unit.key('media_play');
-    const reached = await this.log.waitFor(/CarPlayer: command play/, { from: mark, timeout: 5_000 }).catch(() => null);
+    const reached = await this.log.waitFor(PLAY_REACHED_THE_APP, { from: mark, timeout: 5_000 }).catch(() => null);
     if (reached) return mark;
     if (attempts <= 1) throw new Error('media_play from the head unit never reached the app');
     return this.pressPlay(attempts - 1);
@@ -112,7 +117,6 @@ export class CarSession {
       if (attempts <= 1) throw new Error('the Fiezta icon of the launcher never brought the car screen up');
       return this.openCarScreen(attempts - 1);
     }
-    await this.log.waitFor(/CarPlayer: attach/, { from: mark, timeout: 30_000 });
     return mark;
   }
 
@@ -173,14 +177,14 @@ export class CarSession {
     }
   }
 
-  async carPrefs() {
-    const xml = await readPrefs('car');
-    return {
-      videoTime: Number(prefValue(xml, 'video_time')),
-      videoTimeUrl: prefValue(xml, 'video_time_url')?.replaceAll('&amp;', '&'),
-      playbackInterrupted: prefValue(xml, 'playback_interrupted') === 'true',
-      recentlyPlayedUrls: JSON.parse(unescapeXml(prefValue(xml, 'recently_played') ?? '[]')).map((entry) => entry.pageUrl)
-    };
+  async slot() {
+    const json = prefValue(await readPrefs('media'), 'slot');
+    return json ? JSON.parse(unescapeXml(json)) : null;
+  }
+
+  async history() {
+    const json = prefValue(await readPrefs('media'), 'history');
+    return json ? JSON.parse(unescapeXml(json)) : [];
   }
 
   async sessionState() {
@@ -220,16 +224,21 @@ export class CarSession {
 }
 
 async function startFromKnownVideo() {
-  const url = config.videoUrl.replaceAll('&', '&amp;');
+  const slot = {
+    uri: config.videoUrl,
+    track: { identity: config.videoUrl, title: 'e2e', artist: '', artworkUrl: '' },
+    positionMillis: 0,
+    durationMillis: 0
+  };
+  const escaped = JSON.stringify(slot).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   const xml = [
     "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>",
     '<map>',
-    `    <string name="home_url">${url}</string>`,
-    '    <boolean name="playback_interrupted" value="false" />',
+    `    <string name="slot">${escaped}</string>`,
     '</map>'
   ].join('\n');
   const encoded = Buffer.from(xml).toString('base64');
-  await shell(`run-as ${config.packageName} sh -c 'echo ${encoded} | base64 -d > shared_prefs/car.xml'`);
+  await shell(`run-as ${config.packageName} sh -c 'echo ${encoded} | base64 -d > shared_prefs/media.xml'`);
 }
 
 async function stopStrayHeadUnits() {

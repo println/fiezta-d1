@@ -7,11 +7,9 @@ data class MediaStateDto(
     val progress: MediaProgressDto,
     val capabilities: CapabilitiesDto,
     val queue: MediaQueueDto,
-    val history: List<QueueEntryDto>,
-    val audible: Boolean,
-    val errorMessage: String?
+    val history: List<HistoryEntryDto>
 ) {
-    enum class Playback { NONE, CONNECTING, BUFFERING, PLAYING, PAUSED, STOPPED, ERROR }
+    enum class Playback { NONE, CONNECTING, BUFFERING, PLAYING, PAUSED, STOPPED }
 
     companion object {
         val EMPTY = MediaStateDto(
@@ -21,9 +19,7 @@ data class MediaStateDto(
             progress = MediaProgressDto.NONE,
             capabilities = CapabilitiesDto.NONE,
             queue = MediaQueueDto.EMPTY,
-            history = emptyList(),
-            audible = false,
-            errorMessage = null
+            history = emptyList()
         )
     }
 }

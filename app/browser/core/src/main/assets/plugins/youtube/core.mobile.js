@@ -7,6 +7,7 @@
       'video-data-change', 'player-state-change', 'player-ad-state-change'
     ],
     panel: {
+      dataHost: 'ytm-playlist-engagement-panel',
       item: 'ytm-playlist-panel-video-renderer',
       title: '.YtmCompactMediaItemHeadline',
       byline: '.YtmCompactMediaItemByline',

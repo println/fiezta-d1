@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Åbn Fiezta</string>
 
 
 
@@ -81,9 +80,6 @@
 
 
 
-    <string name="car_media_tab_home">Hjem</string>
-    <string name="car_media_tab_playlist">Afspilningsliste</string>
-    <string name="car_media_tab_history">Historik</string>
     <string name="car_media_queue_history">Historik</string>
     <string name="car_media_searching_for">Søger efter \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Kunne ikke finde \"%1$s\"</string>

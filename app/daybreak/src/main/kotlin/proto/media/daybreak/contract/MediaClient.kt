@@ -19,7 +19,6 @@ interface ClientHandle {
     fun fastForward()
     fun rewind()
     fun seekTo(positionMillis: Long)
-    fun playFromSearch(query: String)
     fun skipToQueueItem(id: Long)
-    fun disconnect()
+    fun open(uri: String)
 }

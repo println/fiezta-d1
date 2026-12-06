@@ -114,8 +114,16 @@
     feedback('seekingBackward');
   });
 
-  function queueEntry(entry, quality) {
-    return { title: entry.title, subtitle: entry.subtitle, artwork: thumbnailOf(entry.videoId, quality) };
+  function watchUrlOf(videoId, playlistId) {
+    return location.origin + '/watch?v=' + videoId + (playlistId ? '&list=' + playlistId : '');
+  }
+  function queueEntry(entry, quality, playlistId) {
+    return {
+      title: entry.title,
+      subtitle: entry.subtitle,
+      artwork: thumbnailOf(entry.videoId, quality),
+      url: entry.videoId ? watchUrlOf(entry.videoId, playlistId) : ''
+    };
   }
   function queueForRuntime() {
     if (!queue) { return { shape: 'stream' }; }
@@ -124,7 +132,7 @@
         shape: 'list',
         title: queue.title,
         cursor: queue.cursor,
-        entries: queue.entries.map(function(entry) { return queueEntry(entry, 'mq'); })
+        entries: queue.entries.map(function(entry) { return queueEntry(entry, 'mq', new URLSearchParams(location.search).get('list')); })
       };
     }
     return {

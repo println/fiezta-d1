@@ -612,6 +612,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         currentHost = hostOf(address)
         val documentId = lifecycle.begin()
         publishMediaState(MediaState.none(documentId))
+        verdictObserver.onDocumentCommitted(documentId)
         scripts.onDocumentCommitted()
         view.evaluateJavascript(bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, documentId), null)
         microphone.stopSpeech()

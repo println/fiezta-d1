@@ -390,8 +390,11 @@ Todo script de eventos roda depois de `assets/plugins/fiezta-runtime.js`, que ex
   acima); sem ele a identidade da faixa é `url + título + autor`.
 - `fiezta.setQueueProvider(fn)` — `fn()` devolve `{ shape, title, entries, cursor }` (ou `null`,
   equivalente a `shape: 'none'`); ver "O contrato de controle remoto" acima para os três
-  formatos. Consultada a cada segundo, publicada via `mediacontrol.onQueue(json)` só quando o
-  JSON muda. `MediaQueueJson` (`shared/media`) faz o parse do lado Kotlin.
+  formatos. Cada item é `{ title, subtitle, artwork, url }`; a `url` é o que o Daybreak abre
+  para tocar o item (próximo, anterior, item da fila). Consultada a cada segundo, publicada via
+  `fieztaqueue.onQueue(json)` só quando o JSON muda. Do lado Kotlin, `MediaQueueJson`
+  (`:browser-core`, `browser/media`) faz o parse para `BrowserMediaQueue`, e o `:app` traduz
+  para o `MediaQueueDto` do Daybreak (`MediaQueueMapping`).
 - `fiezta.matchesVoiceQuery(texto)` — compara `texto` com a busca por voz pendente
   (`window.__fieztaVoiceSearch.query`) normalizando acentos, pontuação e caixa; usado por
   scripts de evento para não perder a busca quando o site corrige a ortografia do termo.

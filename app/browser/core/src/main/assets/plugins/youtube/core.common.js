@@ -214,25 +214,51 @@
       return '';
     }
 
+    function textOfRuns(text) {
+      if (!text) { return ''; }
+      if (typeof text === 'string') { return text; }
+      return text.simpleText || (text.runs || []).map(function(run) { return run.text; }).join('');
+    }
+
+    function playlistFromPanelData() {
+      var host = document.querySelector(layout.panel.dataHost);
+      var data = host && host.data;
+      var items = data && Array.isArray(data.contents)
+        ? data.contents.map(function(content) { return content.playlistPanelVideoRenderer; }).filter(Boolean)
+        : [];
+      if (!items.length) { return null; }
+      var selected = items.findIndex(function(item) { return item.selected; });
+      return {
+        shape: 'list',
+        title: textOfRuns(data.title) || textOfRuns(data.titleText),
+        cursor: selected >= 0 ? selected : (typeof data.currentIndex === 'number' ? data.currentIndex : -1),
+        entries: items.map(function(item) {
+          return { title: textOfRuns(item.title), subtitle: textOfRuns(item.shortBylineText), videoId: item.videoId || '' };
+        })
+      };
+    }
+
+    function playlistFromPanelItems(items) {
+      return {
+        shape: 'list',
+        title: panelTitle(),
+        cursor: items.findIndex(layout.panel.isCurrent),
+        entries: items.map(function(item) {
+          var link = item.querySelector('a[href*="v="]');
+          return {
+            title: textOf(item, layout.panel.title),
+            subtitle: textOf(item, layout.panel.byline),
+            videoId: link ? videoIdOf(link.getAttribute('href')) : ''
+          };
+        })
+      };
+    }
+
     function playlistQueue() {
       var items = [].slice.call(document.querySelectorAll(layout.panel.item));
-      if (!items.length) { return null; }
-      return {
-        queue: {
-          shape: 'list',
-          title: panelTitle(),
-          cursor: items.findIndex(layout.panel.isCurrent),
-          entries: items.map(function(item) {
-            var link = item.querySelector('a[href*="v="]');
-            return {
-              title: textOf(item, layout.panel.title),
-              subtitle: textOf(item, layout.panel.byline),
-              videoId: link ? videoIdOf(link.getAttribute('href')) : ''
-            };
-          })
-        },
-        itemLinks: items.map(function(item) { return item.querySelector(layout.panel.link); })
-      };
+      var queue = playlistFromPanelData() || (items.length ? playlistFromPanelItems(items) : null);
+      if (!queue) { return null; }
+      return { queue: queue, itemLinks: items.map(function(item) { return item.querySelector(layout.panel.link); }) };
     }
 
     function neighbourFromPlayerButton() {

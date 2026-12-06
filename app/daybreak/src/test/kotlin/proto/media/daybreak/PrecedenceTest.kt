@@ -24,62 +24,11 @@ class PrecedenceTest {
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
     }
 
-    @Test
-    fun `an error wins over a page that says it is playing`() {
-        session.report(RendererEventDto.Read(playingVideo()))
-        session.report(RendererEventDto.Failed("No connection"))
 
-        assertEquals(Playback.ERROR, client.last.playback)
-        assertEquals("No connection", client.last.errorMessage)
-    }
 
-    @Test
-    fun `an error keeps the last known metadata, so the card is not blank`() {
-        session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk", artist = "NPR")))
-        session.report(RendererEventDto.Failed("No connection"))
 
-        assertEquals("Tiny Desk", client.last.track.title)
-        assertEquals("NPR", client.last.track.artist)
-        assertFalse(MediaAction.SEEK_TO in client.last.capabilities)
-    }
 
-    @Test
-    fun `clearing the error lets the page truth through again`() {
-        session.report(RendererEventDto.Read(playingVideo()))
-        session.report(RendererEventDto.Failed("No connection"))
-        session.report(RendererEventDto.Failed(null))
 
-        assertEquals(Playback.PLAYING, client.last.playback)
-        assertNull(client.last.errorMessage)
-    }
-
-    @Test
-    fun `preparing wins over a page still playing the previous track`() {
-        session.report(RendererEventDto.Read(playingVideo(title = "Old track")))
-        session.report(RendererEventDto.Preparing("bossa nova"))
-
-        assertEquals(Playback.CONNECTING, client.last.playback)
-        assertEquals("bossa nova", client.last.track.title)
-        assertEquals(0L, client.last.progress.positionMillis)
-    }
-
-    @Test
-    fun `preparing wins over an optimistic command still inside its window`() {
-        session.report(RendererEventDto.Read(playingVideo(playing = false)))
-        server.connect(RecordingClient()).play()
-        session.report(RendererEventDto.Preparing("bossa nova"))
-
-        assertEquals(Playback.CONNECTING, client.last.playback)
-        assertEquals("bossa nova", client.last.track.title)
-    }
-
-    @Test
-    fun `an error wins over preparing`() {
-        session.report(RendererEventDto.Preparing("bossa nova"))
-        session.report(RendererEventDto.Failed("Nothing found"))
-
-        assertEquals(Playback.ERROR, client.last.playback)
-    }
 
     @Test
     fun `starting connects instead of pretending it plays or that it stopped`() {
@@ -92,8 +41,7 @@ class PrecedenceTest {
     }
 
     @Test
-    fun `starting from a plain page connects instead of stopping`() {
-        session.report(RendererEventDto.Read(pageWithoutMedia()))
+    fun `starting connects before any reading`() {
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.STARTING))
 
         assertEquals(Playback.CONNECTING, client.last.playback)
@@ -165,15 +113,12 @@ class PrecedenceTest {
     }
 
     @Test
-    fun `seeking needs a known duration, a live renderer and nothing preparing`() {
+    fun `seeking needs a known duration and a live renderer`() {
         session.report(RendererEventDto.Read(playingVideo(durationSeconds = 0.0)))
         assertFalse(MediaAction.SEEK_TO in client.last.capabilities)
 
         session.report(RendererEventDto.Read(playingVideo(durationSeconds = 212.0)))
         assertTrue(MediaAction.SEEK_TO in client.last.capabilities)
-
-        session.report(RendererEventDto.Preparing("bossa nova"))
-        assertFalse(MediaAction.SEEK_TO in client.last.capabilities)
     }
 
     @Test

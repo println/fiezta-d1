@@ -1,49 +1,45 @@
 package proto.media.fiezta.app.config.wiring
 
 import android.app.Application
-import android.util.Log
-import android.view.KeyEvent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import proto.media.daybreak.server.MediaServer
 import proto.media.fiezta.app.features.domain.car.browser.CarBrowserHolder
 import proto.media.fiezta.browser.FieztaBrowser
 import proto.media.fiezta.browser.bookmarks.BookmarksDatabase
-import proto.media.fiezta.browser.car.events.CarEvent
-import proto.media.fiezta.browser.car.events.carEvents
 import proto.media.fiezta.browser.sitedata.SiteDataStore
 import proto.media.fiezta.player.PlayerService
 
 class MyApplication : Application() {
 
+    private val main = Handler(Looper.getMainLooper())
+
     override fun onCreate() {
         super.onCreate()
         SiteDataStore.migrateLegacyFiles(this)
         BookmarksDatabase.configure(this)
-        PlayerService.addKeyListener(::onPlayerKey)
-        Thread.setDefaultUncaughtExceptionHandler(MyExceptionHandler(this))
+        PlayerService.addKeyListener(PlayerKeyRouter { CarBrowserHolder.current }::onKey)
+        val mediaServer = createMediaServer()
+        connectCarRenderer(BrowserMediaRenderer(mediaServer) { BrowserMediaPlayback(CarBrowserHolder.obtain(this).media) })
+        mediaServer.connect(PlayerMediaClient(this) { query -> CarBrowserHolder.obtain(this).voiceSearch.search(query) })
+        Thread.setDefaultUncaughtExceptionHandler(MyExceptionHandler())
     }
 
-    private fun onPlayerKey(event: KeyEvent): Boolean {
-        val browser = CarBrowserHolder.current ?: return false
-        val inForeground = browser.hasWindowFocus()
-        Log.i(TAG, "Player key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} browserInForeground=$inForeground")
-        if (inForeground) {
-            browser.dispatchKey(event)
-            return true
+    private fun createMediaServer() = MediaServer(
+        clock = SystemClock::elapsedRealtime,
+        scheduleAt = { atMillis, action -> main.postDelayed(action, atMillis - SystemClock.elapsedRealtime()) },
+        slotStore = PreferencesSlotStore(this),
+        historyStore = PreferencesHistoryStore(this),
+        log = AndroidMediaLog,
+        wallClock = System::currentTimeMillis
+    )
+
+    private fun connectCarRenderer(renderer: BrowserMediaRenderer) {
+        CarBrowserHolder.listener = object : CarBrowserHolder.Listener {
+            override fun onCreated(browser: FieztaBrowser) = renderer.attach(BrowserMediaPlayback(browser.media))
+
+            override fun onReleased() = renderer.detach()
         }
-        return controlInBackground(browser, event)
-    }
-
-    private fun controlInBackground(browser: FieztaBrowser, event: KeyEvent): Boolean {
-        val carEvent = when (event.keyCode) {
-            KeyEvent.KEYCODE_MEDIA_NEXT -> CarEvent.MEDIA_NEXT
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> CarEvent.MEDIA_PREVIOUS
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> CarEvent.MEDIA_PLAY_PAUSE
-            else -> return false
-        }
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.carEvents.publish(carEvent)
-        return true
-    }
-
-    private companion object {
-        const val TAG = "PlayerKeys"
     }
 }

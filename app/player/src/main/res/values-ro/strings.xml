@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Acasă</string>
+    <string name="player_tab_playlist">Listă de redare</string>
+    <string name="player_tab_history">Istoric</string>
+    <string name="player_open_app">Deschide Fiezta</string>
+</resources>

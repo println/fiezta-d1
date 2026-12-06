@@ -2,13 +2,13 @@ package proto.media.daybreak.server
 
 import proto.media.daybreak.config.MediaDefaults
 import proto.media.daybreak.dto.CapabilitiesDto
+import proto.media.daybreak.dto.HistoryEntryDto
 import proto.media.daybreak.dto.MediaAction
 import proto.media.daybreak.dto.MediaProgressDto
 import proto.media.daybreak.dto.MediaQueueDto
 import proto.media.daybreak.dto.MediaReadingDto
 import proto.media.daybreak.dto.MediaStateDto
 import proto.media.daybreak.dto.MediaTrackDto
-import proto.media.daybreak.dto.QueueEntryDto
 import proto.media.daybreak.dto.RendererAvailability
 import proto.media.daybreak.dto.RendererDto
 
@@ -17,14 +17,11 @@ internal object StateProjection {
     fun project(
         reading: MediaReadingDto,
         queue: MediaQueueDto,
-        history: List<QueueEntryDto>,
+        history: List<HistoryEntryDto>,
         echo: CommandEcho?,
-        preparing: String?,
-        error: String?,
         rendererId: String,
         availability: RendererAvailability,
         stopped: Boolean,
-        interrupted: Boolean,
         nowMillis: Long
     ): MediaStateDto {
         val track = MediaTrackDto(
@@ -41,8 +38,7 @@ internal object StateProjection {
         )
         val still = playing.copy(speed = 0f)
         val seekable = reading.durationSeconds > 0.0 &&
-            availability != RendererAvailability.ABSENT &&
-            preparing == null
+            availability != RendererAvailability.ABSENT
         val queueActions = if (queue.entries.isEmpty()) {
             emptySet()
         } else {
@@ -50,8 +46,8 @@ internal object StateProjection {
         }
         val restricted = CapabilitiesDto(MediaAction.ALWAYS_AVAILABLE + queueActions)
         val skips = buildSet {
-            if (reading.canSkipNext) add(MediaAction.SKIP_TO_NEXT)
-            if (reading.canSkipPrevious) add(MediaAction.SKIP_TO_PREVIOUS)
+            if (reading.canSkipNext || queue.hasUri(queue.cursor + 1)) add(MediaAction.SKIP_TO_NEXT)
+            if (reading.canSkipPrevious || queue.hasUri(queue.cursor - 1)) add(MediaAction.SKIP_TO_PREVIOUS)
         }
         val withoutSeek = CapabilitiesDto(restricted.allowed + skips)
         val reported = if (seekable) {
@@ -66,38 +62,20 @@ internal object StateProjection {
             progress = still,
             capabilities = withoutSeek,
             queue = queue,
-            history = history,
-            audible = reading.playing,
-            errorMessage = null
+            history = history
         )
 
-        if (error != null) {
-            return base.copy(playback = MediaStateDto.Playback.ERROR, errorMessage = error)
-        }
-        if (preparing != null) {
-            return base.copy(
-                playback = MediaStateDto.Playback.CONNECTING,
-                track = MediaTrackDto.EMPTY.copy(title = preparing),
-                progress = MediaProgressDto.NONE.copy(updatedAtMillis = nowMillis),
-                capabilities = restricted
-            )
-        }
         if (availability == RendererAvailability.STARTING) {
             return base.copy(
                 playback = MediaStateDto.Playback.CONNECTING,
                 capabilities = restricted
             )
         }
-        if (!reading.isTrack) {
+        if (reading == MediaReadingDto.EMPTY) {
             return base.copy(
-                playback = if (reading == MediaReadingDto.EMPTY) {
-                    MediaStateDto.Playback.NONE
-                } else {
-                    MediaStateDto.Playback.STOPPED
-                },
+                playback = MediaStateDto.Playback.NONE,
                 track = MediaTrackDto.EMPTY,
-                progress = MediaProgressDto.NONE.copy(updatedAtMillis = nowMillis),
-                audible = false
+                progress = MediaProgressDto.NONE.copy(updatedAtMillis = nowMillis)
             )
         }
         if (echo != null && nowMillis < echo.expiresAtMillis) {
@@ -113,12 +91,6 @@ internal object StateProjection {
         }
         if (stopped) {
             return base.copy(playback = MediaStateDto.Playback.STOPPED)
-        }
-        if (interrupted && availability != RendererAvailability.ABSENT) {
-            return base.copy(
-                playback = MediaStateDto.Playback.CONNECTING,
-                capabilities = reported
-            )
         }
         if (availability == RendererAvailability.ABSENT) {
             return base.copy(
@@ -151,4 +123,7 @@ internal object StateProjection {
             progress = MediaProgressDto.NONE.copy(updatedAtMillis = nowMillis)
         )
     }
+
+    private fun MediaQueueDto.hasUri(index: Int): Boolean =
+        entries.getOrNull(index)?.uri?.isNotEmpty() == true
 }

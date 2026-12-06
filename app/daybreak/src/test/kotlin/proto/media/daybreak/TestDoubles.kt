@@ -4,7 +4,9 @@ import proto.media.daybreak.contract.ClientHandle
 import proto.media.daybreak.contract.MediaClient
 import proto.media.daybreak.contract.MediaLog
 import proto.media.daybreak.contract.MediaRenderer
-import proto.media.daybreak.contract.SessionStore
+import proto.media.daybreak.contract.HistoryStore
+import proto.media.daybreak.contract.SlotStore
+import proto.media.daybreak.dto.HistoryEntryDto
 import proto.media.daybreak.dto.MediaCommandDto
 import proto.media.daybreak.dto.MediaEventDto
 import proto.media.daybreak.dto.MediaReadingDto
@@ -55,18 +57,33 @@ class RecordingLog : MediaLog {
     }
 }
 
-class InMemoryStore : SessionStore {
+class InMemorySlotStore : SlotStore {
 
-    private val snapshots = mutableMapOf<String, MediaSnapshotDto>()
+    var snapshot: MediaSnapshotDto? = null
 
-    override fun load(rendererId: String): MediaSnapshotDto? = snapshots[rendererId]
+    override fun load(): MediaSnapshotDto? = snapshot
 
-    override fun save(rendererId: String, snapshot: MediaSnapshotDto) {
-        snapshots[rendererId] = snapshot
+    override fun save(snapshot: MediaSnapshotDto) {
+        this.snapshot = snapshot
     }
 
-    override fun clear(rendererId: String) {
-        snapshots -= rendererId
+    override fun clear() {
+        snapshot = null
+    }
+}
+
+class InMemoryHistoryStore : HistoryStore {
+
+    val entries = mutableListOf<HistoryEntryDto>()
+
+    override fun load(): List<HistoryEntryDto> = entries.toList()
+
+    override fun append(entry: HistoryEntryDto) {
+        entries += entry
+    }
+
+    override fun removeOlderThan(playedAtMillis: Long) {
+        entries.removeAll { it.playedAtMillis < playedAtMillis }
     }
 }
 
@@ -99,7 +116,7 @@ fun playingVideo(
     playing: Boolean = true,
     canSkipNext: Boolean = true,
     canSkipPrevious: Boolean = true,
-    isTrack: Boolean = true
+    mediaUri: String = "https://www.youtube.com/watch?v=abc"
 ) = MediaReadingDto.EMPTY.copy(
     hasMedia = true,
     playing = playing,
@@ -111,12 +128,5 @@ fun playingVideo(
     artworkUrl = "https://example.invalid/art.jpg",
     canSkipNext = canSkipNext,
     canSkipPrevious = canSkipPrevious,
-    isTrack = isTrack,
-    pageUrl = "https://www.youtube.com/watch?v=abc"
+    mediaUri = mediaUri
 )
-
-fun pageWithoutMedia(
-    title: String = "A news headline",
-    host: String = "news.example",
-    pageUrl: String = "https://news.example/story"
-) = MediaReadingDto.EMPTY.copy(title = title, artist = host, pageUrl = pageUrl)

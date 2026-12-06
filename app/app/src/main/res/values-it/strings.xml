@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Apri Fiezta</string>
 
 
 
@@ -81,9 +80,6 @@
 
 
 
-    <string name="car_media_tab_home">Home</string>
-    <string name="car_media_tab_playlist">Playlist</string>
-    <string name="car_media_tab_history">Cronologia</string>
     <string name="car_media_queue_history">Cronologia</string>
     <string name="car_media_searching_for">Ricerca di \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Impossibile trovare \"%1$s\"</string>

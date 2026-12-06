@@ -41,11 +41,14 @@ class PlaybackVerdictObserver(
         evaluate("command=${command.kind} from ${command.origin}")
     }
 
+    fun onDocumentCommitted(documentId: String) {
+        if (documentId == this.documentId) return
+        enterDocument(documentId)
+        evaluate("document committed")
+    }
+
     fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, documentId: String) {
-        if (documentId != this.documentId) {
-            this.documentId = documentId
-            tracker.reset()
-        }
+        if (documentId != this.documentId) enterDocument(documentId)
         val before = tracker.state
         tracker.onEvent(event, positionSeconds)
         if (tracker.state != before) elementSinceMillis = clockMillis()
@@ -57,6 +60,12 @@ class PlaybackVerdictObserver(
         tracker.reset()
         elementSinceMillis = clockMillis()
         evaluate("view destroyed")
+    }
+
+    private fun enterDocument(documentId: String) {
+        this.documentId = documentId
+        tracker.reset()
+        elementSinceMillis = clockMillis()
     }
 
     private fun evidence() = PlaybackEvidence(tracker.state, elementSinceMillis, audioState, lastCommand, clockMillis())

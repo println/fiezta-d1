@@ -78,10 +78,11 @@ class PluginInjector(
         runTweaks(url, PageStage.LOADED)
     }
 
-    fun runVoiceScript(pluginId: String, script: String) {
+    fun search(pluginId: String, script: String, query: String) {
         if (activeEvents.isEmpty()) evaluate(source.runtime())
         log.debug("voice script -> $pluginId/$script")
         evaluatePluginScript(pluginId, script)
+        evaluate("fiezta.dispatch('${CarEvent.SEARCH.jsName}', ${JsString.quote(query)});")
     }
 
     fun handles(event: CarEvent): Boolean = event.jsName in handlers

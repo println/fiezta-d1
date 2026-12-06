@@ -137,12 +137,12 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
         suggestionFillButtons = Array(suggestionRows.size) { i -> suggestionRows[i].findViewById(R.id.suggestion_fill) }
         searchSuggestClient = SearchSuggestClient("search-suggest", PHONE_SUGGEST_DEBOUNCE_MILLIS, PHONE_SUGGEST_MAX_RESULTS)
         setupBarResources()
-        SettingsStorage.registerChangeListener(requireActivity(), siteSettingsListener)
         val webViewContainer: ViewGroup = view.findViewById(R.id.container)
         val fullScreenView: ViewGroup = view.findViewById(R.id.full_screen_view)
         fieztaBrowser = FieztaBrowser.createPhone(requireActivity())
         fieztaBrowser.policy.microphonePrompt = PhoneMicrophonePrompt(requireActivity())
         browser = fieztaBrowser.hyflex.apply { allowUniversalFileAccess = true }
+        SettingsStorage.registerChangeListener(requireActivity(), siteSettingsListener)
         browser.navigation.addListener(browserListener)
         browser.page.addListener(browserListener)
         fieztaBrowser.showIn(view.findViewById(R.id.web_view_slot))

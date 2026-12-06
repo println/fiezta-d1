@@ -7,7 +7,6 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import proto.media.daybreak.dto.MediaStateDto.Playback
-import proto.media.daybreak.dto.QueueEntryDto
 import proto.media.daybreak.dto.RendererAvailability
 import proto.media.daybreak.dto.RendererEventDto
 import proto.media.daybreak.server.MediaServer
@@ -15,21 +14,21 @@ import proto.media.daybreak.server.MediaServer
 class SessionLifecycleTest {
 
     private val clock = TestClock()
-    private val store = InMemoryStore()
+    private val store = InMemorySlotStore()
 
-    private fun server() = MediaServer(clock::read, clock::scheduleAt, store = store)
+    private fun server() = MediaServer(clock::read, clock::scheduleAt, slotStore = store)
 
     @Test
-    fun `what was playing is remembered for the renderer that played it`() {
+    fun `what was playing is remembered in the server slot`() {
         val session = server().register(FakeRenderer(id = "car"))
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
         session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk", positionSeconds = 90.0)))
 
-        val snapshot = store.load("car")
+        val snapshot = store.load()
 
         assertEquals("Tiny Desk", snapshot?.track?.title)
         assertEquals(90_000L, snapshot?.positionMillis)
-        assertNull(store.load("phone"))
+        assertEquals("https://www.youtube.com/watch?v=abc", snapshot?.uri)
     }
 
     @Test
@@ -73,7 +72,7 @@ class SessionLifecycleTest {
     }
 
     @Test
-    fun `another renderer gets a session of its own, inheriting nothing`() {
+    fun `another renderer gets a session of its own, finding the slot`() {
         val server = server()
         val car = server.register(FakeRenderer(id = "car"))
         car.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
@@ -83,8 +82,9 @@ class SessionLifecycleTest {
 
         assertNotSame(car, phone)
         assertEquals("phone", phone.state.renderer.id)
-        assertEquals("", phone.state.track.title)
-        assertEquals(Playback.NONE, phone.state.playback)
+        assertEquals("Tiny Desk", phone.slot?.track?.title)
+        assertEquals("Tiny Desk", phone.state.track.title)
+        assertEquals(Playback.PAUSED, phone.state.playback)
     }
 
     @Test
@@ -118,20 +118,6 @@ class SessionLifecycleTest {
         val session = server().register(FakeRenderer(id = "car"))
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
 
-        assertNull(store.load("car"))
-    }
-
-    @Test
-    fun `the history a renderer reports reaches every client`() {
-        val server = server()
-        val session = server.register(FakeRenderer(id = "car"))
-        val client = RecordingClient()
-        val handle = server.connect(client)
-        val played = QueueEntryDto(id = -2, title = "Tiny Desk", subtitle = "NPR", iconUrl = "")
-
-        session.report(RendererEventDto.HistoryRead(listOf(played)))
-
-        assertEquals(listOf(played), handle.state.history)
-        assertEquals(listOf(played), session.state.history)
+        assertNull(store.load())
     }
 }

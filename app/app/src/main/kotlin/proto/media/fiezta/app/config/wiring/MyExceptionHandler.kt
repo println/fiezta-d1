@@ -1,10 +1,8 @@
 package proto.media.fiezta.app.config.wiring
 
-import android.content.Context
 import android.util.Log
 
-class MyExceptionHandler(context: Context) : Thread.UncaughtExceptionHandler {
-    private val context: Context = context.applicationContext
+class MyExceptionHandler : Thread.UncaughtExceptionHandler {
     private val previous: Thread.UncaughtExceptionHandler? = Thread.getDefaultUncaughtExceptionHandler()
 
     override fun uncaughtException(thread: Thread, ex: Throwable) {

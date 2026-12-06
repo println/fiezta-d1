@@ -37,5 +37,5 @@
     });
   }
 
-  playFirstResult();
+  fiezta.on('search', playFirstResult);
 })();

@@ -46,6 +46,16 @@ test('the queue is the current track and the next one the player button names', 
   page.close();
 });
 
+test('each stream item opens its video', async () => {
+  const page = watchPage();
+  await page.waitFor(() => page.queues.length > 0);
+  assert.deepEqual(page.lastQueue().entries.map((entry) => entry.url), [
+    `https://www.youtube.com/watch?v=${VIDEO.video_id}`,
+    'https://www.youtube.com/watch?v=CS9OO0S5w2k'
+  ]);
+  page.close();
+});
+
 test('a disabled next button leaves the queue with the current track alone', async () => {
   const page = watchPage();
   page.document.querySelector('.ytp-next-button').setAttribute('aria-disabled', 'true');

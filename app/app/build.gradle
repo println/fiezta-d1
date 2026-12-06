@@ -86,6 +86,7 @@ configurations.configureEach {
 dependencies {
     implementation project(':browser')
     implementation project(':player')
+    implementation project(':daybreak')
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
 
     testImplementation 'junit:junit:4.13.2'

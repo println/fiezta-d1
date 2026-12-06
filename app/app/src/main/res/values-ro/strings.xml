@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Deschide Fiezta</string>
 
 
 
@@ -82,9 +81,6 @@
 
 
 
-    <string name="car_media_tab_home">Acasă</string>
-    <string name="car_media_tab_playlist">Listă de redare</string>
-    <string name="car_media_tab_history">Istoric</string>
     <string name="car_media_queue_history">Istoric</string>
     <string name="car_media_searching_for">Se caută \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Nu s-a putut găsi \"%1$s\"</string>

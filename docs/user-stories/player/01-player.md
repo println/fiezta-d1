@@ -6,6 +6,8 @@ the car screen. These stories say what it must be, now that it is there.
 
 ## PL-1 — The player is like Spotify's
 
+**Tags:** `player`
+
 > **As a** driver
 > **I want** the player to work the way Spotify's does
 > **So that** I already know how to use it without learning anything.
@@ -14,6 +16,8 @@ Spotify is the reference for the whole player: the same screens, in the same pla
 same things.
 
 ## PL-2 — The now playing screen
+
+**Tags:** `player` `media-server`
 
 > **As a** driver
 > **I want** a now playing screen like Spotify's
@@ -28,46 +32,12 @@ same things.
 > - an image;
 > - forward and back buttons.
 
-**There, and it does what I want.**
-
-## PL-3 — The queue screen
-
-> **As a** driver
-> **I want** a queue screen
-> **So that** I see what is playing and what is around it.
-
-> **Given** the queue screen
-> **Then** it shows what is playing and marks it as the current one.
-
-The queue is whatever fits what is playing:
-
-- a set of tracks that stand together for now, like a CD;
-- a queue of tracks thrown in to play one after the other;
-- the tracks of a playlist, when a playlist is what is playing.
-
-On YouTube:
-
-- for a video or a short, the previous, the current and the next one — when the video that is
-  playing offers forward and back at all;
-- for a playlist, the whole playlist that is running.
-
-**There, and it does what I want.**
-
-## PL-4 — The playlist screen
-
-> **As a** driver
-> **I want** a playlist screen
-> **So that** I can see the playlist that is running.
-
-> **Given** a playlist is playing
-> **Then** the playlist screen shows it;
-> **and** once it stops playing, the playlist is gone from there.
-
-On YouTube, videos and shorts have no playlist, so nothing shows for them.
-
-**There, and it does what I want.**
+**There.** The button that opens Fiezta D1 is the palm tree at the right of the controls; the
+queue button shows when the page has a queue, see [the queue](03-queue.md).
 
 ## PL-5 — History
+
+**Tags:** `player` `media-server`
 
 > **As a** driver
 > **I want** a history of what was played
@@ -76,6 +46,8 @@ On YouTube, videos and shorts have no playlist, so nothing shows for them.
 **There, and it does what I want.**
 
 ## PL-6 — The home screen
+
+**Tags:** `player` `media-server`
 
 > **As a** driver
 > **I want** a home screen
@@ -89,13 +61,15 @@ On YouTube, videos and shorts have no playlist, so nothing shows for them.
 
 ## PL-7 — The player only shows media
 
+**Tags:** `player` `media-server` `browser`
+
 > **As a** driver
 > **I want** the player to show only pages that have media
 > **So that** the sites I just browse, like google.com, do not show up as if they were playing.
 
 > **Given** a page with no media, like google.com
 > **Then** the player shows nothing as playing: no title, no image, nothing on the home screen,
-> nothing in the queue or in the history.
+> nothing in the history.
 
 A page is media when media plays on it — by itself when I open it, or because I told it to play.
 Having media that *could* play is not enough. A YouTube channel's videos page, like
@@ -109,8 +83,9 @@ touched and nothing starts when I open it: it does not show up in the player.
 
 > **Given** something is playing
 > **When** I go to a page with no media
-> **Then** it is as if I had pressed stop: the player stops, Fiezta D1 does not ask for the audio
-> focus, and it does not resume that playback on its own later.
+> **Then** it is as if I had pressed pause: the player keeps that media, paused where it was;
+> **and** when the car connects again, it plays on from there, as any interrupted media does
+> (MS-9).
 
 **There, and it does what I want.**
 

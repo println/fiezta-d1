@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Hjem</string>
+    <string name="player_tab_playlist">Afspilningsliste</string>
+    <string name="player_tab_history">Historik</string>
+    <string name="player_open_app">Åbn Fiezta</string>
+</resources>

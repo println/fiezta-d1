@@ -2,7 +2,13 @@ package proto.media.daybreak.dto
 
 import proto.media.daybreak.config.MediaDefaults
 
-data class QueueEntryDto(val id: Long, val title: String, val subtitle: String, val iconUrl: String)
+data class QueueEntryDto(
+    val id: Long,
+    val title: String,
+    val subtitle: String,
+    val iconUrl: String,
+    val uri: String = ""
+)
 
 enum class QueueShape { LIST, STREAM, NONE }
 

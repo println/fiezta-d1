@@ -25,6 +25,8 @@ function addResult(page, href) {
 test('the first organic result is reported once it shows up, with no fixed wait', async () => {
   const page = searchPage();
   page.load('youtube', 'voice-search.js');
+  assert.deepEqual(page.stages, []);
+  page.window.fiezta.dispatch('search', 'abba');
   assert.deepEqual(page.stages, ['confirmed']);
   addResult(page, '/watch?v=abba1');
   await page.waitFor(() => page.searchResults.length > 0, 500);
@@ -38,6 +40,7 @@ test('a result that was already on the page is used at once', () => {
   addResult(page, '/watch?v=abba1');
   return page.waitFor(() => page.bus.last('youtube:searchResultsChanged').firstVideoUrl !== null, 500).then(() => {
     page.load('youtube', 'voice-search.js');
+    page.window.fiezta.dispatch('search', 'abba');
     assert.deepEqual(page.searchResults, [true]);
     page.close();
   });

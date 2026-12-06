@@ -59,3 +59,5 @@ stories were given.
 - **CR-30** — built; seen on the DHU, not tried in the car.
 
 CR-7 to CR-16 and CR-18 are all there and doing what the user wants.
+
+The tags under each story are listed in [the stories' README](../README.md#tags).

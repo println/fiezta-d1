@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">開啟 Fiezta</string>
 
 
 
@@ -80,9 +79,6 @@
 
 
 
-    <string name="car_media_tab_home">首頁</string>
-    <string name="car_media_tab_playlist">播放清單</string>
-    <string name="car_media_tab_history">記錄</string>
     <string name="car_media_queue_history">記錄</string>
     <string name="car_media_searching_for">正在搜尋 \"%1$s\"</string>
     <string name="car_media_voice_search_failed">找不到 \"%1$s\"</string>

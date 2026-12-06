@@ -43,11 +43,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
             .detach(webViewCarFragment)
             .commitNow()
 
-        var initialFragmentTag: String? = FRAGMENT_MAIN
-        if (bundle != null && bundle.containsKey(CURRENT_FRAGMENT_KEY)) {
-            initialFragmentTag = bundle.getString(CURRENT_FRAGMENT_KEY)
-        }
-        switchToFragment(initialFragmentTag)
+        switchToFragment(bundle?.getString(CURRENT_FRAGMENT_KEY) ?: FRAGMENT_MAIN)
         supportFragmentManager.registerFragmentLifecycleCallbacks(fragmentLifecycleCallbacks, false)
     }
 
@@ -58,11 +54,11 @@ class MainCarActivity : CarActivity(), CarActivityHost {
 
     override fun onStart() {
         super.onStart()
-        switchToFragment(currentFragmentTag)
+        currentFragmentTag?.let(::switchToFragment)
     }
 
-    private fun switchToFragment(tag: String?) {
-        if (tag!! == currentFragmentTag) {
+    private fun switchToFragment(tag: String) {
+        if (tag == currentFragmentTag) {
             return
         }
         val manager = supportFragmentManager
@@ -78,7 +74,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
     }
 
     private fun updateStatusBarTitle() {
-        val fragment = supportFragmentManager.findFragmentByTag(currentFragmentTag) as CarFragment
+        val fragment = supportFragmentManager.findFragmentByTag(currentFragmentTag) as? CarFragment ?: return
         carUiController.statusBarController.setTitle(fragment.title)
     }
 

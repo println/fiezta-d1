@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">เปิด Fiezta</string>
 
 
 
@@ -80,9 +79,6 @@
 
 
 
-    <string name="car_media_tab_home">หน้าแรก</string>
-    <string name="car_media_tab_playlist">เพลย์ลิสต์</string>
-    <string name="car_media_tab_history">ประวัติ</string>
     <string name="car_media_queue_history">ประวัติ</string>
     <string name="car_media_searching_for">กำลังค้นหา \"%1$s\"</string>
     <string name="car_media_voice_search_failed">ไม่พบ \"%1$s\"</string>

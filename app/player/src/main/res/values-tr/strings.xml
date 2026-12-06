@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Ana sayfa</string>
+    <string name="player_tab_playlist">Oynatma listesi</string>
+    <string name="player_tab_history">Geçmiş</string>
+    <string name="player_open_app">Fiezta\'yı aç</string>
+</resources>

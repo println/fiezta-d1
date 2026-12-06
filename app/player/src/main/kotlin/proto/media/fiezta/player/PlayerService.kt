@@ -1,53 +1,174 @@
 package proto.media.fiezta.player
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.support.v4.media.MediaBrowserCompat.MediaItem
 import android.support.v4.media.MediaBrowserServiceCompat
+import android.support.v4.media.MediaDescriptionCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.Executors
 
 class PlayerService : MediaBrowserServiceCompat() {
 
     private lateinit var session: MediaSessionCompat
+    private val artworkExecutor = Executors.newSingleThreadExecutor()
+    private var artworkUrl = ""
+    private var artwork: Bitmap? = null
+    private var metadataKey: List<Any?>? = null
+    private var publishedQueue: NowPlaying.Queue? = null
 
     override fun onCreate() {
         super.onCreate()
         session = MediaSessionCompat(this, TAG).apply {
             setCallback(KeyCallback())
-            setMetadata(
-                MediaMetadataCompat.Builder()
-                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.player_name))
-                    .build()
-            )
-            publish(PlaybackStateCompat.STATE_PLAYING)
             isActive = true
         }
         sessionToken = session.sessionToken
+        instance = this
+        show(nowPlaying)
     }
 
     override fun onDestroy() {
+        instance = null
+        artworkExecutor.shutdownNow()
         session.release()
         super.onDestroy()
     }
 
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot =
-        BrowserRoot(ROOT_ID, null)
+        BrowserRoot(if (clientPackageName == ANDROID_AUTO_PACKAGE) CAR_ROOT_ID else EMPTY_ROOT_ID, null)
 
-    override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) =
-        result.sendResult(mutableListOf())
+    override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) {
+        val items = when (parentId) {
+            CAR_ROOT_ID -> listOf(
+                tab(TAB_HOME, R.string.player_tab_home, R.drawable.ic_player_tab_home),
+                tab(TAB_PLAYLIST, R.string.player_tab_playlist, R.drawable.ic_player_tab_playlist),
+                tab(TAB_HISTORY, R.string.player_tab_history, R.drawable.ic_player_tab_history)
+            )
+            TAB_HOME -> listOf(openAppItem()) + library.home.map(::playableItem)
+            TAB_PLAYLIST -> library.playlist.map(::playableItem)
+            TAB_HISTORY -> library.history.map(::playableItem)
+            else -> emptyList()
+        }
+        Log.d(TAG, "Children of $parentId: ${items.size} item(s)")
+        result.sendResult(items.toMutableList())
+    }
 
-    private fun MediaSessionCompat.publish(state: Int) = setPlaybackState(
-        PlaybackStateCompat.Builder()
-            .setActions(SUPPORTED_ACTIONS)
-            .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f)
+    private fun tab(id: String, titleRes: Int, iconRes: Int): MediaItem {
+        val description = MediaDescriptionCompat.Builder()
+            .setMediaId(id)
+            .setTitle(getString(titleRes))
+            .setIconBitmap(iconBitmap(iconRes))
             .build()
-    )
+        return MediaItem(description, MediaItem.FLAG_BROWSABLE)
+    }
+
+    private fun openAppItem(): MediaItem {
+        val description = MediaDescriptionCompat.Builder()
+            .setMediaId(OPEN_APP_ID)
+            .setTitle(getString(R.string.player_open_app))
+            .setIconBitmap(iconBitmap(R.drawable.ic_player_open_app))
+            .build()
+        return MediaItem(description, MediaItem.FLAG_PLAYABLE)
+    }
+
+    private fun playableItem(item: LibraryItem): MediaItem {
+        val description = MediaDescriptionCompat.Builder()
+            .setMediaId(item.id)
+            .setTitle(item.title)
+            .setSubtitle(item.subtitle)
+        if (item.artworkUrl.isNotEmpty()) description.setIconUri(Uri.parse(item.artworkUrl))
+        return MediaItem(description.build(), MediaItem.FLAG_PLAYABLE)
+    }
+
+    private fun iconBitmap(resId: Int): Bitmap {
+        val drawable = getDrawable(resId)!!
+        val bitmap = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, ICON_SIZE_PX, ICON_SIZE_PX)
+        drawable.draw(Canvas(bitmap))
+        return bitmap
+    }
+
+    private fun show(playing: NowPlaying) {
+        if (playing.artworkUrl != artworkUrl) loadArtwork(playing.artworkUrl)
+        showMetadata(playing)
+        showQueue(playing.queue)
+        showState(playing)
+    }
+
+    private fun showMetadata(playing: NowPlaying) {
+        val key = listOf(playing.title, playing.artist, playing.durationMillis, artwork)
+        if (key == metadataKey) return
+        metadataKey = key
+        val builder = MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, playing.title.ifEmpty { getString(R.string.player_name) })
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, playing.artist)
+        if (playing.durationMillis > 0) builder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, playing.durationMillis)
+        artwork?.let { builder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it) }
+        session.setMetadata(builder.build())
+    }
+
+    private fun showQueue(queue: NowPlaying.Queue) {
+        if (queue.title == publishedQueue?.title && queue.entries == publishedQueue?.entries) return
+        publishedQueue = queue
+        Log.d(TAG, "Queue \"${queue.title}\" with ${queue.entries.size} item(s)")
+        if (queue.entries.isEmpty()) {
+            session.setQueue(null)
+            session.setQueueTitle(null)
+            return
+        }
+        session.setQueue(queue.entries.mapIndexed(::queueItem))
+        session.setQueueTitle(queue.title)
+    }
+
+    // MediaSessionCompat identifies a queue item by its position: any other numbering risks
+    // QueueItem.UNKNOWN_ID, which the constructor rejects.
+    private fun queueItem(position: Int, entry: NowPlaying.QueueEntry): MediaSessionCompat.QueueItem {
+        val description = MediaDescriptionCompat.Builder()
+            .setMediaId(entry.id.toString())
+            .setTitle(entry.title)
+            .setSubtitle(entry.subtitle)
+        if (entry.artworkUrl.isNotEmpty()) description.setIconUri(Uri.parse(entry.artworkUrl))
+        return MediaSessionCompat.QueueItem(description.build(), position.toLong())
+    }
+
+    private fun showState(playing: NowPlaying) {
+        val current = playing.queue.currentIndex
+        val builder = PlaybackStateCompat.Builder()
+            .setActions(playing.actions.fold(ALWAYS_SENT_ACTIONS) { all, action -> all or action.flag })
+            .setState(playing.state.compat, playing.positionMillis, playing.speed, playing.updatedAtMillis)
+            .setActiveQueueItemId(if (current < 0) MediaSessionCompat.QueueItem.UNKNOWN_ID.toLong() else current.toLong())
+            .addCustomAction(OPEN_APP_ID, getString(R.string.player_open_app), R.drawable.ic_player_open_app)
+        if (playing.state == NowPlaying.State.ERROR) {
+            builder.setErrorMessage(PlaybackStateCompat.ERROR_CODE_APP_ERROR, playing.errorMessage)
+        }
+        session.setPlaybackState(builder.build())
+    }
+
+    private fun loadArtwork(url: String) {
+        artworkUrl = url
+        artwork = null
+        if (url.isEmpty()) return
+        artworkExecutor.execute {
+            val bitmap = Artwork.download(url) ?: return@execute
+            main.post {
+                if (artworkUrl != url) return@post
+                artwork = bitmap
+                showMetadata(nowPlaying)
+            }
+        }
+    }
 
     private val hookedKeys = mutableSetOf<HookedKey>()
 
@@ -62,49 +183,93 @@ class PlayerService : MediaBrowserServiceCompat() {
         constructor(event: KeyEvent) : this(event.keyCode, event.action, event.downTime, event.eventTime)
     }
 
-    private var playing = true
-
-    private fun command(keyCode: Int) {
-        val now = SystemClock.uptimeMillis()
-        val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0)
-        if (!hooksHandle(down)) applyDefault(down)
-        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
-    }
-
-    private fun applyDefault(event: KeyEvent) {
-        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_MEDIA_PLAY -> showPlaying(true)
-            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> showPlaying(false)
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> showPlaying(!playing)
+    private fun command(keyCode: Int, toListeners: PlayerCommandListener.() -> Unit) {
+        if (commandListeners.isNotEmpty()) {
+            Log.d(TAG, "Command ${KeyEvent.keyCodeToString(keyCode)} to ${commandListeners.size} listener(s)")
+            commandListeners.forEach(toListeners)
+            return
         }
-    }
-
-    private fun showPlaying(isPlaying: Boolean) {
-        playing = isPlaying
-        session.publish(if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED)
+        val now = SystemClock.uptimeMillis()
+        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
     }
 
     private inner class KeyCallback : MediaSessionCompat.Callback() {
         override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
             val event = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
-            if (!hooksHandle(event)) applyDefault(event)
-            return true
+            return hooksHandle(event) || super.onMediaButtonEvent(mediaButtonEvent)
         }
 
-        override fun onPlay() = command(KeyEvent.KEYCODE_MEDIA_PLAY)
+        override fun onPlay() = command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay() }
 
-        override fun onPause() = command(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        override fun onPause() = command(KeyEvent.KEYCODE_MEDIA_PAUSE) { onPause() }
 
-        override fun onStop() = command(KeyEvent.KEYCODE_MEDIA_STOP)
+        override fun onStop() = command(KeyEvent.KEYCODE_MEDIA_STOP) { onStop() }
 
-        override fun onSkipToNext() = command(KeyEvent.KEYCODE_MEDIA_NEXT)
+        override fun onSkipToNext() = command(KeyEvent.KEYCODE_MEDIA_NEXT) { onSkipToNext() }
 
-        override fun onSkipToPrevious() = command(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        override fun onSkipToPrevious() = command(KeyEvent.KEYCODE_MEDIA_PREVIOUS) { onSkipToPrevious() }
+
+        override fun onFastForward() = command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { onFastForward() }
+
+        override fun onRewind() = command(KeyEvent.KEYCODE_MEDIA_REWIND) { onRewind() }
+
+        override fun onSeekTo(pos: Long) = commandListeners.forEach { it.onSeekTo(pos) }
+
+        override fun onSkipToQueueItem(id: Long) {
+            val entry = publishedQueue?.entries?.getOrNull(id.toInt()) ?: return
+            Log.d(TAG, "Skip to queue position $id, item ${entry.id}")
+            commandListeners.forEach { it.onSkipToQueueItem(entry.id) }
+        }
+
+        override fun onPlayFromSearch(query: String?, extras: Bundle?) =
+            commandListeners.forEach { it.onPlayFromSearch(query.orEmpty()) }
+
+        override fun onCustomAction(action: String?, extras: Bundle?) {
+            Log.d(TAG, "Custom action $action")
+            if (action == OPEN_APP_ID) commandListeners.forEach { it.onOpenApp() }
+        }
+
+        override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
+            Log.d(TAG, "Play from media id $mediaId")
+            when (mediaId) {
+                null -> return
+                OPEN_APP_ID -> commandListeners.forEach { it.onOpenApp() }
+                else -> commandListeners.forEach { it.onPlayFromLibrary(mediaId) }
+            }
+        }
     }
 
     companion object {
         private val keyListeners = CopyOnWriteArraySet<PlayerKeyListener>()
+        private val commandListeners = CopyOnWriteArraySet<PlayerCommandListener>()
+        private val main = Handler(Looper.getMainLooper())
+        private var instance: PlayerService? = null
+        private var nowPlaying = NowPlaying.NOTHING
+        private var library = PlayerLibrary.EMPTY
+
+        fun publish(playing: NowPlaying) {
+            main.post {
+                nowPlaying = playing
+                instance?.show(playing)
+            }
+        }
+
+        fun publishLibrary(published: PlayerLibrary) {
+            main.post {
+                if (published == library) return@post
+                library = published
+                instance?.run { listOf(TAB_HOME, TAB_PLAYLIST, TAB_HISTORY).forEach(::notifyChildrenChanged) }
+            }
+        }
+
+        fun addCommandListener(listener: PlayerCommandListener) {
+            commandListeners.add(listener)
+        }
+
+        fun removeCommandListener(listener: PlayerCommandListener) {
+            commandListeners.remove(listener)
+        }
 
         fun addKeyListener(listener: PlayerKeyListener) {
             keyListeners.add(listener)
@@ -115,13 +280,40 @@ class PlayerService : MediaBrowserServiceCompat() {
         }
 
         private const val TAG = "PlayerService"
-        private const val ROOT_ID = "root"
+        private const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+        private const val EMPTY_ROOT_ID = "root"
+        private const val CAR_ROOT_ID = "car_root"
+        private const val TAB_HOME = "tab_home"
+        private const val TAB_PLAYLIST = "tab_playlist"
+        private const val TAB_HISTORY = "tab_history"
+        private const val OPEN_APP_ID = "open_app"
+        private const val ICON_SIZE_PX = 192
         private const val HOOKED_KEYS_KEPT = 32
-        private const val SUPPORTED_ACTIONS = PlaybackStateCompat.ACTION_PLAY or
-            PlaybackStateCompat.ACTION_PAUSE or
-            PlaybackStateCompat.ACTION_PLAY_PAUSE or
-            PlaybackStateCompat.ACTION_STOP or
-            PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
-            PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+        private const val ALWAYS_SENT_ACTIONS = PlaybackStateCompat.ACTION_PLAY_PAUSE or
+            PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or
+            PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH
+
+        private val NowPlaying.State.compat: Int
+            get() = when (this) {
+                NowPlaying.State.PLAYING -> PlaybackStateCompat.STATE_PLAYING
+                NowPlaying.State.BUFFERING -> PlaybackStateCompat.STATE_BUFFERING
+                NowPlaying.State.CONNECTING -> PlaybackStateCompat.STATE_CONNECTING
+                NowPlaying.State.ERROR -> PlaybackStateCompat.STATE_ERROR
+                NowPlaying.State.STOPPED -> PlaybackStateCompat.STATE_STOPPED
+                NowPlaying.State.PAUSED, NowPlaying.State.NONE -> PlaybackStateCompat.STATE_PAUSED
+            }
+
+        private val NowPlaying.Action.flag: Long
+            get() = when (this) {
+                NowPlaying.Action.PLAY -> PlaybackStateCompat.ACTION_PLAY
+                NowPlaying.Action.PAUSE -> PlaybackStateCompat.ACTION_PAUSE
+                NowPlaying.Action.STOP -> PlaybackStateCompat.ACTION_STOP
+                NowPlaying.Action.SEEK_TO -> PlaybackStateCompat.ACTION_SEEK_TO
+                NowPlaying.Action.FAST_FORWARD -> PlaybackStateCompat.ACTION_FAST_FORWARD
+                NowPlaying.Action.REWIND -> PlaybackStateCompat.ACTION_REWIND
+                NowPlaying.Action.SKIP_TO_NEXT -> PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+                NowPlaying.Action.SKIP_TO_PREVIOUS -> PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+                NowPlaying.Action.SKIP_TO_QUEUE_ITEM -> PlaybackStateCompat.ACTION_SKIP_TO_QUEUE_ITEM
+            }
     }
 }

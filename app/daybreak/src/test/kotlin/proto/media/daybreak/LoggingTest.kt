@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import proto.media.daybreak.contract.ClientHandle
 import proto.media.daybreak.contract.MediaClient
-import proto.media.daybreak.contract.SessionStore
+import proto.media.daybreak.contract.SlotStore
 import proto.media.daybreak.dto.MediaEventDto
 import proto.media.daybreak.dto.MediaSnapshotDto
 import proto.media.daybreak.dto.RendererAvailability
@@ -17,8 +17,8 @@ class LoggingTest {
     private val clock = TestClock()
     private val log = RecordingLog()
 
-    private fun server(store: SessionStore? = null) =
-        MediaServer(clock::read, clock::scheduleAt, store = store, log = log)
+    private fun server(store: SlotStore? = null) =
+        MediaServer(clock::read, clock::scheduleAt, slotStore = store, log = log)
 
     @Test
     fun `registering and replacing a renderer is traced`() {
@@ -50,15 +50,6 @@ class LoggingTest {
         assertTrue(log.debugged.any { it == "Play sent to renderer car" })
     }
 
-    @Test
-    fun `a renderer failure is an error, not a debug line`() {
-        val server = server()
-        val session = server.register(FakeRenderer(id = "car"))
-
-        session.report(RendererEventDto.Failed("No connection"))
-
-        assertEquals(listOf("renderer car reported: No connection" to null), log.errors)
-    }
 
     @Test
     fun `a client that throws is reported with its cause, not swallowed`() {
@@ -80,26 +71,24 @@ class LoggingTest {
 
     @Test
     fun `a store that fails to load does not stop the session from existing`() {
-        val broken = object : SessionStore {
-            override fun load(rendererId: String) = throw IllegalStateException("corrupt")
-            override fun save(rendererId: String, snapshot: MediaSnapshotDto) = Unit
-            override fun clear(rendererId: String) = Unit
+        val broken = object : SlotStore {
+            override fun load() = throw IllegalStateException("corrupt")
+            override fun save(snapshot: MediaSnapshotDto) = Unit
+            override fun clear() = Unit
         }
 
         val session = server(broken).register(FakeRenderer(id = "car"))
 
         assertEquals("car", session.state.renderer.id)
-        assertTrue(log.errors.any { it.first == "could not restore the session of renderer car" })
+        assertTrue(log.errors.any { it.first == "could not restore the slot" })
     }
 
     @Test
     fun `a store that fails to save does not stop playback from being published`() {
-        val broken = object : SessionStore {
-            override fun load(rendererId: String): MediaSnapshotDto? = null
-            override fun save(rendererId: String, snapshot: MediaSnapshotDto) =
-                throw IllegalStateException("disk full")
-
-            override fun clear(rendererId: String) = Unit
+        val broken = object : SlotStore {
+            override fun load(): MediaSnapshotDto? = null
+            override fun save(snapshot: MediaSnapshotDto) = throw IllegalStateException("disk full")
+            override fun clear() = Unit
         }
         val session = server(broken).register(FakeRenderer(id = "car"))
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
@@ -107,14 +96,14 @@ class LoggingTest {
         session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk")))
 
         assertEquals("Tiny Desk", session.state.track.title)
-        assertTrue(log.errors.any { it.first == "could not remember the session of renderer car" })
+        assertTrue(log.errors.any { it.first == "could not remember the slot" })
     }
 
     @Test
     fun `a server with no log given stays silent instead of failing`() {
         val session = MediaServer(clock::read, clock::scheduleAt).register(FakeRenderer(id = "car"))
 
-        session.report(RendererEventDto.Failed("No connection"))
+        session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
 
         assertTrue(log.errors.isEmpty())
     }

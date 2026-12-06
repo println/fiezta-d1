@@ -1,30 +1,41 @@
 package proto.media.daybreak.server
 
+import proto.media.daybreak.config.MediaDefaults
 import proto.media.daybreak.contract.ClientHandle
+import proto.media.daybreak.contract.HistoryStore
 import proto.media.daybreak.contract.MediaClient
 import proto.media.daybreak.contract.MediaLog
 import proto.media.daybreak.contract.MediaRenderer
-import proto.media.daybreak.contract.SessionStore
+import proto.media.daybreak.contract.SlotStore
+import proto.media.daybreak.dto.HistoryEntryDto
 import proto.media.daybreak.dto.MediaCommandDto
 import proto.media.daybreak.dto.MediaEventDto
+import proto.media.daybreak.dto.MediaSnapshotDto
 import proto.media.daybreak.dto.MediaStateDto
+import proto.media.daybreak.dto.MediaTrackDto
 
 class MediaServer(
     private val clock: () -> Long,
     private val scheduleAt: (Long, () -> Unit) -> Unit,
     private val policy: ServerPolicy = ServerPolicy.DEFAULT,
-    private val store: SessionStore? = null,
-    private val log: MediaLog = MediaLog.SILENT
+    private val slotStore: SlotStore? = null,
+    private val historyStore: HistoryStore? = null,
+    private val log: MediaLog = MediaLog.SILENT,
+    private val wallClock: () -> Long = clock
 ) {
     private val lock = Any()
     private val clients = mutableListOf<MediaClient>()
     private var current: MediaSession? = null
-
-    val session: MediaSession?
-        get() = synchronized(lock) { current }
+    private val host = Host(loadSlot(), loadHistory())
 
     val state: MediaStateDto
         get() = synchronized(lock) { current?.state ?: MediaStateDto.EMPTY }
+
+    val slot: MediaSnapshotDto?
+        get() = synchronized(lock) { host.slot }
+
+    val history: List<HistoryEntryDto>
+        get() = synchronized(lock) { host.history }
 
     fun register(renderer: MediaRenderer): MediaSession = synchronized(lock) {
         current?.let {
@@ -33,7 +44,7 @@ class MediaServer(
             it.close()
         }
         log.debug("renderer ${renderer.id} registered")
-        MediaSession(lock, renderer, policy, store, clock, scheduleAt, log, ::broadcast).also {
+        MediaSession(lock, renderer, policy, host, clock, scheduleAt, log).also {
             current = it
             broadcast(it.state)
         }
@@ -45,6 +56,25 @@ class MediaServer(
         ConnectedClient(client).also {
             client.onConnected(it)
             deliver(client, MediaEventDto.StateChanged(it.state))
+        }
+    }
+
+    private fun loadSlot(): MediaSnapshotDto? = try {
+        slotStore?.load()
+    } catch (e: Exception) {
+        log.error("could not restore the slot", e)
+        null
+    }
+
+    private fun loadHistory(): List<HistoryEntryDto> {
+        val store = historyStore ?: return emptyList()
+        val oldestKept = wallClock() - MediaDefaults.HISTORY_RETENTION_MILLIS
+        return try {
+            store.removeOlderThan(oldestKept)
+            store.load().filter { it.playedAtMillis >= oldestKept }.sortedByDescending { it.playedAtMillis }
+        } catch (e: Exception) {
+            log.error("could not restore the history", e)
+            emptyList()
         }
     }
 
@@ -60,6 +90,37 @@ class MediaServer(
             clients -= client
             log.error("client threw while receiving an event and was disconnected", e)
         }
+    }
+
+    private inner class Host(
+        override var slot: MediaSnapshotDto?,
+        override var history: List<HistoryEntryDto>
+    ) : SessionHost {
+
+        private var lastPlayed: String? = null
+
+        override fun remember(snapshot: MediaSnapshotDto) {
+            slot = snapshot
+            try {
+                slotStore?.save(snapshot)
+            } catch (e: Exception) {
+                log.error("could not remember the slot", e)
+            }
+        }
+
+        override fun played(uri: String, track: MediaTrackDto, durationMillis: Long) {
+            if (uri == lastPlayed) return
+            lastPlayed = uri
+            val entry = HistoryEntryDto(uri, track, durationMillis, wallClock())
+            history = listOf(entry) + history
+            try {
+                historyStore?.append(entry)
+            } catch (e: Exception) {
+                log.error("could not record ${track.title} in the history", e)
+            }
+        }
+
+        override fun publish(state: MediaStateDto) = broadcast(state)
     }
 
     private inner class ConnectedClient(private val client: MediaClient) : ClientHandle {
@@ -83,14 +144,9 @@ class MediaServer(
 
         override fun seekTo(positionMillis: Long) = send(MediaCommandDto.SeekTo(positionMillis))
 
-        override fun playFromSearch(query: String) = send(MediaCommandDto.PlayFromSearch(query))
-
         override fun skipToQueueItem(id: Long) = send(MediaCommandDto.SkipToQueueItem(id))
 
-        override fun disconnect() = synchronized(lock) {
-            clients -= client
-            log.debug("client disconnected, ${clients.size} still listening")
-        }
+        override fun open(uri: String) = send(MediaCommandDto.Open(uri, 0L))
 
         private fun send(command: MediaCommandDto) = synchronized(lock) {
             current?.send(command)

@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Отваряне на Fiezta</string>
 
 
 
@@ -81,9 +80,6 @@
 
 
 
-    <string name="car_media_tab_home">Начало</string>
-    <string name="car_media_tab_playlist">Плейлист</string>
-    <string name="car_media_tab_history">История</string>
     <string name="car_media_queue_history">История</string>
     <string name="car_media_searching_for">Търсене на \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Не може да се намери \"%1$s\"</string>

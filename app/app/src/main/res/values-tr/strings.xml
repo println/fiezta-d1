@@ -36,7 +36,6 @@
 
 
 
-    <string name="car_media_open_browser">Fiezta\'yı aç</string>
 
 
 
@@ -81,9 +80,6 @@
 
 
 
-    <string name="car_media_tab_home">Ana sayfa</string>
-    <string name="car_media_tab_playlist">Oynatma listesi</string>
-    <string name="car_media_tab_history">Geçmiş</string>
     <string name="car_media_queue_history">Geçmiş</string>
     <string name="car_media_searching_for">Aranıyor: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">\"%1$s\" bulunamadı</string>

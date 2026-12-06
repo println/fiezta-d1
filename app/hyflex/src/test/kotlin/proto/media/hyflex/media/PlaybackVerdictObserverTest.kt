@@ -30,6 +30,24 @@ class PlaybackVerdictObserverTest {
     }
 
     @Test
+    fun aNewDocumentWithoutMediaEventsIsNotPlaying() {
+        element(PLAYING, 30.0)
+        now = 1_000
+        observer.onDocumentCommitted("doc-2")
+
+        assertEquals(PlaybackVerdict.PLAYING, verdicts.first())
+        assertEquals(false, observer.snapshot.verdict == PlaybackVerdict.PLAYING)
+    }
+
+    @Test
+    fun theSameDocumentCommittedAgainKeepsItsPlayback() {
+        element(PLAYING, 30.0)
+        observer.onDocumentCommitted("doc-1")
+
+        assertEquals(PlaybackVerdict.PLAYING, observer.snapshot.verdict)
+    }
+
+    @Test
     fun windowSwitchTimelineStaysInterruptedUntilPlaybackReturns() {
         element(PLAYING, 140.0)
         now = 1_000

@@ -9,6 +9,6 @@ sealed interface MediaCommandDto {
     data object FastForward : MediaCommandDto
     data object Rewind : MediaCommandDto
     data class SeekTo(val positionMillis: Long) : MediaCommandDto
-    data class PlayFromSearch(val query: String) : MediaCommandDto
     data class SkipToQueueItem(val id: Long) : MediaCommandDto
+    data class Open(val uri: String, val positionMillis: Long) : MediaCommandDto
 }

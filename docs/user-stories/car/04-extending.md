@@ -2,6 +2,8 @@
 
 ## CR-16 — Wire plain pages to the car's controls
 
+**Tags:** `plugins` `wheel`
+
 > **As a** driver
 > **I want** an ordinary web page to answer the car's controls
 > **So that** a site that is not YouTube is usable while driving.
@@ -13,6 +15,8 @@
 plugin, and the plugin says what the wheel's events do there.
 
 ## CR-17 — Have other search engines
+
+**Tags:** `browser`
 
 > **As a** driver
 > **I want** to add search engines beyond the ones that ship
@@ -27,6 +31,8 @@ way too.
 
 ## CR-18 — Reach any site from the car
 
+**Tags:** `browser` `voice`
+
 > **As a** driver
 > **I want** to open any site from the car
 > **So that** nothing is out of reach from the driver's seat.
@@ -39,6 +45,8 @@ way too.
 **There.**
 
 ## CR-24 — The car tells me what a plugin just did
+
+**Tags:** `site:youtube` `plugins` `phone`
 
 > **As a** driver
 > **I want** a short notice on the car screen when a plugin acts on the page

@@ -2,6 +2,8 @@
 
 ## PH-22 — Be warned when the phone is set up in a way that stops the app
 
+**Tags:** `phone`
+
 > **As a** phone user
 > **I want** the app to tell me when a phone setting will stop it from working
 > **So that** I fix it before it cuts the music in the car, not after.
@@ -38,6 +40,8 @@ what stopped the music on 2026-10-25: after more than an hour of playback with t
 the phone killed the page that plays.
 
 ## PH-23 — Be warned when an access the app needs is missing
+
+**Tags:** `phone` `voice`
 
 > **As a** phone user
 > **I want** the app to check every access it needs to work without errors and tell me which

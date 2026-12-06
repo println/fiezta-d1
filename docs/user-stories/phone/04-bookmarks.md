@@ -2,6 +2,8 @@
 
 ## PH-11 — Manage the bookmarks
 
+**Tags:** `phone` `browser`
+
 > **As a** phone user
 > **I want** to reach and manage my bookmarks, with or without a page open
 > **So that** the list stays mine and is never a dead end.

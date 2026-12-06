@@ -152,14 +152,14 @@
   function currentTrackEntry() {
     var metadata = currentMetadata();
     if (!metadata.title) { return null; }
-    return { title: metadata.title, subtitle: metadata.artist || '', artwork: metadata.artwork || '' };
+    return { title: metadata.title, subtitle: metadata.artist || '', artwork: metadata.artwork || '', url: location.href };
   }
 
   function buildQueue() {
     var provided = queueProvider && queueProvider();
     if (!provided || !provided.shape || provided.shape === 'none') { return null; }
     var entries = (provided.entries || []).map(function(entry) {
-      return { title: entry.title || '', subtitle: entry.subtitle || '', artwork: entry.artwork || '' };
+      return { title: entry.title || '', subtitle: entry.subtitle || '', artwork: entry.artwork || '', url: entry.url || '' };
     });
     var cursor = typeof provided.cursor === 'number' ? provided.cursor : -1;
     if (entries.length === 0) {
@@ -177,12 +177,12 @@
   }
 
   function publishQueue() {
-    if (!window.mediacontrol) { return; }
+    if (!window.fieztaqueue) { return; }
     var queue = buildQueue();
     var json = JSON.stringify(queue);
     if (json === lastQueueJson) { return; }
     lastQueueJson = json;
-    window.mediacontrol.onQueue(json);
+    window.fieztaqueue.onQueue(json);
   }
 
   window.setInterval(publishReading, 1000);

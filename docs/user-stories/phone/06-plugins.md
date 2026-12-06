@@ -2,6 +2,8 @@
 
 ## PH-13 — Have and manage plugins
 
+**Tags:** `phone` `plugins` `voice`
+
 > **As a** phone user
 > **I want** to see, install, configure and remove plugins
 > **So that** I control what each site does in the car.

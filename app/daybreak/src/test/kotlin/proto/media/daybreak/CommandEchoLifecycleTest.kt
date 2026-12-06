@@ -73,15 +73,6 @@ class CommandEchoLifecycleTest {
         assertEquals(listOf(MediaCommandDto.SkipToNext), renderer.commands)
     }
 
-    @Test
-    fun `expect echoes without dispatching, for a renderer that acted on its own`() {
-        session.report(RendererEventDto.Read(playingVideo(playing = true)))
-
-        session.expect(MediaCommandDto.Pause)
-
-        assertEquals(Playback.PAUSED, client.last.playback)
-        assertEquals(emptyList<MediaCommandDto>(), renderer.commands)
-    }
 
     @Test
     fun `the optimistic state reaches the client before the renderer is asked`() {

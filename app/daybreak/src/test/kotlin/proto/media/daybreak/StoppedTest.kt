@@ -70,14 +70,6 @@ class StoppedTest {
         assertEquals(Playback.STOPPED, session.state.playback)
     }
 
-    @Test
-    fun `an error still wins over a stop`() {
-        handle.stop()
-
-        session.report(RendererEventDto.Failed("No connection"))
-
-        assertEquals(Playback.ERROR, session.state.playback)
-    }
 
     @Test
     fun `asking to play right after a stop publishes the optimistic state`() {
