@@ -65,6 +65,7 @@ package-lock.json
 
 # Local working notes, not published
 CLAUDE.md
+AGENTS.md
 FRONTEIRA.md
 ARCHITECTURE.md
 PLANO-MIGRACAO.md
