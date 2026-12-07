@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Уреди обележувач</string>
     <string name="bookmarks">Обележувачи</string>
     <string name="webview_back">Назад</string>
+    <string name="car_toolbar_position_driver">Страната на возачот</string>
+    <string name="car_toolbar_position_top">Горе</string>
+    <string name="car_toolbar_position_bottom">Долу</string>
+    <string name="car_toolbar_position_right">Десно</string>
+    <string name="car_toolbar_position_left">Лево</string>
 </resources>

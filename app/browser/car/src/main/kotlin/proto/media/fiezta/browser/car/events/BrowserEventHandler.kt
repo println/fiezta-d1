@@ -1,9 +1,9 @@
 package proto.media.fiezta.browser.car.events
 
-import android.util.Log
 import android.view.KeyEvent
 import proto.media.fiezta.browser.FieztaBrowser
 import proto.media.fiezta.support.plugins.model.CarEvent as PluginEvent
+import timber.log.Timber
 
 class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler {
 
@@ -36,10 +36,10 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
 
     private inline fun toPlugin(event: PluginEvent, fallback: () -> Unit) {
         if (browser.pluginInjector.dispatch(event)) {
-            Log.d(TAG, "${event.jsName} -> plugin")
+            Timber.tag(TAG).d("${event.jsName} -> plugin")
             return
         }
-        Log.d(TAG, "${event.jsName} -> hyflex")
+        Timber.tag(TAG).d("${event.jsName} -> hyflex")
         fallback()
     }
 

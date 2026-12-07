@@ -163,7 +163,10 @@ class PluginInjector(
         for (tweak in tweaks) {
             if (tweak.spec.runAt != runAt) continue
             if (!isEligible(url, tweak)) continue
-            if (evaluatePluginScript(tweak.pluginId, tweak.spec.script)) markRan(url, tweak)
+            if (evaluatePluginScript(tweak.pluginId, tweak.spec.script)) {
+                log.debug("tweak $runAt -> ${tweak.pluginId}/${tweak.pageId}/${tweak.spec.id}")
+                markRan(url, tweak)
+            }
         }
     }
 
@@ -175,7 +178,10 @@ class PluginInjector(
 
     private fun isEligible(url: String, tweak: ResolvedFeature): Boolean {
         val requirement = tweak.spec.requires
-        if (requirement != null && !isRequirementMet(requirement, url)) return false
+        if (requirement != null && !isRequirementMet(requirement, url)) {
+            log.debug("requirement $requirement unmet -> ${tweak.pluginId}/${tweak.pageId}/${tweak.spec.id}")
+            return false
+        }
         if (!isEnabled(tweak)) return false
         return when (tweak.spec.rerun) {
             Rerun.LOAD -> tweak !in tweaksRunThisLoad

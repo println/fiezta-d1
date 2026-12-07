@@ -1,6 +1,7 @@
 package proto.media.fiezta.browser.phone
 
 import proto.media.fiezta.browser.phone.address.ui.UrlEditText
+import timber.log.Timber
 
 import proto.media.fiezta.browser.tabs.BrowserTab
 import proto.media.fiezta.browser.tabs.BrowserTabs
@@ -10,7 +11,6 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -239,6 +239,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
             webView.requestFocus()
         }
         eraseButton.setOnClickListener {
+            Timber.tag(TAG).d("erase browsing")
             browser.navigation.stop()
             browser.navigation.open("about:blank")
             browser.navigation.clearHistory()
@@ -274,6 +275,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
         }
         content.findViewById<View>(R.id.send_to_car_send).setOnClickListener {
             dialog.dismiss()
+            Timber.tag(TAG).d("send page to the car")
             BrowserTabs.send(url, BrowserTab.CAR)
             Toast.makeText(activity, R.string.browser_send_to_car_done, Toast.LENGTH_SHORT).show()
         }
@@ -579,7 +581,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
             }
             editText.setText(url)
             updateShieldIcon(url, pageHadError)
-            Log.d(TAG, "page finished $url")
+            Timber.tag(TAG).d("page finished $url")
             sharedPrefs.edit().putString(HOME_URL, url).commit()
         }
 
@@ -606,6 +608,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
             AlertDialog.Builder(requireActivity(), R.style.DialogStyle)
                 .setMessage(R.string.browser_http_fallback_notice)
                 .setPositiveButton(R.string.browser_http_fallback_keep_https) { _, _ ->
+                    Timber.tag(TAG).d("http fallback: back to https, pinned $host")
                     browser.navigation.pinToHttps(host)
                     browser.navigation.open(Uri.parse(url).buildUpon().scheme("https").build().toString())
                 }

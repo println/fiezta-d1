@@ -11,6 +11,7 @@ import android.os.HandlerThread
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import timber.log.Timber
 
 internal class BackgroundWindow(context: Context, spec: DisplaySpec) {
 
@@ -40,6 +41,7 @@ internal class BackgroundWindow(context: Context, spec: DisplaySpec) {
 
     fun resize(target: DisplaySpec) {
         if (target == spec) return
+        Timber.tag(TAG).d("background window ${spec.width}x${spec.height} -> ${target.width}x${target.height}")
         val previous = reader
         reader = newReader(target)
         display.resize(target.width, target.height, target.densityDpi)
@@ -49,6 +51,7 @@ internal class BackgroundWindow(context: Context, spec: DisplaySpec) {
     }
 
     fun release() {
+        Timber.tag(TAG).d("background window released")
         presentation.dismiss()
         display.release()
         reader.close()
@@ -64,5 +67,6 @@ internal class BackgroundWindow(context: Context, spec: DisplaySpec) {
         const val DISPLAY_NAME = "hyflex-gearhead-background"
         const val DRAIN_THREAD = "hyflex-gearhead-drain"
         const val MAX_IMAGES = 2
+        const val TAG = "HyflexGearhead"
     }
 }

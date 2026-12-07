@@ -2,9 +2,9 @@ package proto.media.fiezta.player
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Log
 import java.net.HttpURLConnection
 import java.net.URL
+import timber.log.Timber
 
 internal object Artwork {
 
@@ -22,7 +22,7 @@ internal object Artwork {
             .also { connection.disconnect() }
             ?.let(::toCarArtwork)
     } catch (e: Exception) {
-        Log.w(TAG, "Artwork download failed: $url", e)
+        Timber.tag(TAG).w(e, "Artwork download failed")
         null
     }
 

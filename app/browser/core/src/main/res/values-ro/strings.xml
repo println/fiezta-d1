@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Editează marcajul</string>
     <string name="bookmarks">Marcaje</string>
     <string name="webview_back">Înapoi</string>
+    <string name="car_toolbar_position_driver">Partea șoferului</string>
+    <string name="car_toolbar_position_top">Sus</string>
+    <string name="car_toolbar_position_bottom">Jos</string>
+    <string name="car_toolbar_position_right">Dreapta</string>
+    <string name="car_toolbar_position_left">Stânga</string>
 </resources>

@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
-import android.util.Log
+import timber.log.Timber
 
 internal class AndroidAutoConnectionSignal(context: Context) : CarConnectionSignal {
 
@@ -34,7 +34,7 @@ internal class AndroidAutoConnectionSignal(context: Context) : CarConnectionSign
         appContext.contentResolver.query(CONNECTION_URI, arrayOf(CONNECTION_STATE_COLUMN), null, null, null)
             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) != NOT_CONNECTED else null }
     } catch (e: RuntimeException) {
-        Log.w(TAG, "Could not read the car connection", e)
+        Timber.tag(TAG).w(e, "Could not read the car connection")
         null
     }
 

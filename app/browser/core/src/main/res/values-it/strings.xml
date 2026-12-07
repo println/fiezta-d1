@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Modifica preferito</string>
     <string name="bookmarks">Preferiti</string>
     <string name="webview_back">Indietro</string>
+    <string name="car_toolbar_position_driver">Lato guida</string>
+    <string name="car_toolbar_position_top">In alto</string>
+    <string name="car_toolbar_position_bottom">In basso</string>
+    <string name="car_toolbar_position_right">A destra</string>
+    <string name="car_toolbar_position_left">A sinistra</string>
 </resources>

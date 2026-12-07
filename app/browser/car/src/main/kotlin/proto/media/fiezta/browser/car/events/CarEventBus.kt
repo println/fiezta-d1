@@ -1,6 +1,6 @@
 package proto.media.fiezta.browser.car.events
 
-import android.util.Log
+import timber.log.Timber
 
 class CarEventBus(
     private val browser: CarEventHandler,
@@ -20,12 +20,12 @@ class CarEventBus(
     fun publish(event: CarEvent, forward: Boolean? = null) {
         val owner = focus.lastOrNull()
         if (owner != null) {
-            Log.d(TAG, "$event forward=$forward -> focused ${owner.javaClass.simpleName}")
+            Timber.tag(TAG).d("$event forward=$forward -> focused ${owner.javaClass.simpleName}")
             owner.handle(event)
             return
         }
         val routed = if (isPlaying()) asMedia(event, forward) else event
-        Log.d(TAG, "$event forward=$forward -> browser as $routed")
+        Timber.tag(TAG).d("$event forward=$forward -> browser as $routed")
         browser.handle(routed)
     }
 

@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaPlayer
 import android.os.Message
-import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +15,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.VideoView
+import timber.log.Timber
 
 internal interface ChromeHooks {
     fun onProgress(percent: Int)
@@ -86,7 +86,7 @@ open class HyflexChromeClient : WebChromeClient(),
         hooks?.onCreateWindow(view, isUserGesture, resultMsg) ?: false
 
     override fun onShowCustomView(view: View, callback: CustomViewCallback) {
-        Log.d(javaClass.name, "onShowCustomView() called with: view = [$view], callback = [$callback]")
+        Timber.tag(javaClass.name).d("onShowCustomView() called with: view = [$view], callback = [$callback]")
         if (view is FrameLayout) {
             val frameLayout = view
             val focusedChild = frameLayout.focusedChild
@@ -156,6 +156,7 @@ open class HyflexChromeClient : WebChromeClient(),
         // onCustomViewHidden() makes Chromium call back into onHideCustomView(); clearing the flag
         // first keeps the teardown and the callback from running twice.
         isVideoFullscreen = false
+        Timber.tag(CHROME_TAG).d("fullscreen video exited")
         val callback = videoViewCallback
         val container = videoViewContainer
         videoViewCallback = null
@@ -216,6 +217,7 @@ open class HyflexChromeClient : WebChromeClient(),
     }
 
     private fun answer(request: PermissionRequest, granted: List<String>) {
+        Timber.tag(CHROME_TAG).d("page asked ${request.resources.toList()}, granted $granted")
         if (granted.isEmpty()) request.deny() else request.grant(granted.toTypedArray())
     }
 
@@ -223,14 +225,19 @@ open class HyflexChromeClient : WebChromeClient(),
         if (cm.messageLevel() == ConsoleMessage.MessageLevel.ERROR ||
             cm.messageLevel() == ConsoleMessage.MessageLevel.WARNING
         ) {
-            Log.d("WebViewConsole", cm.messageLevel().toString() + " " + cm.message() + " @" + cm.sourceId() + ":" + cm.lineNumber())
+            Timber.tag("WebViewConsole").d(cm.messageLevel().toString() + " " + cm.message() + " @" + cm.sourceId() + ":" + cm.lineNumber())
         }
         return true
     }
 
     override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
         super.onGeolocationPermissionsShowPrompt(origin, callback)
+        Timber.tag(CHROME_TAG).d("geolocation denied")
         callback.invoke(origin, false, false)
+    }
+
+    private companion object {
+        const val CHROME_TAG = "HyflexChrome"
     }
 
     interface ToggledFullscreenCallback {

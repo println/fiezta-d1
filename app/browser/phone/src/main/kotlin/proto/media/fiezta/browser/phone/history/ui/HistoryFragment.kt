@@ -23,6 +23,7 @@ import proto.media.hyflex.navigation.HostName
 import java.text.DateFormat
 import java.util.Date
 import proto.media.fiezta.browser.phone.R
+import timber.log.Timber
 
 class HistoryFragment : Fragment() {
 
@@ -105,6 +106,7 @@ class HistoryFragment : Fragment() {
         AlertDialog.Builder(requireContext(), R.style.DialogStyle)
             .setTitle(R.string.browser_history_clear_question)
             .setPositiveButton(R.string.storage_delete_confirm) { _, _ ->
+                Timber.tag(TAG).d("history cleared")
                 history.clear()
                 refresh()
             }
@@ -113,6 +115,7 @@ class HistoryFragment : Fragment() {
     }
 
     private fun remove(visit: BrowsingHistory.Visit) {
+        Timber.tag(TAG).d("history visit removed")
         history.remove(visit.url)
         refresh()
     }
@@ -174,6 +177,7 @@ class HistoryFragment : Fragment() {
     }
 
     private companion object {
+        const val TAG = "HistoryFragment"
         const val MAX_VISITS = 1000
         const val TYPE_DAY = 0
         const val TYPE_ENTRY = 1

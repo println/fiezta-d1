@@ -15,16 +15,21 @@ import android.support.v4.app.NotificationManagerCompat
 import android.support.v4.content.ContextCompat
 import android.widget.Toast
 import proto.media.hyflex.HyflexBrowser
+import timber.log.Timber
 
 object PhoneLinkNotification {
 
+    private const val TAG = "PhoneLinkNotification"
     private const val CHANNEL_ID = "external_links"
     private const val ID = 2
     private const val EXTRA_URL = "url"
 
     fun post(context: Context, url: String): Boolean {
         val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return false
+        if (!manager.areNotificationsEnabled()) {
+            Timber.tag(TAG).d("notifications disabled, link not sent to the phone")
+            return false
+        }
         ensureChannel(context)
         val open = Intent(context, OpenLinkActivity::class.java).putExtra(EXTRA_URL, url)
         val contentIntent = PendingIntent.getActivity(

@@ -1,17 +1,17 @@
 package proto.media.fiezta.app.config.wiring
 
-import android.util.Log
 import proto.media.daybreak.contract.MediaLog
+import timber.log.Timber
 
 object AndroidMediaLog : MediaLog {
 
     private const val TAG = "Daybreak"
 
     override fun debug(message: String) {
-        Log.d(TAG, message)
+        Timber.tag(TAG).d(message)
     }
 
     override fun error(message: String, cause: Throwable?) {
-        Log.e(TAG, message, cause)
+        Timber.tag(TAG).e(cause, message)
     }
 }

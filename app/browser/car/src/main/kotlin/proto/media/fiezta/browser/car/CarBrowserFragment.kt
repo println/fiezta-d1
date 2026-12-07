@@ -13,6 +13,7 @@ import proto.media.fiezta.browser.car.projection.DriverSideMirror
 import proto.media.fiezta.browser.car.prompts.ui.CarConfirmPrompt
 import proto.media.fiezta.browser.car.prompts.ui.showCarToast
 import proto.media.fiezta.browser.car.safety.ui.SafetyWarningFragment
+import timber.log.Timber
 
 import proto.media.fiezta.browser.car.projection.CarInfo
 import proto.media.fiezta.browser.car.projection.CarScreen
@@ -51,7 +52,6 @@ import android.speech.SpeechRecognizer
 import android.support.v4.content.ContextCompat
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
-import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -189,12 +189,12 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private val pendingCommand = PendingCommand(PENDING_COMMAND_MAX_AGE_MILLIS)
     private val dropStalePendingCommand = Runnable {
         if (pendingCommand.dropIfStale(SystemClock.uptimeMillis())) {
-            Log.d(TAG, "pending command dropped: the window got no focus in time")
+            Timber.tag(TAG).d("pending command dropped: the window got no focus in time")
             hidePendingCommand()
         }
     }
     private val runPendingCommandOnFocus = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
-        Log.d(TAG, "car window focus: $hasFocus, pendingCommand=${pendingCommand.isHeld}")
+        Timber.tag(TAG).d("car window focus: $hasFocus, pendingCommand=${pendingCommand.isHeld}")
         if (hasFocus) runPendingCommand()
     }
     private val voiceCommands by lazy {
@@ -269,7 +269,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(TAG, "LIFECYCLE[$instanceId] onCreate")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onCreate")
         val thread = HandlerThread("autosuggest")
         handlerThread = thread
         thread.start()
@@ -294,7 +294,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.d(TAG, "LIFECYCLE[$instanceId] onViewCreated")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onViewCreated")
 
         val carScreen = CarScreen(context!!)
         val activityHost = context as CarActivityHost
@@ -535,6 +535,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val carScreen = CarScreen(context!!)
         videoEnabledWebChromeClient.setOnToggledFullscreen(object : HyflexChromeClient.ToggledFullscreenCallback {
             override fun toggledFullscreen(fullscreen: Boolean) {
+                Timber.tag(TAG).d("fullscreen=$fullscreen auto=$autoFullscreenRequested")
                 if (fullscreen) {
                     carScreen.hideAppHeader()
                     carScreen.hideConnectivityLevel()
@@ -622,7 +623,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
             voiceCommandOverlay(prompt),
             onResult = { candidates ->
                 val command = voiceCommands.command(candidates)
-                Log.d(TAG, "voice command heard $candidates -> ${command ?: "search"}")
+                Timber.tag(TAG).d("voice command heard $candidates -> ${command ?: "search"}")
                 if (command != null) runCommand(command) else browser.navigation.load(candidates.first()) { engine.searchUrl(it) }
             },
             onInterrupted = { browser.media.resumeIfInterrupted() }
@@ -636,6 +637,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onExternalLinkRequested(url: String) =
         confirmPrompt.confirm(getString(R.string.car_external_link_title), getString(R.string.car_prompt_cancel), getString(R.string.car_external_link_open), R.drawable.mozac_ic_open_in) { open ->
+            Timber.tag(TAG).d("external link: send to phone=$open")
             if (!open) return@confirm
             val posted = PhoneLinkNotification.post(toolbar.context.applicationContext, url)
             showCarToast(toolbar, getString(if (posted) R.string.car_external_link_sent else R.string.car_external_link_notifications_off))
@@ -731,6 +733,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         val preventDelete = existing?.isPreventDelete == true
         val isBookmarked = existing != null
         realm.close()
+        Timber.tag(TAG).d("toggle bookmark: locked=$preventDelete bookmarked=$isBookmarked")
         when {
             preventDelete -> showCarToast(anchor, getString(R.string.car_settings_bookmark_locked))
             isBookmarked -> {
@@ -778,7 +781,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         pendingCommandView.removeCallbacks(dropStalePendingCommand)
         pendingCommandView.postDelayed(dropStalePendingCommand, PENDING_COMMAND_MAX_AGE_MILLIS + 1)
         val needsWindowFocus = command == VoiceCommand.FULL_SCREEN
-        Log.d(TAG, "command $command held, needsWindowFocus=$needsWindowFocus hasWindowFocus=${view?.hasWindowFocus()}")
+        Timber.tag(TAG).d("command $command held, needsWindowFocus=$needsWindowFocus hasWindowFocus=${view?.hasWindowFocus()}")
         if (!needsWindowFocus || view?.hasWindowFocus() == true) {
             pendingCommandView.postDelayed(::runPendingCommand, APPLYING_NOTICE_MILLIS)
         }
@@ -786,7 +789,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     private fun runPendingCommand() {
         val command = pendingCommand.take(SystemClock.uptimeMillis()) ?: return
-        Log.d(TAG, "command $command run, hasWindowFocus=${view?.hasWindowFocus()}")
+        Timber.tag(TAG).d("command $command run, hasWindowFocus=${view?.hasWindowFocus()}")
         hidePendingCommand()
         when (command) {
             VoiceCommand.HOME -> browser.navigation.open(BrowserSettings.getHomeUrl(context!!))
@@ -869,6 +872,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
             override fun onError(error: Int) {
                 if (speechRecognizer !== newRecognizer) return
+                Timber.tag(TAG).d("voice recognition error $error")
                 showCarToast(voiceOverlay, getString(voiceErrorMessage(error)))
                 stopVoiceInput(resumeVideo = false)
                 onInterrupted()
@@ -901,7 +905,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
             }
         }
         carMicrophone = carInfo?.microphone()?.takeIf { it.streamInto(recognizerIntent) }
-        Log.i(TAG, "Voice input from the ${if (carMicrophone != null) "car" else "phone"} microphone")
+        Timber.tag(TAG).i("Voice input from the ${if (carMicrophone != null) "car" else "phone"} microphone")
         newRecognizer.startListening(recognizerIntent)
 
         voiceOverlay.visibility = View.VISIBLE
@@ -1258,16 +1262,21 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     private fun isRecordAudioGranted(): Boolean =
-        ContextCompat.checkSelfPermission(context!!, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        (ContextCompat.checkSelfPermission(context!!, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            .also { if (!it) Timber.tag(TAG).d("RECORD_AUDIO not granted") }
 
     override fun onResume() {
         super.onResume()
-        Log.d(TAG, "LIFECYCLE[$instanceId] onResume")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onResume")
         resumePlayback()
     }
 
     private fun requestAutoFullscreen() {
-        if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || browser.page.isVideoFullscreen()) return
+        if (!isAdded || autoFullscreenRequested || isAutoFullscreenBlockedHere() || !isAutoFullscreenOnHere() || browser.page.isVideoFullscreen()) {
+            Timber.tag(TAG).d("auto fullscreen skipped: added=$isAdded requested=$autoFullscreenRequested gaveUp=${isAutoFullscreenBlockedHere()}")
+            return
+        }
+        Timber.tag(TAG).d("auto fullscreen requested")
         autoFullscreenRequested = true
         events.publish(CarEvent.MEDIA_ENTER_FULLSCREEN)
     }
@@ -1282,7 +1291,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onStop() {
         super.onStop()
-        Log.d(TAG, "LIFECYCLE[$instanceId] onStop")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onStop")
         browser.page.flushCookies()
     }
 
@@ -1301,7 +1310,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     override fun onPause() {
-        Log.d(TAG, "LIFECYCLE[$instanceId] onPause")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onPause")
         super.onPause()
         saveState()
         browser.page.flushCookies()
@@ -1313,7 +1322,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     override fun onDestroy() {
-        Log.d(TAG, "LIFECYCLE[$instanceId] onDestroy")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onDestroy")
         handlerThread?.quit()
         carInfo?.disconnect()
 
@@ -1354,7 +1363,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     override fun onConfigChanged() {
-        Log.d(TAG, "LIFECYCLE[$instanceId] onConfigChanged")
+        Timber.tag(TAG).d("LIFECYCLE[$instanceId] onConfigChanged")
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1364,6 +1373,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     override fun onFullScreenUnavailable() {
+        Timber.tag(TAG).d("fullscreen unavailable, auto=$autoFullscreenRequested")
         fullScreenToggleFromPanel = false
         if (autoFullscreenRequested) {
             autoFullscreenRequested = false
@@ -1386,6 +1396,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     fun setParkingBrake(parkingBrake: Boolean) {
         isParkingEngaged = parkingBrake
+        Timber.tag(TAG).d("parking brake engaged=$parkingBrake warningAccepted=$warningAccepted")
         if (!isParkingEngaged && !warningAccepted && CarBrowserSettings.isSafetyWarningEnabled(context!!)) {
             showWarningScreen()
         } else {
@@ -1488,6 +1499,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private fun boxOf(view: View) = Box(view.left.toFloat(), view.top.toFloat(), view.width.toFloat(), view.height.toFloat())
 
     fun setAspectRatio(aspectRatio: AspectRatio) {
+        Timber.tag(TAG).d("aspect ratio $aspectRatio")
         currentAspectRatio = aspectRatio
         fullscreenControls.check(aspectRatio)
         browser.page.setAspectRatio(aspectRatio.name.lowercase(Locale.getDefault()))
@@ -1521,6 +1533,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
             return
         }
         if (!browser.page.isVideoFullscreen()) return
+        Timber.tag(TAG).d("fullscreen key ${KeyEvent.keyCodeToString(event.keyCode)}")
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 showToolbar()

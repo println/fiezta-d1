@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import timber.log.Timber
 
 open class VideoWebView @JvmOverloads constructor(
     context: Context,
@@ -37,6 +38,7 @@ open class VideoWebView @JvmOverloads constructor(
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         if (keepPageVisible && visibility != VISIBLE) {
+            Timber.tag("HyflexView").d("window hidden, page kept visible")
             super.onWindowVisibilityChanged(VISIBLE)
         } else {
             super.onWindowVisibilityChanged(visibility)
@@ -112,6 +114,7 @@ open class VideoWebView @JvmOverloads constructor(
     inner class JavascriptInterface {
         @android.webkit.JavascriptInterface
         fun notifyVideoEnd() {
+            Timber.tag("HyflexView").d("page reported video end")
             Handler(Looper.getMainLooper()).post {
                 videoEnabledWebChromeClient?.onHideCustomView()
             }

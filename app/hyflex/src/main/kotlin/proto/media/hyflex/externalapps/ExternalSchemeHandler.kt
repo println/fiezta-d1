@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.util.Log
 import java.net.URISyntaxException
+import timber.log.Timber
 
 internal class ExternalSchemeHandler(private val context: Context) {
 
@@ -38,7 +38,7 @@ internal class ExternalSchemeHandler(private val context: Context) {
             else -> Intent(Intent.ACTION_VIEW, Uri.parse(url))
         }
     } catch (e: URISyntaxException) {
-        Log.w(TAG, "Unparseable external link", e)
+        Timber.tag(TAG).w(e, "Unparseable external link")
         null
     }
 
@@ -64,7 +64,7 @@ internal class ExternalSchemeHandler(private val context: Context) {
         context.startActivity(intent)
         true
     } catch (e: Exception) {
-        Log.w(TAG, "Could not start external activity", e)
+        Timber.tag(TAG).w(e, "Could not start external activity")
         false
     }
 

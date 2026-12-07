@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Edytuj zakładkę</string>
     <string name="bookmarks">Zakładki</string>
     <string name="webview_back">Wstecz</string>
+    <string name="car_toolbar_position_driver">Strona kierowcy</string>
+    <string name="car_toolbar_position_top">Góra</string>
+    <string name="car_toolbar_position_bottom">Dół</string>
+    <string name="car_toolbar_position_right">Prawa</string>
+    <string name="car_toolbar_position_left">Lewa</string>
 </resources>

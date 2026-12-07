@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">編輯書籤</string>
     <string name="bookmarks">書籤</string>
     <string name="webview_back">返回</string>
+    <string name="car_toolbar_position_driver">駕駛側</string>
+    <string name="car_toolbar_position_top">上方</string>
+    <string name="car_toolbar_position_bottom">下方</string>
+    <string name="car_toolbar_position_right">右側</string>
+    <string name="car_toolbar_position_left">左側</string>
 </resources>

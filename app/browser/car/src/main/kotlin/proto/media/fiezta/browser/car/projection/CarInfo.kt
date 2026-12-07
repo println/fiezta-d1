@@ -5,8 +5,8 @@ import android.support.car.Car
 import android.support.car.CarConnectionCallback
 import android.support.car.CarInfoManager
 import android.support.car.hardware.CarSensorManager
-import android.util.Log
 import proto.media.fiezta.browser.settings.car.ScreenSide
+import timber.log.Timber
 
 class CarInfo(context: Context, private val listener: Listener) {
 
@@ -23,7 +23,7 @@ class CarInfo(context: Context, private val listener: Listener) {
                 event.parkingBrakeData?.let { listener.onParkingBrake(it.isEngaged) }
             }
         } catch (e: Throwable) {
-            Log.w(TAG, "Parking brake event unreadable", e)
+            Timber.tag(TAG).w(e, "Parking brake event unreadable")
         }
     }
 
@@ -35,7 +35,7 @@ class CarInfo(context: Context, private val listener: Listener) {
         }
 
         override fun onDisconnected(car: Car) {
-            Log.d(TAG, "Disconnected from car")
+            Timber.tag(TAG).d("Disconnected from car")
         }
     }
 
@@ -60,21 +60,21 @@ class CarInfo(context: Context, private val listener: Listener) {
             }
             if (latest != null) sensorsListener.onSensorChanged(sensors, latest) else listener.onParkingBrake(false)
         } catch (e: Exception) {
-            Log.w(TAG, "Parking brake unavailable", e)
+            Timber.tag(TAG).w(e, "Parking brake unavailable")
             listener.onParkingBrake(false)
         }
     }
 
     private fun readDriverSide(car: Car): ScreenSide? = try {
         val driverPosition = (car.getCarManager(Car.INFO_SERVICE) as CarInfoManager).driverPosition
-        Log.d(TAG, "Driver position reported by the car: $driverPosition")
+        Timber.tag(TAG).d("Driver position reported by the car: $driverPosition")
         when (driverPosition) {
             CarInfoManager.DRIVER_SIDE_LEFT, CarInfoManager.DRIVER_SIDE_CENTER -> ScreenSide.LEFT
             CarInfoManager.DRIVER_SIDE_RIGHT -> ScreenSide.RIGHT
             else -> null
         }
     } catch (e: Exception) {
-        Log.w(TAG, "Driver position unavailable", e)
+        Timber.tag(TAG).w(e, "Driver position unavailable")
         null
     }
 

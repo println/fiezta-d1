@@ -5,11 +5,13 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import proto.media.daybreak.server.MediaServer
+import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.app.features.domain.car.browser.CarBrowserHolder
 import proto.media.fiezta.browser.FieztaBrowser
 import proto.media.fiezta.browser.bookmarks.BookmarksDatabase
 import proto.media.fiezta.browser.sitedata.SiteDataStore
 import proto.media.fiezta.player.PlayerService
+import timber.log.Timber
 
 class MyApplication : Application() {
 
@@ -17,6 +19,7 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else WarningsOnlyTree())
         SiteDataStore.migrateLegacyFiles(this)
         BookmarksDatabase.configure(this)
         PlayerService.addKeyListener(PlayerKeyRouter { CarBrowserHolder.current }::onKey)

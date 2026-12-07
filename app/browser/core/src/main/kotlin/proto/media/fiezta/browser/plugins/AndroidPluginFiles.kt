@@ -98,8 +98,9 @@ class AndroidPluginFiles(private val context: Context, private val log: PluginLo
 
     private fun readIndex(): JSONArray =
         try {
-            JSONArray(indexFile().readText())
+            if (indexFile().exists()) JSONArray(indexFile().readText()) else JSONArray()
         } catch (e: Exception) {
+            log.warn("unreadable plugin index", e)
             JSONArray()
         }
 

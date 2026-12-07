@@ -2,12 +2,16 @@ package proto.media.fiezta.browser.media
 
 import org.json.JSONException
 import org.json.JSONObject
+import timber.log.Timber
 
 internal object MediaQueueJson {
+
+    private const val TAG = "MediaQueueJson"
 
     fun parse(json: String): BrowserMediaQueue = try {
         if (json == "null") BrowserMediaQueue.EMPTY else queueOf(JSONObject(json))
     } catch (e: JSONException) {
+        Timber.tag(TAG).w(e, "Unreadable media queue")
         BrowserMediaQueue.EMPTY
     }
 

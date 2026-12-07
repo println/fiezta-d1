@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
 import proto.media.fiezta.support.plugins.contract.PluginPageListener
+import timber.log.Timber
 
 class PluginHandlersBridge(
     private val listener: PluginPageListener,
@@ -15,6 +16,7 @@ class PluginHandlersBridge(
     @JavascriptInterface
     fun onHandlersChanged(names: String) {
         val events = names.split(',').filter { it.isNotEmpty() }.toSet()
+        Timber.tag(TAG).d("plugin handles $events")
         mainHandler.post { listener.onHandlersChanged(events) }
     }
 
@@ -30,12 +32,17 @@ class PluginHandlersBridge(
 
     @JavascriptInterface
     fun onVoiceSearchProgress(id: String, generation: String, stage: String) {
-        val requestId = id.toLongOrNull() ?: return
-        val documentGeneration = generation.toLongOrNull() ?: return
+        val requestId = id.toLongOrNull()
+        val documentGeneration = generation.toLongOrNull()
+        if (requestId == null || documentGeneration == null) {
+            Timber.tag(TAG).d("voice search progress dropped: id=$id generation=$generation")
+            return
+        }
         mainHandler.post { listener.onVoiceSearchProgress(requestId, documentGeneration, stage) }
     }
 
     companion object {
         const val NAME = "fieztaplugins"
+        private const val TAG = "PluginHandlersBridge"
     }
 }

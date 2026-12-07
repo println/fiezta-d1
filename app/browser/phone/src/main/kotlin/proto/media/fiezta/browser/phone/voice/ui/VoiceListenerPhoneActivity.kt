@@ -11,6 +11,7 @@ import proto.media.fiezta.support.plugins.model.PluginManifest
 import proto.media.fiezta.support.plugins.voice.VoiceListener
 import proto.media.fiezta.browser.plugins.AppPlugins
 import proto.media.fiezta.browser.phone.R
+import timber.log.Timber
 
 class VoiceListenerPhoneActivity : AppCompatActivity() {
 
@@ -24,7 +25,9 @@ class VoiceListenerPhoneActivity : AppCompatActivity() {
         candidates.forEach { plugin -> options.addView(optionFor(options, plugin)) }
         checkedOptionFor(candidates, options)?.let { options.check(it.id) }
         options.setOnCheckedChangeListener { group, checkedId ->
-            BrowserSettings.setVoicePluginId(this, group.findViewById<RadioButton>(checkedId).tag as String)
+            val pluginId = group.findViewById<RadioButton>(checkedId).tag as String
+            Timber.tag("VoiceListener").d("voice plugin -> $pluginId")
+            BrowserSettings.setVoicePluginId(this, pluginId)
         }
     }
 

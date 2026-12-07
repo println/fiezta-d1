@@ -1,12 +1,12 @@
 package proto.media.fiezta.app.features.domain.phone.update
 
-import android.util.Log
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import timber.log.Timber
 
 object LatestReleaseSource {
 
@@ -20,11 +20,12 @@ object LatestReleaseSource {
             .build()
         OkHttpClient().newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                Log.w(TAG, "update check failed", e)
+                Timber.tag(TAG).w(e, "update check failed")
             }
 
             override fun onResponse(call: Call, response: Response) {
-                val json = response.use { if (it.isSuccessful) it.body?.string() else null } ?: return
+                val json = response.use { if (it.isSuccessful) it.body?.string() else null }
+                    ?: return Timber.tag(TAG).w("update check answered ${response.code}")
                 onJson(json)
             }
         })

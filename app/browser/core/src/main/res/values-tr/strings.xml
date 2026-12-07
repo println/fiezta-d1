@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Yer işaretini düzenle</string>
     <string name="bookmarks">Yer işaretleri</string>
     <string name="webview_back">Geri</string>
+    <string name="car_toolbar_position_driver">Sürücü tarafı</string>
+    <string name="car_toolbar_position_top">Üst</string>
+    <string name="car_toolbar_position_bottom">Alt</string>
+    <string name="car_toolbar_position_right">Sağ</string>
+    <string name="car_toolbar_position_left">Sol</string>
 </resources>

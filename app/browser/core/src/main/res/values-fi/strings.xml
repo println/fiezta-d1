@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Muokkaa kirjanmerkkiä</string>
     <string name="bookmarks">Kirjanmerkit</string>
     <string name="webview_back">Takaisin</string>
+    <string name="car_toolbar_position_driver">Kuljettajan puoli</string>
+    <string name="car_toolbar_position_top">Ylhäällä</string>
+    <string name="car_toolbar_position_bottom">Alhaalla</string>
+    <string name="car_toolbar_position_right">Oikealla</string>
+    <string name="car_toolbar_position_left">Vasemmalla</string>
 </resources>

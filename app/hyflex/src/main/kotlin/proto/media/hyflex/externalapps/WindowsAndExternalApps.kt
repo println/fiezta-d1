@@ -11,6 +11,7 @@ import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.WindowAction
 import proto.media.hyflex.navigation.WindowMode
 import proto.media.hyflex.navigation.WindowPolicy
+import timber.log.Timber
 
 internal class WindowsAndExternalApps(
     private val context: Context,
@@ -26,10 +27,13 @@ internal class WindowsAndExternalApps(
 
     fun openExternal(url: String) {
         if (!allowsExternalApps) {
+            Timber.tag(TAG).d("external link blocked: $url")
             listeners.forEach { it.onExternalLinkBlocked(url, NavigationFailure.UnsupportedScheme) }
             return
         }
-        when (val next = ExternalSchemePolicy.followUp(externalHandler.handle(url), FallbackTarget.PAGE)) {
+        val next = ExternalSchemePolicy.followUp(externalHandler.handle(url), FallbackTarget.PAGE)
+        Timber.tag(TAG).d("external link $url -> $next")
+        when (next) {
             ExternalFollowUp.None -> Unit
             ExternalFollowUp.AppMissing -> notifyAppMissing(url)
             is ExternalFollowUp.LoadInPage -> openInPage(next.url)
@@ -39,7 +43,10 @@ internal class WindowsAndExternalApps(
     }
 
     fun createWindow(isUserGesture: Boolean, resultMsg: Message): Boolean {
-        if (WindowPolicy.decide(windowMode(), isUserGesture) == WindowAction.DENY) return false
+        if (WindowPolicy.decide(windowMode(), isUserGesture) == WindowAction.DENY) {
+            Timber.tag(TAG).d("popup denied, mode=${windowMode()} userGesture=$isUserGesture")
+            return false
+        }
         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
         val popup = WebView(context)
         popup.webViewClient = PopupClient(popup)
@@ -78,5 +85,6 @@ internal class WindowsAndExternalApps(
 
     private companion object {
         const val BLANK = "about:blank"
+        const val TAG = "HyflexExternal"
     }
 }

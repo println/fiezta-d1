@@ -5,8 +5,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.text.TextUtils
 import android.widget.Toast
 import eu.chainfire.libsuperuser.Shell
+import timber.log.Timber
 
 object UnlockUtils {
+
+    private const val TAG = "UnlockUtils"
 
     @JvmStatic
     fun unlock(activity: Activity) {
@@ -42,11 +45,13 @@ object UnlockUtils {
                     Toast.makeText(activity, "Successfully unlocked. Reboot phone and connect to Android Auto", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
+                Timber.tag(TAG).w(e, "Unlock failed")
                 Toast.makeText(activity, "Error in executing commands : sql exception : $e", Toast.LENGTH_LONG).show()
             }
             Shell.SU.run("chmod 660 /data/data/com.google.android.gms/databases/phenotype.db*")
             return
         }
+        Timber.tag(TAG).w("Root not available, unlock skipped")
         Toast.makeText(activity, "Root not available, install SuperSU and perform root first.", Toast.LENGTH_LONG).show()
     }
 }

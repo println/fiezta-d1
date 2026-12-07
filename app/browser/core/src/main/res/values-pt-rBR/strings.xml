@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Editar favorito</string>
     <string name="bookmarks">Favoritos</string>
     <string name="webview_back">Voltar</string>
+    <string name="car_toolbar_position_driver">Lado do motorista</string>
+    <string name="car_toolbar_position_top">Topo</string>
+    <string name="car_toolbar_position_bottom">Base</string>
+    <string name="car_toolbar_position_right">Direita</string>
+    <string name="car_toolbar_position_left">Esquerda</string>
 </resources>

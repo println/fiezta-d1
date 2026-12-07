@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import android.view.KeyEvent
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -38,6 +37,7 @@ import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import timber.log.Timber
 
 class SampleActivity : Activity() {
 
@@ -49,6 +49,7 @@ class SampleActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Timber.forest().isEmpty()) Timber.plant(Timber.DebugTree())
         lab = LabServer(assets).apply { start() }
         val slot = HyflexView(this)
         val page = LinearLayout(this).apply {
@@ -168,7 +169,7 @@ class SampleActivity : Activity() {
     }
 
     private fun record(event: String) {
-        Log.d(TAG, event)
+        Timber.tag(TAG).d(event)
         log.append("${clock.format(Date())}  $event\n")
         (log.parent as ScrollView).post { (log.parent as ScrollView).fullScroll(ScrollView.FOCUS_DOWN) }
     }
@@ -228,9 +229,7 @@ class SampleActivity : Activity() {
         override fun onHideKeyboardFromJS() = Unit
     }
 
-    private object SamplePolicy : HyflexPolicy {
-        override fun isDebuggable() = true
-    }
+    private object SamplePolicy : HyflexPolicy
 
 
     private companion object {

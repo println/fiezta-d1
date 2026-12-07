@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">แก้ไขบุ๊กมาร์ก</string>
     <string name="bookmarks">บุ๊กมาร์ก</string>
     <string name="webview_back">ย้อนกลับ</string>
+    <string name="car_toolbar_position_driver">ฝั่งคนขับ</string>
+    <string name="car_toolbar_position_top">ด้านบน</string>
+    <string name="car_toolbar_position_bottom">ด้านล่าง</string>
+    <string name="car_toolbar_position_right">ด้านขวา</string>
+    <string name="car_toolbar_position_left">ด้านซ้าย</string>
 </resources>

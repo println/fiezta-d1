@@ -1,6 +1,7 @@
 package proto.media.fiezta.browser
 
 import android.content.Context
+import timber.log.Timber
 import proto.media.hyflex.api.HyflexPolicy
 import proto.media.fiezta.browser.adblock.AdBlockUtils
 import proto.media.fiezta.browser.permissions.MicrophoneAccess
@@ -20,11 +21,19 @@ open class FieztaBrowserPolicy(private val context: Context) : HyflexPolicy {
     override fun thirdPartyCookiesAllowed(): Boolean = BrowserSettings.isThirdPartyCookiesAllowed(context)
 
     override fun requestMicrophone(host: String, answer: (Boolean) -> Unit) {
-        MicrophoneAccess.storedAnswer(SettingsStorage.microphonePermission(context, host))?.let { return answer(it) }
-        val prompt = microphonePrompt ?: return answer(false)
+        MicrophoneAccess.storedAnswer(SettingsStorage.microphonePermission(context, host))?.let {
+            Timber.tag(TAG).d("microphone for $host from the stored answer: $it")
+            return answer(it)
+        }
+        val prompt = microphonePrompt ?: return answer(false).also { Timber.tag(TAG).d("microphone for $host denied: no screen to ask") }
         prompt.ask(host) { choice ->
+            Timber.tag(TAG).d("microphone for $host answered $choice")
             MicrophoneAccess.toRemember(choice)?.let { SettingsStorage.setMicrophonePermission(context, host, it) }
             answer(MicrophoneAccess.isGranted(choice))
         }
+    }
+
+    private companion object {
+        const val TAG = "FieztaBrowserPolicy"
     }
 }

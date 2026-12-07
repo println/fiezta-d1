@@ -29,6 +29,7 @@ import java.security.MessageDigest
 import proto.media.fiezta.browser.phone.R
 import proto.media.fiezta.browser.phone.voice.ui.VoiceListenerPhoneActivity
 import proto.media.fiezta.browser.phone.plugins.PluginZipInstaller
+import timber.log.Timber
 
 class PluginsPhoneActivity : AppCompatActivity() {
 
@@ -174,6 +175,7 @@ class PluginsPhoneActivity : AppCompatActivity() {
         val extracted = try {
             PluginZipInstaller.extract(this, uri)
         } catch (e: InvalidPluginException) {
+            Timber.tag(TAG).w(e, "Plugin zip rejected")
             Toast.makeText(this, getString(R.string.plugins_install_failed, e.message), Toast.LENGTH_LONG).show()
             return
         }
@@ -208,6 +210,7 @@ class PluginsPhoneActivity : AppCompatActivity() {
                     source.install(extracted)
                     refresh()
                 } catch (e: InvalidPluginException) {
+                    Timber.tag(TAG).w(e, "Plugin install failed")
                     Toast.makeText(this, getString(R.string.plugins_install_failed, e.message), Toast.LENGTH_LONG).show()
                 } finally {
                     extracted.deleteRecursively()
@@ -235,6 +238,7 @@ class PluginsPhoneActivity : AppCompatActivity() {
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
     companion object {
+        private const val TAG = "PluginsPhoneActivity"
         private const val MENU_INSTALL = 1
         private const val MENU_RESTORE_DEFAULTS = 2
         private const val MENU_VOICE_LISTENER = 3

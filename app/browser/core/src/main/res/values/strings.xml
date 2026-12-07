@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Edit bookmark</string>
     <string name="bookmarks">Bookmarks</string>
     <string name="webview_back">Back</string>
+    <string name="car_toolbar_position_driver">Driver side</string>
+    <string name="car_toolbar_position_top">Top</string>
+    <string name="car_toolbar_position_bottom">Bottom</string>
+    <string name="car_toolbar_position_right">Right</string>
+    <string name="car_toolbar_position_left">Left</string>
 </resources>

@@ -3,13 +3,13 @@ package proto.media.fiezta.browser.voice
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import proto.media.fiezta.browser.settings.BrowserSettings
 import proto.media.fiezta.support.plugins.activation.PluginSource
 import proto.media.fiezta.support.plugins.injection.PluginInjector
 import proto.media.fiezta.support.plugins.voice.VoiceDestination
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
+import timber.log.Timber
 
 class VoiceSearch(
     private val context: Context,
@@ -41,7 +41,7 @@ class VoiceSearch(
             query = query,
             contextUrl = hyflex.navigation.url
         )
-        Log.d(TAG, "Search \"$query\" -> ${landing.url} by plugin ${landing.pluginId}")
+        Timber.tag(TAG).d("Search \"$query\" -> ${landing.url} by plugin ${landing.pluginId}")
         val pluginId = landing.pluginId
         val script = landing.script
         if (pluginId != null && script != null) {
@@ -62,7 +62,7 @@ class VoiceSearch(
     private fun onProgress(id: Long, generation: Long, stage: String) {
         val request = pending ?: return
         if (id != request.id || generation != request.generation) return
-        Log.d(TAG, "Search ${request.id} $stage")
+        Timber.tag(TAG).d("Search ${request.id} $stage")
         when (stage) {
             "result" -> cancel()
             "failed" -> fallBack("the plugin found no result")
@@ -72,7 +72,7 @@ class VoiceSearch(
     private fun fallBack(reason: String) {
         val request = pending ?: return
         cancel()
-        Log.w(TAG, "Search \"${request.query}\" falls back to the search engine: $reason")
+        Timber.tag(TAG).w("Search ${request.id} falls back to the search engine: $reason")
         hyflex.navigation.load(searchEngines().fallback.searchUrl(request.query))
     }
 

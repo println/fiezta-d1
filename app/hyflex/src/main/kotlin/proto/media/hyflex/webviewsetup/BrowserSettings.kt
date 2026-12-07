@@ -31,7 +31,6 @@ internal object BrowserSettings {
         val cookies = CookieManager.getInstance()
         cookies.setAcceptCookie(true)
         cookies.setAcceptThirdPartyCookies(view, policy.thirdPartyCookiesAllowed())
-        WebView.setWebContentsDebuggingEnabled(policy.isDebuggable())
     }
 
     fun applyUserAgent(context: Context, view: WebView, wantDesktop: Boolean, stripWebViewMarker: Boolean) {

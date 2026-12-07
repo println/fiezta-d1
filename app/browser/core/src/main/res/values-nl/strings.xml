@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Bladwijzer bewerken</string>
     <string name="bookmarks">Bladwijzers</string>
     <string name="webview_back">Terug</string>
+    <string name="car_toolbar_position_driver">Bestuurderszijde</string>
+    <string name="car_toolbar_position_top">Boven</string>
+    <string name="car_toolbar_position_bottom">Onder</string>
+    <string name="car_toolbar_position_right">Rechts</string>
+    <string name="car_toolbar_position_left">Links</string>
 </resources>

@@ -16,3 +16,7 @@ dependencies {
     api project(':browser-phone')
     api project(':browser-car')
 }
+
+// The 2018 android.support AARs declare <item type="id">false</item>, which AGP 8's aapt2 rejects
+// when it verifies this library alone; the app links them fine.
+tasks.matching { it.name == 'verifyReleaseResources' }.configureEach { enabled = false }

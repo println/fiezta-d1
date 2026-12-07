@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import android.support.v4.media.MediaBrowserCompat.MediaItem
 import android.support.v4.media.MediaBrowserServiceCompat
 import android.support.v4.media.MediaDescriptionCompat
@@ -18,6 +17,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
+import timber.log.Timber
 
 class PlayerService : MediaBrowserServiceCompat() {
 
@@ -48,6 +48,7 @@ class PlayerService : MediaBrowserServiceCompat() {
 
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot =
         BrowserRoot(if (clientPackageName == ANDROID_AUTO_PACKAGE) CAR_ROOT_ID else EMPTY_ROOT_ID, null)
+            .also { Timber.tag(TAG).d("Root ${it.rootId} for $clientPackageName") }
 
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) {
         val items = when (parentId) {
@@ -61,7 +62,7 @@ class PlayerService : MediaBrowserServiceCompat() {
             TAB_HISTORY -> library.history.map(::playableItem)
             else -> emptyList()
         }
-        Log.d(TAG, "Children of $parentId: ${items.size} item(s)")
+        Timber.tag(TAG).d("Children of $parentId: ${items.size} item(s)")
         result.sendResult(items.toMutableList())
     }
 
@@ -122,7 +123,7 @@ class PlayerService : MediaBrowserServiceCompat() {
     private fun showQueue(queue: NowPlaying.Queue) {
         if (queue.title == publishedQueue?.title && queue.entries == publishedQueue?.entries) return
         publishedQueue = queue
-        Log.d(TAG, "Queue \"${queue.title}\" with ${queue.entries.size} item(s)")
+        Timber.tag(TAG).d("Queue \"${queue.title}\" with ${queue.entries.size} item(s)")
         if (queue.entries.isEmpty()) {
             session.setQueue(null)
             session.setQueueTitle(null)
@@ -143,7 +144,11 @@ class PlayerService : MediaBrowserServiceCompat() {
         return MediaSessionCompat.QueueItem(description.build(), position.toLong())
     }
 
+    private var publishedState: NowPlaying.State? = null
+
     private fun showState(playing: NowPlaying) {
+        if (playing.state != publishedState) Timber.tag(TAG).d("State ${publishedState} -> ${playing.state}")
+        publishedState = playing.state
         val current = playing.queue.currentIndex
         val builder = PlaybackStateCompat.Builder()
             .setActions(playing.actions.fold(ALWAYS_SENT_ACTIONS) { all, action -> all or action.flag })
@@ -173,8 +178,11 @@ class PlayerService : MediaBrowserServiceCompat() {
     private val hookedKeys = mutableSetOf<HookedKey>()
 
     private fun hooksHandle(event: KeyEvent): Boolean {
-        Log.d(TAG, "Key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
-        if (!hookedKeys.add(HookedKey(event))) return true
+        Timber.tag(TAG).d("Key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
+        if (!hookedKeys.add(HookedKey(event))) {
+            Timber.tag(TAG).d("Duplicate key ignored")
+            return true
+        }
         if (hookedKeys.size > HOOKED_KEYS_KEPT) hookedKeys.remove(hookedKeys.first())
         return keyListeners.any { it.onKey(event) }
     }
@@ -185,7 +193,7 @@ class PlayerService : MediaBrowserServiceCompat() {
 
     private fun command(keyCode: Int, toListeners: PlayerCommandListener.() -> Unit) {
         if (commandListeners.isNotEmpty()) {
-            Log.d(TAG, "Command ${KeyEvent.keyCodeToString(keyCode)} to ${commandListeners.size} listener(s)")
+            Timber.tag(TAG).d("Command ${KeyEvent.keyCodeToString(keyCode)} to ${commandListeners.size} listener(s)")
             commandListeners.forEach(toListeners)
             return
         }
@@ -214,24 +222,29 @@ class PlayerService : MediaBrowserServiceCompat() {
 
         override fun onRewind() = command(KeyEvent.KEYCODE_MEDIA_REWIND) { onRewind() }
 
-        override fun onSeekTo(pos: Long) = commandListeners.forEach { it.onSeekTo(pos) }
+        override fun onSeekTo(pos: Long) {
+            Timber.tag(TAG).d("Seek to $pos")
+            commandListeners.forEach { it.onSeekTo(pos) }
+        }
 
         override fun onSkipToQueueItem(id: Long) {
             val entry = publishedQueue?.entries?.getOrNull(id.toInt()) ?: return
-            Log.d(TAG, "Skip to queue position $id, item ${entry.id}")
+            Timber.tag(TAG).d("Skip to queue position $id, item ${entry.id}")
             commandListeners.forEach { it.onSkipToQueueItem(entry.id) }
         }
 
-        override fun onPlayFromSearch(query: String?, extras: Bundle?) =
+        override fun onPlayFromSearch(query: String?, extras: Bundle?) {
+            Timber.tag(TAG).d("Play from search")
             commandListeners.forEach { it.onPlayFromSearch(query.orEmpty()) }
+        }
 
         override fun onCustomAction(action: String?, extras: Bundle?) {
-            Log.d(TAG, "Custom action $action")
+            Timber.tag(TAG).d("Custom action $action")
             if (action == OPEN_APP_ID) commandListeners.forEach { it.onOpenApp() }
         }
 
         override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
-            Log.d(TAG, "Play from media id $mediaId")
+            Timber.tag(TAG).d("Play from media id $mediaId")
             when (mediaId) {
                 null -> return
                 OPEN_APP_ID -> commandListeners.forEach { it.onOpenApp() }

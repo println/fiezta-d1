@@ -4,8 +4,10 @@ import proto.media.fiezta.browser.settings.BrowserSettings
 import proto.media.hyflex.HyflexBrowser
 import io.realm.Realm
 import io.realm.RealmResults
+import timber.log.Timber
 
 object BookmarkUtils {
+    private const val TAG = "BookmarkUtils"
     private const val BOOKMARK_VIEW_SIZE_IN_DP = 180f
 
     @JvmStatic
@@ -28,6 +30,7 @@ object BookmarkUtils {
             } finally {
                 realm.close()
             }
+            Timber.tag(TAG).d("bookmark added")
             onSaved()
         }
     }
@@ -73,7 +76,9 @@ object BookmarkUtils {
         val realm = Realm.getDefaultInstance()
         try {
             realm.executeTransaction { transactionRealm ->
-                findByUrl(transactionRealm, url)?.deleteFromRealm()
+                val bookmark = findByUrl(transactionRealm, url)
+                Timber.tag(TAG).d("bookmark removed=${bookmark != null}")
+                bookmark?.deleteFromRealm()
             }
         } finally {
             realm.close()

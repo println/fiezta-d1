@@ -20,6 +20,7 @@ import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.fiezta.browser.sitedata.SiteDataStore
 import java.net.URI
 import java.net.URISyntaxException
+import timber.log.Timber
 
 class SiteStorageActivity : AppCompatActivity() {
 
@@ -160,6 +161,7 @@ class SiteStorageActivity : AppCompatActivity() {
     }
 
     private fun deleteSite(entry: SiteStorageAdapter.SiteEntry) {
+        Timber.tag(TAG).d("data of ${entry.host} deleted")
         originsByHost[entry.host]?.forEach { origin ->
             WebStorage.getInstance().deleteOrigin(origin)
         }
@@ -183,6 +185,7 @@ class SiteStorageActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     private fun deleteAll() {
+        Timber.tag(TAG).d("all site data deleted")
         WebStorage.getInstance().deleteAllData()
         BrowserStorageUtils.forgetAllHosts(this)
         SiteDataStore.forgetAll(this)
@@ -196,6 +199,7 @@ class SiteStorageActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val TAG = "SiteStorageActivity"
         private const val MENU_DELETE_ALL = 1
     }
 }

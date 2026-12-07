@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import timber.log.Timber
 
 class SystemPageSpeechRecognizer(private val context: Context) : PageSpeechRecognizer {
 
@@ -24,6 +25,7 @@ class SystemPageSpeechRecognizer(private val context: Context) : PageSpeechRecog
             }
 
             override fun onError(error: Int) {
+                Timber.tag(TAG).d("page speech error $error -> ${errorName(error)}")
                 stop()
                 onFailure(errorName(error))
             }
@@ -51,6 +53,7 @@ class SystemPageSpeechRecognizer(private val context: Context) : PageSpeechRecog
 
     private companion object {
         const val MAX_TRANSCRIPTS = 5
+        const val TAG = "HyflexSpeech"
 
         fun errorName(error: Int): String = when (error) {
             SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> PageSpeechErrors.NETWORK

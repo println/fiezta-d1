@@ -1,6 +1,5 @@
 package proto.media.fiezta.browser.media
 
-import android.util.Log
 import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.MediaPresence
@@ -8,6 +7,7 @@ import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.pagescripts.DocumentStage
 import java.util.concurrent.CopyOnWriteArraySet
+import timber.log.Timber
 
 class BrowserMedia internal constructor(private val hyflex: HyflexBrowser) {
 
@@ -64,7 +64,7 @@ class BrowserMedia internal constructor(private val hyflex: HyflexBrowser) {
     fun seekBy(seconds: Int) = hyflex.media.seekBy(seconds)
 
     fun open(url: String, positionMillis: Long) {
-        Log.d(TAG, "Open $url at ${positionMillis}ms")
+        Timber.tag(TAG).d("Open $url at ${positionMillis}ms")
         pendingSeekSeconds = (positionMillis / MILLIS_PER_SECOND).toInt().takeIf { it > 0 }
         hyflex.navigation.load(url)
     }
@@ -80,13 +80,13 @@ class BrowserMedia internal constructor(private val hyflex: HyflexBrowser) {
     private fun updateQueue(read: BrowserMediaQueue) {
         if (read == queue) return
         queue = read
-        Log.d(TAG, "Queue ${read.shape} with ${read.entries.size} entries, cursor ${read.cursor}")
+        Timber.tag(TAG).d("Queue ${read.shape} with ${read.entries.size} entries, cursor ${read.cursor}")
         queueListeners.forEach { it.onQueueChanged(read) }
     }
 
     private fun seekOnce(seconds: Int) {
         pendingSeekSeconds = null
-        Log.d(TAG, "Resuming at ${seconds}s")
+        Timber.tag(TAG).d("Resuming at ${seconds}s")
         hyflex.media.seekTo(seconds)
     }
 

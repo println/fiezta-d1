@@ -31,7 +31,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
-import android.util.Log
 import android.view.KeyEvent
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -85,6 +84,7 @@ import proto.media.hyflex.rendering.RenderMode
 import proto.media.hyflex.rendering.RenderSurface
 import proto.media.hyflex.navigation.recovery.FailureRecovery
 import proto.media.hyflex.navigation.recovery.RecoveryHost
+import timber.log.Timber
 
 class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHONE) {
 
@@ -219,7 +219,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         clockMillis = SystemClock::elapsedRealtime,
         scheduleAfter = { delay, action -> handler.postDelayed(action, delay) },
         onVerdictChanged = { snapshot, cause ->
-            Log.d(TAG, "$logPrefix $snapshot after $cause")
+            Timber.tag(TAG).d("$logPrefix $snapshot after $cause")
             mediaListeners.forEach { it.onPlaybackVerdict(snapshot) }
         }
     )
@@ -268,7 +268,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         gearhead?.onViewDestroyed(current)
         verdictObserver.onViewDestroyed()
         current.destroy()
-        Log.d(TAG, "$logPrefix WebView destroyed")
+        Timber.tag(TAG).d("$logPrefix WebView destroyed")
         webView = null
         contextWrapper = null
         currentHost = null
@@ -339,7 +339,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
         fun open(url: String): NavigationTransaction? {
             if (Scheme.of(url) == null) {
-                Log.w(TAG, "$logPrefix refused to open $url; falling back")
+                Timber.tag(TAG).w("$logPrefix refused to open the link; falling back")
                 val fallback = policy.fallbackUrl() ?: return null
                 return start(NavigationOrigin.APP, fallback, fallback, schemeGuessed = false)
             }
@@ -528,13 +528,13 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val created = VideoWebView(wrapper)
         contextWrapper = wrapper
         webView = created
-        Log.d(TAG, "$logPrefix WebView created")
+        Timber.tag(TAG).d("$logPrefix WebView created")
         configure(created)
         val documentStart = scripts.onViewCreated(created)
         val nativeEvents = NativePageEvents.install(created,
             onDomContentLoaded = { onDocumentStage(lifecycle.documentId, DocumentStage.DOM_READY) },
             onLoad = { onDocumentStage(lifecycle.documentId, DocumentStage.LOADED) })
-        Log.d(TAG, "$logPrefix scripts at document start: $documentStart, native page events: $nativeEvents")
+        Timber.tag(TAG).d("$logPrefix scripts at document start: $documentStart, native page events: $nativeEvents")
         if (!onScreen) hostWithoutScreen(created)
         browserListeners.forEach { it.onViewCreated() }
         surface.apply(created, if (onScreen) RenderMode.FOREGROUND else RenderMode.BACKGROUND, force = true)
@@ -557,7 +557,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     ): NavigationTransaction {
         val current = webView ?: createView(container?.context ?: appContext, loadInitial = false, onScreen = container != null)
         failures.onNavigationStarting(origin)
-        Log.d(TAG, "$logPrefix navigate[$origin] $url attempt=$recoveryAttempts")
+        Timber.tag(TAG).d("$logPrefix navigate[$origin] $url attempt=$recoveryAttempts")
         val transaction = tracker.begin(origin, input, url, "GET", schemeGuessed, fellBackToHttp, recoveryAttempts)
         applyUserAgentFor(url)
         lastProgress = 0
@@ -668,7 +668,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val state = navigation.loading
         if (state == publishedLoading) return
         publishedLoading = state
-        Log.d(TAG, "$logPrefix loading=${state.isLoading} progress=${state.progress}")
+        Timber.tag(TAG).d("$logPrefix loading=${state.isLoading} progress=${state.progress}")
         navigationListeners.forEach { it.onLoadingChanged(state) }
     }
 
@@ -715,13 +715,18 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     private fun recoverFromRenderProcessGone(gone: WebView) {
         if (gone !== webView) return
         val response = policy.onRenderProcessGone()
+        Timber.tag(TAG).w("$logPrefix render process gone -> $response")
         val lostUrl = navigation.session.url?.takeUnless { navigation.session.isErrorDocument }
         val attachedContainer = container
         browserListeners.forEach { it.onViewDestroying() }
         destroy()
         browserListeners.forEach { it.onViewDestroyed() }
         val now = SystemClock.elapsedRealtime()
-        if (response != RenderGoneResponse.RECREATE || !recoveryPolicy.allowsRenderProcessRecovery(renderRecoveries, now)) return
+        if (response != RenderGoneResponse.RECREATE || !recoveryPolicy.allowsRenderProcessRecovery(renderRecoveries, now)) {
+            Timber.tag(TAG).d("$logPrefix WebView not recreated after the render process died")
+            return
+        }
+        Timber.tag(TAG).d("$logPrefix recreating the WebView, onScreen=${attachedContainer != null}")
         renderRecoveries.add(now)
         val created = createView(attachedContainer?.context ?: appContext, loadInitial = false, onScreen = attachedContainer != null)
         if (attachedContainer != null) {

@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Modifier le favori</string>
     <string name="bookmarks">Favoris</string>
     <string name="webview_back">Retour</string>
+    <string name="car_toolbar_position_driver">Côté conducteur</string>
+    <string name="car_toolbar_position_top">Haut</string>
+    <string name="car_toolbar_position_bottom">Bas</string>
+    <string name="car_toolbar_position_right">Droite</string>
+    <string name="car_toolbar_position_left">Gauche</string>
 </resources>

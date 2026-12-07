@@ -76,3 +76,25 @@ the phone yet.
 **Partly there.** The three switches are there and default to on, and the cookies and search
 suggestions switches hold on the phone and in the car. Not met yet: "Block trackers and ads" is
 only the default for sites never touched, not a master switch.
+
+## PH-24 — Keep what I do out of the phone's log
+
+**Tags:** `phone` `browser` `player` `voice` `wheel`
+
+> **As a** user of the published app
+> **I want** the app to keep its debug notes out of the phone's system log
+> **So that** the pages I open, what I search by voice, the keys I press and what plays do not
+> sit in a log that other tools on the phone can read.
+
+> **Given** the published (release) build, on the phone or in the car
+> **When** I browse, search by voice, use the steering wheel or play media
+> **Then** the system log gets no debug or info line from the app;
+> **and** warnings and errors still reach it, without the address of the page or what I said.
+
+> **Given** a debug build
+> **Then** every line it writes today is still written, under the same tag, so the e2e suite
+> keeps reading it.
+
+**Today.** Every log line goes through Timber. A debug build writes them all, under the same
+tags; the release build plants a tree that only writes warnings and errors, and those no longer
+carry the page address or the voice query. Not yet checked on a release build.

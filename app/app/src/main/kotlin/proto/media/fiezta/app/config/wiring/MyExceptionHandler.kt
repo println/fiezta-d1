@@ -1,12 +1,12 @@
 package proto.media.fiezta.app.config.wiring
 
-import android.util.Log
+import timber.log.Timber
 
 class MyExceptionHandler : Thread.UncaughtExceptionHandler {
     private val previous: Thread.UncaughtExceptionHandler? = Thread.getDefaultUncaughtExceptionHandler()
 
     override fun uncaughtException(thread: Thread, ex: Throwable) {
-        Log.e(TAG, "Uncaught exception in ${thread.name}", ex)
+        Timber.tag(TAG).e(ex, "Uncaught exception in ${thread.name}")
         previous?.uncaughtException(thread, ex)
     }
 

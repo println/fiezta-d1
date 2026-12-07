@@ -9,13 +9,13 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
 import proto.media.hyflex.errorpage.ErrorPageStyle
 import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.rendering.RenderMode
+import timber.log.Timber
 
 internal class AndroidAutoHyflexGearhead(
     context: Context,
@@ -84,14 +84,14 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun admits(command: ObservedCommand): Boolean {
         val admitted = transitionGuard.admits(command)
-        if (!admitted) Log.d(TAG, "${command.kind} from ${command.origin} ignored, it is the automatic pause of the screen attach")
+        if (!admitted) Timber.tag(TAG).d("${command.kind} from ${command.origin} ignored, it is the automatic pause of the screen attach")
         return admitted
     }
 
     override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): ScreenTransitionAction {
-        if (event != MediaElementEvent.TIME_UPDATE) Log.d(TAG, "element $event at $positionSeconds")
+        if (event != MediaElementEvent.TIME_UPDATE) Timber.tag(TAG).d("element $event at $positionSeconds")
         val action = transitionGuard.onEvent(event, positionSeconds, playback.trustedPositionSeconds)
-        if (action != ScreenTransitionAction.None) Log.d(TAG, "$event at $positionSeconds -> $action")
+        if (action != ScreenTransitionAction.None) Timber.tag(TAG).d("$event at $positionSeconds -> $action")
         return action
     }
 
@@ -101,7 +101,7 @@ internal class AndroidAutoHyflexGearhead(
 
     private fun perform(event: CarHostEvent, view: WebView): Context? {
         val transition = CarHostMachine.next(state, event)
-        Log.d(TAG, "$state --$event--> ${transition.state} (${transition.effect})")
+        Timber.tag(TAG).d("$state --$event--> ${transition.state} (${transition.effect})")
         state = transition.state
         return when (transition.effect) {
             CarHostEffect.HOST_IN_BACKGROUND_WINDOW -> hostInBackgroundWindow(view)
@@ -130,14 +130,15 @@ internal class AndroidAutoHyflexGearhead(
 
     private fun onCarConnectionChanged(connected: Boolean) {
         val lost = carConnected && !connected
+        if (connected && !carConnected) Timber.tag(TAG).d("car connected")
         carConnected = connected
         if (!lost) return
-        Log.d(TAG, "car disconnected")
+        Timber.tag(TAG).d("car disconnected")
         onEnvironmentEnded()
     }
 
     private fun onCarModeExit() {
-        Log.d(TAG, "car mode exited")
+        Timber.tag(TAG).d("car mode exited")
         onEnvironmentEnded()
     }
 

@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Редактиране на отметката</string>
     <string name="bookmarks">Отметки</string>
     <string name="webview_back">Назад</string>
+    <string name="car_toolbar_position_driver">Страната на шофьора</string>
+    <string name="car_toolbar_position_top">Отгоре</string>
+    <string name="car_toolbar_position_bottom">Отдолу</string>
+    <string name="car_toolbar_position_right">Отдясно</string>
+    <string name="car_toolbar_position_left">Отляво</string>
 </resources>

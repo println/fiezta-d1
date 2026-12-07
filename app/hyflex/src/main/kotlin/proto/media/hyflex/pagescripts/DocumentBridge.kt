@@ -5,6 +5,7 @@ import android.os.Looper
 import android.webkit.JavascriptInterface
 import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.media.MediaStateReading
+import timber.log.Timber
 
 internal class DocumentBridge(
     private val deliver: (String, DocumentStage, String?) -> Unit,
@@ -16,13 +17,13 @@ internal class DocumentBridge(
 
     @JavascriptInterface
     fun onStage(documentId: String, stage: String, url: String?) {
-        val parsed = DocumentStage.fromJs(stage) ?: return
+        val parsed = DocumentStage.fromJs(stage) ?: return Timber.tag(TAG).d("unknown document stage $stage")
         handler.post { deliver(documentId, parsed, url) }
     }
 
     @JavascriptInterface
     fun onMediaEvent(documentId: String, event: String, positionSeconds: Double) {
-        val parsed = MediaElementEvent.fromJs(event) ?: return
+        val parsed = MediaElementEvent.fromJs(event) ?: return Timber.tag(TAG).d("unknown media event $event")
         handler.post { deliverMedia(documentId, parsed, positionSeconds) }
     }
 
@@ -39,5 +40,6 @@ internal class DocumentBridge(
 
     companion object {
         const val NAME = "hyflexdoc"
+        private const val TAG = "DocumentBridge"
     }
 }

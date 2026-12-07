@@ -28,6 +28,7 @@ what already works today, which is the detail the app must not lose.
 | PH-21 Know when a new version is out | [Settings](07-settings.md) |
 | PH-22 Be warned when the phone is set up in a way that stops the app | [App warnings](08-app-warnings.md) |
 | PH-23 Be warned when an access the app needs is missing | [App warnings](08-app-warnings.md) |
+| PH-24 Keep what I do out of the phone's log | [Privacy](03-privacy.md) |
 
 ## Not met yet
 

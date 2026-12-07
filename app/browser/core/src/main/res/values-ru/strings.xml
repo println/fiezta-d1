@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Изменить закладку</string>
     <string name="bookmarks">Закладки</string>
     <string name="webview_back">Назад</string>
+    <string name="car_toolbar_position_driver">Со стороны водителя</string>
+    <string name="car_toolbar_position_top">Сверху</string>
+    <string name="car_toolbar_position_bottom">Снизу</string>
+    <string name="car_toolbar_position_right">Справа</string>
+    <string name="car_toolbar_position_left">Слева</string>
 </resources>

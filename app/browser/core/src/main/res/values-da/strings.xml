@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Rediger bogmærke</string>
     <string name="bookmarks">Bogmærker</string>
     <string name="webview_back">Tilbage</string>
+    <string name="car_toolbar_position_driver">Førersiden</string>
+    <string name="car_toolbar_position_top">Øverst</string>
+    <string name="car_toolbar_position_bottom">Nederst</string>
+    <string name="car_toolbar_position_right">Højre</string>
+    <string name="car_toolbar_position_left">Venstre</string>
 </resources>

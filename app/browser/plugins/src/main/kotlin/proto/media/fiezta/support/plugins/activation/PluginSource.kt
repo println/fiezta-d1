@@ -66,16 +66,19 @@ class PluginSource(
     }
 
     fun activate(id: String) {
+        log.debug("activate $id")
         writeState(PluginActivationStack.activate(store.read(), id))
     }
 
     fun deactivate(id: String) {
-        if (isFallback(id)) return
+        if (isFallback(id)) return log.debug("$id is the fallback, kept active")
+        log.debug("deactivate $id")
         writeState(PluginActivationStack.deactivate(store.read(), id))
     }
 
     fun restoreDefaults() {
         val defaultIds = loadDefaults().map { it.manifest.id }
+        log.debug("restore defaults $defaultIds")
         writeState(PluginActivationStack.restoreDefaults(store.read(), defaultIds))
     }
 
@@ -90,6 +93,7 @@ class PluginSource(
             val state = store.read()
             val updated = if (id !in state.order) PluginActivationStack.activate(state, id) else state
             if (updated != state) writeState(updated)
+            log.debug("installed $id v${manifest.version}")
         } catch (e: InvalidPluginException) {
             throw e
         } catch (e: Exception) {
@@ -100,7 +104,8 @@ class PluginSource(
     }
 
     fun remove(id: String) {
-        if (isFallback(id)) return
+        if (isFallback(id)) return log.debug("$id is the fallback, not removed")
+        log.debug("remove $id")
         if (files.removeInstalled(id)) {
             writeState(PluginActivationStack.deactivate(store.read(), id))
         } else {
@@ -140,6 +145,7 @@ class PluginSource(
     private fun readMessages(pluginId: String, locale: String): Map<String, String> = try {
         PluginManifestJson.parseMessages(readPluginFile(pluginId, PluginManifest.messagesFile(locale)))
     } catch (e: Exception) {
+        log.debug("no messages for plugin $pluginId in $locale: ${e.message}")
         emptyMap()
     }
 

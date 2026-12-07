@@ -3,6 +3,7 @@ package proto.media.hyflex.microphone
 import android.content.Context
 import proto.media.hyflex.api.HyflexPolicy
 import proto.media.hyflex.scripts.PageScripts
+import timber.log.Timber
 
 internal class PageMicrophone(
     appContext: Context,
@@ -16,8 +17,12 @@ internal class PageMicrophone(
     private var activeSpeech: PageSpeechRecognizer? = null
 
     fun request(answer: (Boolean) -> Unit) {
-        val host = MicrophonePolicy.requestingHost(pageUrl()) ?: return answer(false)
-        policy().requestMicrophone(host, answer)
+        val host = MicrophonePolicy.requestingHost(pageUrl())
+            ?: return answer(false).also { Timber.tag("HyflexSpeech").d("microphone denied: page is not https") }
+        policy().requestMicrophone(host) { allowed ->
+            Timber.tag("HyflexSpeech").d("microphone for $host allowed=$allowed")
+            answer(allowed)
+        }
     }
 
     fun startSpeech(language: String) {

@@ -3,7 +3,6 @@ package proto.media.hyflex.navigation.recovery
 import android.content.Context
 import android.net.http.SslError
 import android.os.Handler
-import android.util.Log
 import android.webkit.SslErrorHandler
 import android.webkit.WebView
 import proto.media.hyflex.api.ErrorAction
@@ -22,6 +21,7 @@ import proto.media.hyflex.navigation.RecoveryPolicy
 import proto.media.hyflex.navigation.Scheme
 import proto.media.hyflex.navigation.SchemeMemory
 import proto.media.hyflex.navigation.SchemePolicy
+import timber.log.Timber
 
 internal interface RecoveryHost {
     val view: WebView?
@@ -71,7 +71,7 @@ internal class FailureRecovery(
     }
 
     fun onMainFrameError(url: String, errorCode: Int, description: String) {
-        Log.w(TAG, "$logPrefix main frame error url=$url code=$errorCode desc=$description")
+        Timber.tag(TAG).w("$logPrefix main frame error code=$errorCode desc=$description")
         if (ABORT_MARKER in description) return
         val transaction = tracker.mainFrameFailure(url) ?: return
         val failure = NavigationFailure.classify(errorCode, description, network.isOnline)
@@ -98,7 +98,7 @@ internal class FailureRecovery(
     }
 
     fun onSslError(handler: SslErrorHandler, error: SslError) {
-        Log.w(TAG, "$logPrefix SSL error ${error.primaryError} on ${error.url}")
+        Timber.tag(TAG).w("$logPrefix SSL error ${error.primaryError}")
         handler.cancel()
         val transaction = tracker.strictFailure(error.url) ?: return
         handle(transaction, NavigationFailure.SslError, error.url, listOf("ssl error ${error.primaryError}"))
@@ -125,6 +125,7 @@ internal class FailureRecovery(
     private fun handle(transaction: NavigationTransaction, failure: NavigationFailure, failingUrl: String, details: List<String>) {
         val fallback = SchemePolicy.fallbackUrl(transaction, failure, schemeMemory.isPinnedToHttps(HostName.of(failingUrl)))
         if (fallback != null) {
+            Timber.tag(TAG).d("$logPrefix navigation ${transaction.id} falls back to http")
             listeners.forEach { it.onSchemeFallback(fallback, HostName.of(fallback)) }
             browser.start(transaction.origin, transaction.input, fallback, schemeGuessed = true, fellBackToHttp = true)
             return
@@ -139,7 +140,7 @@ internal class FailureRecovery(
     private fun report(transaction: NavigationTransaction, failure: NavigationFailure, failingUrl: String, details: List<String>) {
         failedTransaction = transaction
         this.failure = failure
-        Log.w(TAG, "$logPrefix navigation ${transaction.id} failed on $failingUrl: ${failure.kind} ${details.joinToString()}")
+        Timber.tag(TAG).w("$logPrefix navigation ${transaction.id} failed: ${failure.kind} ${details.joinToString()}")
         browser.publishLoading()
         listeners.forEach { it.onNavigationFailed(transaction, failure) }
     }
@@ -155,7 +156,7 @@ internal class FailureRecovery(
             networkWakeups = networkWakeups
         )
         val decision = recoveryPolicy.decide(failure, transaction, context)
-        Log.d(TAG, "$logPrefix recovery for ${transaction.id}: $decision")
+        Timber.tag(TAG).d("$logPrefix recovery for ${transaction.id}: $decision")
         return when (decision) {
             is RecoveryPolicy.Decision.RetryAfter -> {
                 val replay = Runnable { replay(transaction, decision.attempt) }
@@ -176,7 +177,10 @@ internal class FailureRecovery(
 
     private fun replay(transaction: NavigationTransaction, attempt: Int) {
         pendingReplay = null
-        if (browser.view == null || tracker.current?.id != transaction.id) return
+        if (browser.view == null || tracker.current?.id != transaction.id) {
+            Timber.tag(TAG).d("$logPrefix replay of ${transaction.id} dropped: page gone or navigated away")
+            return
+        }
         browser.start(
             NavigationOrigin.RECOVERY, transaction.input, transaction.requestedUrl,
             transaction.schemeGuessed, transaction.fellBackToHttp, attempt
@@ -184,7 +188,8 @@ internal class FailureRecovery(
     }
 
     private fun onErrorAction(action: ErrorAction) {
-        val failed = failedTransaction ?: return
+        val failed = failedTransaction ?: return Timber.tag(TAG).d("$logPrefix error action $action without a failed navigation")
+        Timber.tag(TAG).d("$logPrefix error action $action for ${failed.id}")
         when (action) {
             ErrorAction.RETRY -> browser.start(
                 NavigationOrigin.RETRY, failed.input, failed.requestedUrl,

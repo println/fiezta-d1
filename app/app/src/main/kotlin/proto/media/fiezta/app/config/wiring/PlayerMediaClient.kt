@@ -3,7 +3,6 @@ package proto.media.fiezta.app.config.wiring
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import proto.media.daybreak.contract.ClientHandle
 import proto.media.daybreak.contract.MediaClient
 import proto.media.daybreak.dto.MediaEventDto
@@ -14,6 +13,7 @@ import proto.media.fiezta.app.features.domain.core.media.LibraryMapping.Pick
 import proto.media.fiezta.app.features.domain.core.media.NowPlayingMapping
 import proto.media.fiezta.player.PlayerCommandListener
 import proto.media.fiezta.player.PlayerService
+import timber.log.Timber
 
 class PlayerMediaClient(
     private val context: Context,
@@ -65,7 +65,7 @@ class PlayerMediaClient(
     override fun onSkipToQueueItem(id: Long) = command("skipToQueueItem $id") { skipToQueueItem(id) }
 
     override fun onPlayFromSearch(query: String) {
-        Log.d(TAG, "Player search \"$query\" straight to the car browser")
+        Timber.tag(TAG).d("Player search \"$query\" straight to the car browser")
         search(query)
     }
 
@@ -74,17 +74,17 @@ class PlayerMediaClient(
             Pick.NowPlaying -> command("play now playing") { play() }
             is Pick.QueueItem -> command("skipToQueueItem ${pick.id}") { skipToQueueItem(pick.id) }
             is Pick.HistoryItem -> command("open ${pick.uri}") { open(pick.uri) }
-            null -> Log.d(TAG, "Unknown library item $id")
+            null -> Timber.tag(TAG).d("Unknown library item $id")
         }
     }
 
     override fun onOpenApp() {
-        Log.d(TAG, "Player asked to open the car screen")
+        Timber.tag(TAG).d("Player asked to open the car screen")
         CarScreenLauncher.open(context)
     }
 
     private fun command(name: String, send: ClientHandle.() -> Unit) {
-        Log.d(TAG, "Player command $name, renderer ${handle.state.renderer.availability}")
+        Timber.tag(TAG).d("Player command $name, renderer ${handle.state.renderer.availability}")
         handle.send()
     }
 

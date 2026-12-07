@@ -13,6 +13,7 @@ import proto.media.fiezta.browser.settings.car.CarBrowserSettings
 import proto.media.fiezta.browser.settings.car.ToolbarPosition
 import proto.media.fiezta.browser.settings.car.ZoomStep
 import proto.media.fiezta.browser.car.prompts.ui.showCarToast
+import timber.log.Timber
 
 class CarSettingsPanel(
     private val panelView: View,
@@ -134,6 +135,7 @@ class CarSettingsPanel(
     private fun toggleDesktopSite() {
         val host = currentHost() ?: return
         val enabled = desktopSwitch.isChecked
+        Timber.tag(TAG).d("desktop site for $host -> $enabled")
         SettingsStorage.setDesktopOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_desktop_on else R.string.car_settings_desktop_off
         showCarToast(panelView, context.getString(message))
@@ -143,6 +145,7 @@ class CarSettingsPanel(
     private fun toggleAdBlock() {
         val host = currentHost() ?: return
         val enabled = adBlockSwitch.isChecked
+        Timber.tag(TAG).d("ad block for $host -> $enabled")
         SettingsStorage.setAdBlockOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_adblock_on else R.string.car_settings_adblock_off
         showCarToast(panelView, context.getString(message))
@@ -165,6 +168,10 @@ class CarSettingsPanel(
 
     private fun refreshToolbarAutoHideSwitch() {
         toolbarAutoHideSwitch.isChecked = CarBrowserSettings.isCarToolbarAutoHide(context)
+    }
+
+    private companion object {
+        const val TAG = "CarSettingsPanel"
     }
 
     private fun refreshBookmarksBarSwitch() {

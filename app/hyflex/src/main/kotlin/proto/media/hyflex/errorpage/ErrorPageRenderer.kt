@@ -2,7 +2,6 @@ package proto.media.hyflex.errorpage
 
 import android.content.Context
 import android.os.Handler
-import android.util.Log
 import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -13,6 +12,7 @@ import proto.media.hyflex.api.HyflexTexts
 import proto.media.hyflex.api.HyflexTheme
 import proto.media.hyflex.navigation.NavigationFailure
 import java.util.UUID
+import timber.log.Timber
 
 internal class ErrorPageRenderer(
     private val context: Context,
@@ -54,7 +54,7 @@ internal class ErrorPageRenderer(
             .put("status", statusFor(recovery))
             .put("detailsLabel", currentTexts().detailsLabel())
             .put("details", JSONArray(if (style == ErrorPageStyle.DETAILED) details else emptyList<String>()))
-        Log.d(TAG, "error page for $failingUrl: ${failure.kind} recovery=${recovery != null}")
+        Timber.tag(TAG).d("error page for $failingUrl: ${failure.kind} recovery=${recovery != null}")
         val html = template.replace(PAYLOAD_PLACEHOLDER, escapeForScriptTag(payload.toString()))
         webView.loadDataWithBaseURL(failingUrl, html, "text/html", "UTF-8", failingUrl)
     }
@@ -120,10 +120,12 @@ internal class ErrorPageRenderer(
         fun perform(callerToken: String, actionId: String) {
             val current = token
             if (current == null || current != callerToken) {
-                Log.w(TAG, "rejected error bridge call from a stale or foreign document")
+                Timber.tag(TAG).w("rejected error bridge call from a stale or foreign document")
                 return
             }
-            val action = ErrorAction.values().firstOrNull { it.id == actionId } ?: return
+            val action = ErrorAction.values().firstOrNull { it.id == actionId }
+                ?: return Timber.tag(TAG).w("unknown error page action $actionId")
+            Timber.tag(TAG).d("error page action $action")
             handler.post { if (token == callerToken) onAction(action) }
         }
     }

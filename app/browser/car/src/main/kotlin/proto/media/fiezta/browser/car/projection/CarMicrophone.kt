@@ -8,8 +8,8 @@ import android.speech.RecognizerIntent
 import android.support.car.Car
 import android.support.car.media.CarAudioManager
 import android.support.car.media.CarAudioRecord
-import android.util.Log
 import kotlin.concurrent.thread
+import timber.log.Timber
 
 class CarMicrophone private constructor(private val audio: CarAudioManager) {
 
@@ -26,7 +26,7 @@ class CarMicrophone private constructor(private val audio: CarAudioManager) {
             record = audio.createCarAudioRecord(audio.audioRecordMinBufferSize)
             ParcelFileDescriptor.createPipe().let { source = it[0]; sink = it[1] }
         } catch (e: Exception) {
-            Log.w(TAG, "Car microphone could not open", e)
+            Timber.tag(TAG).w(e, "Car microphone could not open")
             return false
         }
         request.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, source)
@@ -55,7 +55,7 @@ class CarMicrophone private constructor(private val audio: CarAudioManager) {
                 }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Car microphone stream ended", e)
+            Timber.tag(TAG).w(e, "Car microphone stream ended")
         } finally {
             listening = false
             record.stop()
@@ -73,7 +73,7 @@ class CarMicrophone private constructor(private val audio: CarAudioManager) {
                 val audio = car.getCarManager(Car.AUDIO_SERVICE) as CarAudioManager
                 if (audio.isAudioRecordSupported) CarMicrophone(audio) else null
             } catch (e: Exception) {
-                Log.w(TAG, "Car microphone unavailable", e)
+                Timber.tag(TAG).w(e, "Car microphone unavailable")
                 null
             }
         }

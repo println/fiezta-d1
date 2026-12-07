@@ -3,6 +3,7 @@ package proto.media.hyflex.rendering
 import android.content.Context
 import android.view.View
 import android.webkit.WebView
+import timber.log.Timber
 import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexGearhead
 
@@ -20,6 +21,7 @@ internal class RenderSurface(
 
     fun apply(view: WebView?, mode: RenderMode, force: Boolean = false) {
         if (mode == this.mode && !force) return
+        Timber.tag("HyflexView").d("render mode ${this.mode} -> $mode hasView=${view != null}")
         this.mode = mode
         if (view != null) {
             if (mode == RenderMode.BACKGROUND) layoutOffscreen(view)

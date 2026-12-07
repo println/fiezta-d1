@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">编辑书签</string>
     <string name="bookmarks">书签</string>
     <string name="webview_back">返回</string>
+    <string name="car_toolbar_position_driver">驾驶员一侧</string>
+    <string name="car_toolbar_position_top">顶部</string>
+    <string name="car_toolbar_position_bottom">底部</string>
+    <string name="car_toolbar_position_right">右侧</string>
+    <string name="car_toolbar_position_left">左侧</string>
 </resources>

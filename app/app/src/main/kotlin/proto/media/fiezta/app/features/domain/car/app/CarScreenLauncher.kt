@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.support.car.Car
 import android.support.car.CarConnectionCallback
-import android.util.Log
 import com.google.android.apps.auto.sdk.service.CarFirstPartyManager
+import timber.log.Timber
 
 object CarScreenLauncher {
 
@@ -24,7 +24,7 @@ object CarScreenLauncher {
                 override fun onDisconnected(car: Car) = Unit
             }).connect()
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Could not connect to the car", e)
+            Timber.tag(TAG).w(e, "Could not connect to the car")
         }
     }
 
@@ -32,9 +32,9 @@ object CarScreenLauncher {
         try {
             val manager = car.getCarManager(CarFirstPartyManager.SERVICE_NAME) as CarFirstPartyManager
             manager.startCarActivity(Intent().setComponent(ComponentName(context, CarService::class.java)))
-            Log.i(TAG, "Requested the car screen")
+            Timber.tag(TAG).i("Requested the car screen")
         } catch (e: Exception) {
-            Log.w(TAG, "Could not open the car screen", e)
+            Timber.tag(TAG).w(e, "Could not open the car screen")
         }
     }
 }

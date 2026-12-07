@@ -17,6 +17,7 @@ import proto.media.fiezta.R
 import proto.media.fiezta.app.features.domain.core.settings.DonatePage
 import proto.media.fiezta.app.support.system.UnlockUtils
 import proto.media.fiezta.browser.phone.settings.ui.BrowserSettingsFragment
+import timber.log.Timber
 
 class SettingsPhoneFragment : BrowserSettingsFragment() {
 
@@ -70,8 +71,13 @@ class SettingsPhoneFragment : BrowserSettingsFragment() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
+            Timber.tag(TAG).w(e, "no browser for the donate page")
             Toast.makeText(activity, R.string.settings_donate_no_browser, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private companion object {
+        const val TAG = "SettingsPhoneFragment"
     }
 
     private fun highlightDonateTopic() {

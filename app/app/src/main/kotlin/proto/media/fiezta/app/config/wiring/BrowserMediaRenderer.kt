@@ -1,6 +1,5 @@
 package proto.media.fiezta.app.config.wiring
 
-import android.util.Log
 import proto.media.daybreak.contract.MediaRenderer
 import proto.media.daybreak.dto.MediaCommandDto
 import proto.media.daybreak.dto.MediaQueueDto
@@ -14,6 +13,7 @@ import proto.media.fiezta.browser.media.BrowserMediaListener
 import proto.media.fiezta.browser.media.BrowserMediaQueue
 import proto.media.fiezta.browser.media.BrowserMediaState
 import proto.media.fiezta.browser.media.BrowserQueueListener
+import timber.log.Timber
 
 class BrowserMediaRenderer(
     server: MediaServer,
@@ -53,7 +53,7 @@ class BrowserMediaRenderer(
 
     private fun resumeIfInterrupted(attached: MediaPlayback) {
         val slot = session.slot
-        Log.d(TAG, "Car browser up, slot ${slot?.uri} interrupted=${slot?.interrupted}")
+        Timber.tag(TAG).d("Car browser up, slot ${slot?.uri} interrupted=${slot?.interrupted}")
         if (slot == null || !slot.interrupted || slot.uri.isEmpty()) return
         attached.open(slot.uri, slot.positionMillis)
     }
@@ -69,7 +69,7 @@ class BrowserMediaRenderer(
 
     override fun execute(command: MediaCommandDto) {
         val media = playback ?: obtainPlayback()
-        Log.d(TAG, "Execute $command")
+        Timber.tag(TAG).d("Execute $command")
         when (command) {
             MediaCommandDto.Play -> media.play()
             MediaCommandDto.Pause -> media.pause()

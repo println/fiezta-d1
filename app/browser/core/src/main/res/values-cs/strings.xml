@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Upravit záložku</string>
     <string name="bookmarks">Záložky</string>
     <string name="webview_back">Zpět</string>
+    <string name="car_toolbar_position_driver">Strana řidiče</string>
+    <string name="car_toolbar_position_top">Nahoře</string>
+    <string name="car_toolbar_position_bottom">Dole</string>
+    <string name="car_toolbar_position_right">Vpravo</string>
+    <string name="car_toolbar_position_left">Vlevo</string>
 </resources>

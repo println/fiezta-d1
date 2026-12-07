@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Editar marcador</string>
     <string name="bookmarks">Marcadores</string>
     <string name="webview_back">Volver</string>
+    <string name="car_toolbar_position_driver">Lado del conductor</string>
+    <string name="car_toolbar_position_top">Arriba</string>
+    <string name="car_toolbar_position_bottom">Abajo</string>
+    <string name="car_toolbar_position_right">Derecha</string>
+    <string name="car_toolbar_position_left">Izquierda</string>
 </resources>

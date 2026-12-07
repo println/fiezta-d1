@@ -24,6 +24,7 @@ import proto.media.hyflex.navigation.HostName
 import proto.media.hyflex.scripts.PageScripts
 import kotlin.math.abs
 import proto.media.fiezta.browser.phone.R
+import timber.log.Timber
 
 object SiteInfoPopup {
 
@@ -85,6 +86,7 @@ object SiteInfoPopup {
             )
         )
         adBlockSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
+            Timber.tag(TAG).d("ad block for $storageHost -> $isChecked")
             SettingsStorage.setAdBlockOverride(buttonView.context, storageHost, isChecked)
             adBlockSummary.setText(if (isChecked) R.string.browser_adblock_on else R.string.browser_adblock_off)
             adBlockIcon.setImageDrawable(
@@ -128,6 +130,7 @@ object SiteInfoPopup {
                     PERMISSION_CHOICES.indexOf(current)
                 ) { choice, index ->
                     val chosen = PERMISSION_CHOICES[index]
+                    Timber.tag(TAG).d("microphone for $host -> $chosen")
                     SettingsStorage.setMicrophonePermission(context, host, chosen)
                     summary.setText(labelOf(chosen))
                     onChanged()
@@ -153,6 +156,7 @@ object SiteInfoPopup {
         showCookies()
         cookiesDelete.setOnClickListener {
             confirmDelete(context, R.string.browser_data_delete_cookies) {
+                Timber.tag(TAG).d("cookies of $host deleted")
                 BrowserStorageUtils.clearCookiesForHost(host, Runnable { showCookies() })
             }
         }
@@ -168,6 +172,7 @@ object SiteInfoPopup {
         showWebStorage()
         webStorageDelete.setOnClickListener {
             confirmDelete(context, R.string.browser_data_delete_web_storage) {
+                Timber.tag(TAG).d("web storage of $host deleted")
                 deleteWebStorage(host, pageScripts) { showWebStorage() }
             }
         }
@@ -211,6 +216,7 @@ object SiteInfoPopup {
             .setTitle(R.string.storage_delete_title)
             .setMessage(context.getString(R.string.storage_delete_message, host))
             .setPositiveButton(R.string.storage_delete_confirm) { _, _ ->
+                Timber.tag(TAG).d("all data of $host deleted")
                 deleteWebStorage(host, pageScripts) {}
                 BrowserStorageUtils.forgetHost(context, host)
                 SettingsStorage.domainKey(host)?.let { SiteDataStore.forget(context, it) }
@@ -262,6 +268,7 @@ object SiteInfoPopup {
             .start()
     }
 
+    private const val TAG = "SiteInfoPopup"
     private const val SLIDE_MILLIS = 200L
     private const val DISABLED_ALPHA = 0.38f
     private const val LOCAL_STORAGE_LENGTH = "(function(){try{return localStorage.length}catch(e){return 0}})()"

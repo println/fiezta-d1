@@ -3,12 +3,12 @@ package proto.media.fiezta.browser.search
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
-import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONException
 import java.io.IOException
+import timber.log.Timber
 
 class SearchSuggestClient(
     threadName: String,
@@ -56,10 +56,10 @@ class SearchSuggestClient(
                 emptyList()
             }
         } catch (e: IOException) {
-            Log.w(TAG, "search suggest failed", e)
+            Timber.tag(TAG).w(e, "search suggest failed")
             emptyList()
         } catch (e: JSONException) {
-            Log.w(TAG, "search suggest failed", e)
+            Timber.tag(TAG).w(e, "search suggest failed")
             emptyList()
         }
     }

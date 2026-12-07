@@ -1,11 +1,11 @@
 package proto.media.hyflex.history
 
-import android.util.Log
 import android.webkit.WebBackForwardList
 import android.webkit.WebView
 import proto.media.hyflex.api.BrowserHistory
 import proto.media.hyflex.api.HistoryEntry
 import proto.media.hyflex.errorpage.ErrorPageRenderer
+import timber.log.Timber
 
 internal class HistoryNavigator(
     private val view: () -> WebView?,
@@ -33,10 +33,10 @@ internal class HistoryNavigator(
         logHistory(list)
         val target = ErrorEntrySkipping.previousIndex(errorEntries(list), list.currentIndex)
         if (target == null) {
-            Log.d(TAG, "$logPrefix goBack: no entry before ${list.currentIndex}")
+            Timber.tag(TAG).d("$logPrefix goBack: no entry before ${list.currentIndex}")
             return false
         }
-        Log.d(TAG, "$logPrefix goBack: ${list.currentIndex} -> $target")
+        Timber.tag(TAG).d("$logPrefix goBack: ${list.currentIndex} -> $target")
         if (target == list.currentIndex - 1) {
             list.getItemAtIndex(target)?.url?.let(beforeVisiting)
             // goBack(), unlike goBackOrForward(), skips entries the page added without a user gesture.
@@ -87,7 +87,7 @@ internal class HistoryNavigator(
             val mark = if (ErrorEntrySkipping.isSkippable(errors, index)) "skip " else ""
             "$index:$mark${list.getItemAtIndex(index).url}"
         }
-        Log.d(TAG, "$logPrefix history[${list.currentIndex}] $entries")
+        Timber.tag(TAG).d("$logPrefix history[${list.currentIndex}] $entries")
     }
 
     private companion object {

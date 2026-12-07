@@ -4,7 +4,6 @@ import proto.media.fiezta.browser.settings.BrowserSettings
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.MenuItem
 import android.view.View
 import android.widget.CheckBox
@@ -21,6 +20,7 @@ import proto.media.fiezta.support.plugins.model.FeatureSpec
 import proto.media.fiezta.browser.plugins.AppPlugins
 import proto.media.fiezta.support.plugins.activation.PluginSource
 import proto.media.fiezta.browser.phone.R
+import timber.log.Timber
 
 class PluginDetailsPhoneActivity : AppCompatActivity() {
 
@@ -77,7 +77,7 @@ class PluginDetailsPhoneActivity : AppCompatActivity() {
         manifest.features.groupBy { it.placement }.entries
             .sortedWith(compareBy({ firstPageIndex(manifest, it.value.first()) }, { -it.value.first().pages.size }))
             .forEach { (placement, features) ->
-                Log.d(TAG, "section $placement -> ${features.map { it.id }}")
+                Timber.tag(TAG).d("section $placement -> ${features.map { it.id }}")
                 sections.addView(sectionTitle(sections, sectionName(manifest, features.first())))
                 features.forEach { sections.addView(featureRow(sections, manifest, placement, it, active)) }
             }
@@ -115,7 +115,7 @@ class PluginDetailsPhoneActivity : AppCompatActivity() {
             row.setOnClickListener {
                 checkBox.toggle()
                 BrowserSettings.setPluginOptionEnabled(this, key, checkBox.isChecked)
-                Log.d(TAG, "feature ${manifest.id}/$placement/${feature.id} -> ${checkBox.isChecked}")
+                Timber.tag(TAG).d("feature ${manifest.id}/$placement/${feature.id} -> ${checkBox.isChecked}")
             }
         }
         return row

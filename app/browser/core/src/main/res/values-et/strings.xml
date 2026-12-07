@@ -23,4 +23,9 @@
     <string name="bookmark_edit_title">Muuda järjehoidjat</string>
     <string name="bookmarks">Järjehoidjad</string>
     <string name="webview_back">Tagasi</string>
+    <string name="car_toolbar_position_driver">Juhi pool</string>
+    <string name="car_toolbar_position_top">Üleval</string>
+    <string name="car_toolbar_position_bottom">All</string>
+    <string name="car_toolbar_position_right">Paremal</string>
+    <string name="car_toolbar_position_left">Vasakul</string>
 </resources>

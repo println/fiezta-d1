@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -15,6 +14,7 @@ import proto.media.fiezta.app.features.domain.core.update.AppVersion
 import proto.media.fiezta.app.features.domain.core.update.LatestRelease
 import proto.media.fiezta.app.features.domain.core.update.ReleaseJson
 import proto.media.fiezta.app.features.domain.core.update.UpdateCheck
+import timber.log.Timber
 
 class UpdateNotice(private val activity: Activity) {
 
@@ -26,10 +26,13 @@ class UpdateNotice(private val activity: Activity) {
     private fun onLatestRelease(json: String) {
         val release = ReleaseJson.parse(json)
         if (release == null) {
-            Log.w(TAG, "unreadable release")
+            Timber.tag(TAG).w("unreadable release")
             return
         }
-        if (!UpdateCheck.shouldNotify(BuildConfig.VERSION_NAME, release.tag)) return
+        if (!UpdateCheck.shouldNotify(BuildConfig.VERSION_NAME, release.tag)) {
+            Timber.tag(TAG).d("up to date with ${release.tag}")
+            return
+        }
         activity.runOnUiThread { show(release) }
     }
 
@@ -58,6 +61,7 @@ class UpdateNotice(private val activity: Activity) {
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (e: ActivityNotFoundException) {
+            Timber.tag(TAG).w(e, "no browser for the update download")
             Toast.makeText(activity, R.string.update_no_browser, Toast.LENGTH_SHORT).show()
         }
     }
