@@ -45,7 +45,6 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.os.HandlerThread
 import android.os.Looper
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -182,7 +181,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
 
-    private var handlerThread: HandlerThread? = null
     private var isParkingEngaged = false
     protected lateinit var quickMenu: CarQuickMenu
     private lateinit var pendingCommandView: TextView
@@ -228,7 +226,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private val panelToggleExpiryRunnable = Runnable { fullScreenToggleFromPanel = false }
     private var warningAccepted = false
     private var currentAspectRatio: AspectRatio? = null
-    private lateinit var handler: Handler
     private val sharedPrefs: SharedPreferences by lazy { context!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     private lateinit var fullscreenControls: FullscreenControls
     private var autoFullscreenRequested = false
@@ -270,10 +267,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Timber.tag(TAG).d("LIFECYCLE[$instanceId] onCreate")
-        val thread = HandlerThread("autosuggest")
-        handlerThread = thread
-        thread.start()
-        handler = Handler(thread.looper)
     }
 
     override fun onAttach(context: Context?) {
@@ -422,12 +415,10 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 favoritesBarAdapter.notifyDataSetChanged()
             }
         })
-        handler.post {
+        Handler(Looper.getMainLooper()).post {
             val aspectRatio = sharedPrefs.getInt(ASPECT_RATIO_KEY, 0)
-            Handler(Looper.getMainLooper()).post {
-                if (AspectRatio.values().size > aspectRatio) {
-                    setAspectRatio(AspectRatio.values()[aspectRatio])
-                }
+            if (AspectRatio.values().size > aspectRatio) {
+                setAspectRatio(AspectRatio.values()[aspectRatio])
             }
         }
 
@@ -1323,7 +1314,6 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onDestroy() {
         Timber.tag(TAG).d("LIFECYCLE[$instanceId] onDestroy")
-        handlerThread?.quit()
         carInfo?.disconnect()
 
         super.onDestroy()

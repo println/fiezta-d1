@@ -1,10 +1,5 @@
 package proto.media.hyflex.androidauto
 
-import proto.media.hyflex.api.HyflexGearhead
-import proto.media.hyflex.VideoWebView
-import proto.media.hyflex.api.ScreenTransitionAction
-import proto.media.hyflex.api.PlaybackSnapshot
-import proto.media.hyflex.api.ObservedCommand
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -12,6 +7,13 @@ import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import proto.media.hyflex.VideoWebView
+import proto.media.hyflex.api.HyflexGearhead
+import proto.media.hyflex.api.ObservedCommand
+import proto.media.hyflex.api.PlaybackSnapshot
+import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.errorpage.ErrorPageStyle
 import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.rendering.RenderMode
@@ -54,6 +56,10 @@ internal class AndroidAutoHyflexGearhead(
         settings.setSupportZoom(false)
         settings.builtInZoomControls = false
         settings.loadWithOverviewMode = true
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
+            WebSettingsCompat.setSafeBrowsingEnabled(settings, false)
+            Timber.tag(TAG).d("safe browsing disabled for the car")
+        }
     }
 
     override fun onRenderModeChanged(view: WebView, mode: RenderMode) {
