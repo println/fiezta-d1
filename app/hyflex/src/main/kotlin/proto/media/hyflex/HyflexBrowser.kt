@@ -505,10 +505,15 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val created = webView ?: createView(windowContext, loadInitial = true, onScreen = true)
         contextWrapper?.baseContext = windowContext
         this.container = container
-        addTo(container, created)
-        gearhead?.onAttachedToScreen(created, container, media.playback)
-        surface.apply(created, RenderMode.FOREGROUND)
-        created.requestLayout()
+        val attach = {
+            if (this.container === container && webView === created) {
+                addTo(container, created)
+                gearhead?.onAttachedToScreen(created, container, media.playback)
+                surface.apply(created, RenderMode.FOREGROUND)
+                created.requestLayout()
+            }
+        }
+        gearhead?.beforeAttachToScreen(created, container, attach) ?: attach()
     }
 
     internal fun isAttachedTo(view: ViewGroup): Boolean = container === view

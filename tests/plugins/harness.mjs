@@ -24,8 +24,9 @@ function installLayout(window) {
   };
 }
 
-function installResizeObserver(window) {
+function installLayoutApis(window) {
   window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  window.requestAnimationFrame = (callback) => { callback(); return 0; };
 }
 
 // jsdom does not implement innerText. This approximation puts a line break between
@@ -63,7 +64,7 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
   const { window } = dom;
   installLayout(window);
   installInnerText(window);
-  installResizeObserver(window);
+  installLayoutApis(window);
   installMediaSession(window);
 
   const readings = [];

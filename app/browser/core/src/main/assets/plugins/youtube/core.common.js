@@ -13,7 +13,7 @@
   ].join(',');
   var OUTSIDE_SEARCH_RESULTS = 'ytd-miniplayer';
   var SAFETY_NET_MILLIS = 2000;
-  var RECOMPUTE_AT_MOST_EVERY_MILLIS = 100;
+  var RECOMPUTE_AT_MOST_EVERY_MILLIS = 250;
 
   function start(layout) {
     if (window.__fieztaYoutubeSpyStarted) { return; }
@@ -30,6 +30,7 @@
     var recomputedAt = 0;
     var observedPlayer = null;
     var knownNavigation = null;
+    var visibilityFrame = 0;
     var layoutObserver = new ResizeObserver(observeVisibilityGuarded);
 
     function emit(name, detail, elements, options) {
@@ -59,6 +60,14 @@
 
     function observeVisibilityGuarded() {
       guarded(observeVisibility);
+    }
+
+    function observeVisibilityNextFrame() {
+      if (visibilityFrame) { return; }
+      visibilityFrame = window.requestAnimationFrame(function() {
+        visibilityFrame = 0;
+        observeVisibilityGuarded();
+      });
     }
 
     function pageKind() {
@@ -364,8 +373,8 @@
         emit('userInteracted', { at: Date.now() }, {}, { moment: true });
       }, { capture: true, passive: true });
     });
-    window.addEventListener('scroll', observeVisibilityGuarded, { passive: true });
-    window.addEventListener('resize', observeVisibilityGuarded);
+    window.addEventListener('scroll', observeVisibilityNextFrame, { passive: true });
+    window.addEventListener('resize', observeVisibilityNextFrame);
     layoutObserver.observe(document.documentElement);
     window.setInterval(schedule, SAFETY_NET_MILLIS);
     recompute();

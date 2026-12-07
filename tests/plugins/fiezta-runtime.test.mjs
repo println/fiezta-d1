@@ -224,3 +224,10 @@ test('the legacy fiesta name is the same object as fiezta', () => {
   assert.equal(page.window.fiesta, page.window.fiezta);
   page.close();
 });
+
+test('the periodic tick publishes a reading with no media events', async () => {
+  const { page } = playingPage();
+  await page.waitFor(() => page.readings.length > 0);
+  assert.equal(page.lastReading().hasMedia, true);
+  page.close();
+});

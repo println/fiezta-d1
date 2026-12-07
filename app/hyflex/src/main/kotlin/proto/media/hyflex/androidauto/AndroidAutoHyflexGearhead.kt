@@ -1,17 +1,21 @@
 package proto.media.hyflex.androidauto
 
-import proto.media.hyflex.api.HyflexGearhead
-import proto.media.hyflex.VideoWebView
-import proto.media.hyflex.api.ScreenTransitionAction
-import proto.media.hyflex.api.PlaybackSnapshot
-import proto.media.hyflex.api.ObservedCommand
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.DisplayMetrics
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import proto.media.hyflex.VideoWebView
+import proto.media.hyflex.api.HyflexGearhead
+import proto.media.hyflex.api.ObservedCommand
+import proto.media.hyflex.api.PlaybackSnapshot
+import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.errorpage.ErrorPageStyle
 import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.rendering.RenderMode
@@ -54,6 +58,10 @@ internal class AndroidAutoHyflexGearhead(
         settings.setSupportZoom(false)
         settings.builtInZoomControls = false
         settings.loadWithOverviewMode = true
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
+            WebSettingsCompat.setSafeBrowsingEnabled(settings, false)
+            Timber.tag(TAG).d("safe browsing disabled for the car")
+        }
     }
 
     override fun onRenderModeChanged(view: WebView, mode: RenderMode) {
@@ -66,10 +74,17 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun hostWithoutScreen(view: WebView): Context? = perform(CarHostEvent.LEFT_WITHOUT_SCREEN, view)
 
+    override fun beforeAttachToScreen(view: WebView, container: ViewGroup, attach: () -> Unit) {
+        screenSpec = carScreenOf(container)
+        val window = backgroundWindow
+        if (state != CarHostState.IN_BACKGROUND_WINDOW || window == null || window.spec == screenSpec) return attach()
+        handler.removeCallbacks(shrinkBackgroundWindow)
+        window.resize(screenSpec)
+        attachOnceRelaidOut(view, attach)
+    }
+
     override fun onAttachedToScreen(view: WebView, container: ViewGroup, playback: PlaybackSnapshot) {
         val cameFromBackgroundWindow = state == CarHostState.IN_BACKGROUND_WINDOW
-        val metrics = container.resources.displayMetrics
-        screenSpec = DisplaySpec(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
         backgroundWindow().resize(screenSpec)
         perform(CarHostEvent.ATTACHED_TO_SCREEN, view)
         if (cameFromBackgroundWindow) {
@@ -97,6 +112,33 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun onDpadCenterOrTap(view: WebView) {
         view.showCarKeyboardIfInput()
+    }
+
+    private fun carScreenOf(container: ViewGroup): DisplaySpec {
+        val display = container.display ?: return screenSpec.also { Timber.tag(TAG).d("car screen kept at ${it.width}x${it.height}") }
+        val metrics = DisplayMetrics().also(display::getRealMetrics)
+        Timber.tag(TAG).d("car screen ${metrics.widthPixels}x${metrics.heightPixels}")
+        return DisplaySpec(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+    }
+
+    // The WebView must reach the car already laid out at the car size: moved while still at the
+    // shrunk size, Chromium keeps drawing the old frame size.
+    private fun attachOnceRelaidOut(view: WebView, attach: () -> Unit) {
+        var done = false
+        lateinit var listener: View.OnLayoutChangeListener
+        val finish = Runnable {
+            if (done) return@Runnable
+            done = true
+            view.removeOnLayoutChangeListener(listener)
+            Timber.tag(TAG).d("attaching at ${view.width}x${view.height}")
+            attach()
+        }
+        listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            handler.removeCallbacks(finish)
+            handler.post(finish)
+        }
+        view.addOnLayoutChangeListener(listener)
+        handler.postDelayed(finish, RELAYOUT_TIMEOUT_MILLIS)
     }
 
     private fun perform(event: CarHostEvent, view: WebView): Context? {
@@ -145,5 +187,6 @@ internal class AndroidAutoHyflexGearhead(
     private companion object {
         const val TAG = "HyflexGearhead"
         const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+        const val RELAYOUT_TIMEOUT_MILLIS = 500L
     }
 }

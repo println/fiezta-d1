@@ -185,10 +185,14 @@
     window.fieztaqueue.onQueue(json);
   }
 
-  window.setInterval(publishReading, 1000);
-  window.setInterval(publishQueue, 1000);
-
   var lastTimeupdateAt = 0;
+
+  function tick() {
+    if (Date.now() - lastTimeupdateAt >= 1000) { publishReading(); }
+    publishQueue();
+  }
+
+  window.setInterval(tick, 1000);
 
   function onMediaEvent(e) {
     if (!(e.target instanceof HTMLMediaElement)) { return; }
