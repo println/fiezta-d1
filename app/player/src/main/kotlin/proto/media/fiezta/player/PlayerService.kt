@@ -176,6 +176,7 @@ class PlayerService : MediaBrowserServiceCompat() {
     }
 
     private val hookedKeys = mutableSetOf<HookedKey>()
+    private val skipKeyGesture = SkipKeyGesture()
 
     private fun hooksHandle(event: KeyEvent): Boolean {
         Timber.tag(TAG).d("Key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
@@ -205,7 +206,29 @@ class PlayerService : MediaBrowserServiceCompat() {
     private inner class KeyCallback : MediaSessionCompat.Callback() {
         override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
             val event = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
-            return hooksHandle(event) || super.onMediaButtonEvent(mediaButtonEvent)
+            return hooksHandle(event) || handleSkipKey(event) || super.onMediaButtonEvent(mediaButtonEvent)
+        }
+
+        private fun handleSkipKey(event: KeyEvent): Boolean {
+            val forward = when (event.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_NEXT -> true
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> false
+                else -> return false
+            }
+            val command = when (event.action) {
+                KeyEvent.ACTION_DOWN -> skipKeyGesture.onDown(forward, repeated = event.repeatCount > 0)
+                KeyEvent.ACTION_UP -> skipKeyGesture.onUp(forward)
+                else -> null
+            }
+            Timber.tag(TAG).d("Skip key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} -> $command")
+            when (command) {
+                SkipKeyGesture.Command.SKIP_TO_NEXT -> onSkipToNext()
+                SkipKeyGesture.Command.SKIP_TO_PREVIOUS -> onSkipToPrevious()
+                SkipKeyGesture.Command.FAST_FORWARD -> onFastForward()
+                SkipKeyGesture.Command.REWIND -> onRewind()
+                null -> Unit
+            }
+            return true
         }
 
         override fun onPlay() = command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay() }

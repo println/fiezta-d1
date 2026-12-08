@@ -89,5 +89,23 @@ touched and nothing starts when I open it: it does not show up in the player.
 
 **There, and it does what I want.**
 
+## PL-8 — The steering wheel buttons with another screen in front
+
+**Tags:** `player` `media-server`
+
+> **As a** driver
+> **I want** the next and previous buttons on the steering wheel to work the same with the map
+> in front
+> **So that** I can move inside a song without opening Fiezta.
+
+> **Given** something is playing and another screen, like the map, is in front of Fiezta
+> **When** I press and release next (or previous)
+> **Then** it goes to the next (or previous) item.
+
+> **Given** the same
+> **When** I hold next (or previous)
+> **Then** the media moves 10 seconds forward (or back), once per hold, and stays on the same
+> item.
+
 How the player, the WebView and the media server fit together is in
 [the media server](02-media-server.md).

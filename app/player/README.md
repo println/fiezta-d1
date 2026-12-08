@@ -37,7 +37,9 @@ playing go through the app's Daybreak client (`PlayerMediaClient`).
   only go to the command listeners.
 - The same key can arrive twice (as a media button and through a callback): the last 32 keys are
   remembered by code, action and times, and a repeat is dropped.
-- A key nobody takes is dropped: the card shows only what was published.
+- Next and previous keys nobody takes become a command: a tap is `onSkipToNext`/`onSkipToPrevious`
+  on release, a hold is `onFastForward`/`onRewind` once, on the first repeat (`SkipKeyGesture`).
+- Any other key nobody takes goes to `MediaSessionCompat`'s default handling.
 
 ## What it shows
 
