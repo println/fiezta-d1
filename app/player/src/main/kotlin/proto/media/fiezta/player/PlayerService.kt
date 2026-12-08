@@ -325,8 +325,9 @@ class PlayerService : MediaBrowserServiceCompat() {
 
         fun publishLibrary(published: PlayerLibrary) {
             main.post {
-                if (published == library) return@post
-                library = published
+                val shown = published.copy(history = PlayerHistory.shown(published.history))
+                if (shown == library) return@post
+                library = shown
                 instance?.run {
                     listOf(TAB_HOME, TAB_PLAYLIST, TAB_HISTORY).forEach(::notifyChildrenChanged)
                     show(nowPlaying)

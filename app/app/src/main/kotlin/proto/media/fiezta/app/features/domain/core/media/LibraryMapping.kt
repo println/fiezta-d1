@@ -9,7 +9,6 @@ import proto.media.fiezta.player.PlayerLibrary
 
 object LibraryMapping {
 
-    const val RECENT_ITEMS = 20
     private const val NOW_PLAYING_ID = "now"
     private const val QUEUE_PREFIX = "queue:"
     private const val HISTORY_PREFIX = "history:"
@@ -23,7 +22,7 @@ object LibraryMapping {
     fun toLibrary(state: MediaStateDto) = PlayerLibrary(
         home = listOfNotNull(nowPlayingItem(state)),
         playlist = if (state.queue.shape == QueueShape.LIST) state.queue.entries.map(::queueItem) else emptyList(),
-        history = recent(state.history)
+        history = historyItems(state.history)
     )
 
     fun pickOf(id: String): Pick? = when {
@@ -42,8 +41,8 @@ object LibraryMapping {
     private fun queueItem(entry: QueueEntryDto) =
         LibraryItem(QUEUE_PREFIX + entry.id, entry.title, entry.subtitle, entry.iconUrl)
 
-    private fun recent(history: List<HistoryEntryDto>) =
-        history.distinctBy { it.uri }.take(RECENT_ITEMS).map {
+    private fun historyItems(history: List<HistoryEntryDto>) =
+        history.map {
             LibraryItem(HISTORY_PREFIX + it.uri, it.track.title, it.track.artist, it.track.artworkUrl)
         }
 }

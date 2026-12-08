@@ -20,12 +20,12 @@ class LibraryMappingTest {
         MediaQueueDto("q", listOf(QueueEntryDto(7, "Seven", "sub", "icon")), cursor = 0, shape = shape)
 
     @Test
-    fun `history shows each uri once, newest play first, and only the recent ones`() {
+    fun `the whole history goes to the player in order, repeats included`() {
         val history = listOf(entry("b"), entry("a"), entry("b")) + (1..30).map { entry("u$it") }
-        val shown = LibraryMapping.toLibrary(MediaStateDto.EMPTY.copy(history = history)).history
+        val passed = LibraryMapping.toLibrary(MediaStateDto.EMPTY.copy(history = history)).history
 
-        assertEquals(LibraryMapping.RECENT_ITEMS, shown.size)
-        assertEquals(listOf("Song b", "Song a"), shown.take(2).map { it.title })
+        assertEquals(history.size, passed.size)
+        assertEquals(listOf("Song b", "Song a", "Song b"), passed.take(3).map { it.title })
     }
 
     @Test
