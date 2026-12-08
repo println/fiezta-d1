@@ -44,6 +44,27 @@ object SettingsStorage {
         else SiteDataStore.remove(context, domain, SiteKey.AUTO_FULLSCREEN)
     }
 
+    fun isNativeFullscreenForHost(context: Context, host: String?): Boolean {
+        return get(context, SiteKey.FULLSCREEN_NATIVE, host) ?: false
+    }
+
+    fun setNativeFullscreen(context: Context, host: String?, native: Boolean) {
+        val domain = domainKey(host) ?: return
+        if (native) SiteDataStore.putBoolean(context, domain, SiteKey.FULLSCREEN_NATIVE, true)
+        else SiteDataStore.remove(context, domain, SiteKey.FULLSCREEN_NATIVE)
+    }
+
+    fun coverPosition(context: Context, host: String?): Int {
+        val domain = domainKey(host) ?: return 0
+        return SiteDataStore.getInt(context, domain, SiteKey.COVER_POSITION) ?: 0
+    }
+
+    fun setCoverPosition(context: Context, host: String?, position: Int) {
+        val domain = domainKey(host) ?: return
+        if (position == 0) SiteDataStore.remove(context, domain, SiteKey.COVER_POSITION)
+        else SiteDataStore.putInt(context, domain, SiteKey.COVER_POSITION, position)
+    }
+
     fun microphonePermission(context: Context, host: String?): SitePermission =
         when (get(context, SiteKey.MICROPHONE, host)) {
             true -> SitePermission.ALLOWED

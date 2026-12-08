@@ -58,7 +58,8 @@ você entra logado continua sabendo quem você é.
 Roda do Android 6 ao 16.
 
 ### 🖥️ Tela cheia automática
-O vídeo ocupa a tela do carro sozinho.
+O vídeo ocupa a tela do carro sozinho, pelo player do site ou pelo nativo, escolhido por site. No
+Cover, as setas sobem e descem a imagem para mostrar a parte cortada.
 
 ### 📲 Abre no celular
 Um link que precisa de outro app, como uma ligação, um mapa ou o Spotify, pergunta antes e vai para o

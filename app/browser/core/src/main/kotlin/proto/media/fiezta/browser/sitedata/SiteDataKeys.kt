@@ -4,6 +4,8 @@ enum class SiteKey(val entryName: String) {
     AD_BLOCK("pref.adblock"),
     DESKTOP("pref.desktop"),
     AUTO_FULLSCREEN("pref.autofullscreen"),
+    FULLSCREEN_NATIVE("pref.fullscreen.native"),
+    COVER_POSITION("pref.cover.position"),
     MICROPHONE("pref.microphone"),
     COLOR("learned.color")
 }

@@ -4,6 +4,7 @@ import proto.media.fiezta.browser.car.dialog.ui.CarDialog
 import proto.media.fiezta.browser.car.events.CarEvent
 import proto.media.fiezta.browser.car.events.CarEventHandler
 import proto.media.fiezta.browser.car.events.carEvents
+import proto.media.fiezta.browser.car.events.nativeFullscreenByDefault
 import proto.media.fiezta.browser.car.events.onCarShortcut
 import proto.media.fiezta.browser.car.gestures.WheelKeyHandler
 import proto.media.fiezta.browser.car.phonelink.PhoneLinkNotification
@@ -365,6 +366,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         homeButton.setOnClickListener { browser.navigation.open(BrowserSettings.getHomeUrl(context!!)) }
         fullscreenControls = FullscreenControls(view.findViewById(R.id.fullscreen_corner_controls), fullscreenControlsHost)
         fieztaBrowser.onCarShortcut = { event -> if (event == CarEvent.SHORTCUT1) quickMenu.open() else openVoiceCommand() }
+        fieztaBrowser.nativeFullscreenByDefault = { SettingsStorage.isNativeFullscreenForHost(context!!, currentHost()) }
         quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), events) { item -> item.command?.let(::runCommand) }
         keyHandlers.add(wheelGestures)
         keyHandlers.add(quickMenu)
@@ -539,6 +541,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
                 if (fullscreen) {
                     applySelectedAspectRatio()
                     fullscreenControls.setAutoFullscreenChecked(isAutoFullscreenOnHere())
+                    fullscreenControls.setNativeFullscreen(SettingsStorage.isNativeFullscreenForHost(context!!, currentHost()))
+                    fullscreenControls.setCoverPosition(SettingsStorage.coverPosition(context!!, currentHost()))
                     if (autoFullscreenRequested) showCarToast(toolbar, getString(R.string.car_fullscreen_auto_entered))
                     autoFullscreenFailures = AutoFullscreenFailures()
                 } else {
@@ -1018,6 +1022,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     private fun onFullscreenVideoTouch(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
             swallowingVideoTouch = !fullscreenControls.isInPlace
+            fullscreenControls.closeOptions()
             keepFullscreenControlsVisible()
         }
         return swallowingVideoTouch
@@ -1321,6 +1326,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     override fun onDestroyView() {
         fieztaBrowser.onCarShortcut = {}
+        fieztaBrowser.nativeFullscreenByDefault = { false }
         view?.viewTreeObserver?.removeOnWindowFocusChangeListener(runPendingCommandOnFocus)
         stopVoiceInput(resumeVideo = false)
         voiceButton = null
@@ -1378,6 +1384,13 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
 
     private fun applySelectedAspectRatio() {
         currentAspectRatio?.let { browser.page.setAspectRatio(it.name.lowercase(Locale.getDefault())) }
+        applyCoverPosition()
+    }
+
+    private fun applyCoverPosition() {
+        val position = if (currentAspectRatio == AspectRatio.COVER) SettingsStorage.coverPosition(context!!, currentHost()) else 0
+        Timber.tag(TAG).d("media position $position for $currentAspectRatio")
+        browser.page.setMediaPosition(position)
     }
 
     override fun onShowKeyboardFromJS(oldText: String) = pageKeyboard.show(oldText)
@@ -1474,6 +1487,11 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         override fun onExit() = events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
         override fun onAutoFullscreenChanged(enabled: Boolean) = SettingsStorage.setAutoFullscreenEnabled(context!!, currentHost(), enabled)
         override fun onAspectRatioSelected(aspectRatio: AspectRatio) = setAspectRatio(aspectRatio)
+        override fun onFullscreenModeChanged(native: Boolean) = SettingsStorage.setNativeFullscreen(context!!, currentHost(), native)
+        override fun onCoverPositionChanged(position: Int) {
+            SettingsStorage.setCoverPosition(context!!, currentHost(), position)
+            applyCoverPosition()
+        }
         override fun onInteraction() = showAndHideToolbarAnimation()
         override fun onDragStarted() {
             toolbar.removeCallbacks(toolbarHideRunnable)
@@ -1493,6 +1511,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         currentAspectRatio = aspectRatio
         fullscreenControls.check(aspectRatio)
         browser.page.setAspectRatio(aspectRatio.name.lowercase(Locale.getDefault()))
+        applyCoverPosition()
         sharedPrefs.edit().putInt(ASPECT_RATIO_KEY, aspectRatio.ordinal).apply()
     }
 

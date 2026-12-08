@@ -93,6 +93,10 @@
         <item>expandir</item>
     </string-array>
     <string name="car_fullscreen_exit">Sair</string>
+    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_native">Nativo</string>
+    <string name="car_fullscreen_cover_up">Subir a imagem</string>
+    <string name="car_fullscreen_cover_down">Descer a imagem</string>
     <string name="car_settings_fullscreen_unavailable">Nenhum vídeo em reprodução</string>
     <string name="car_settings_fullscreen_off">Tela cheia desativada</string>
     <string name="car_settings_toolbar_position">Barra: %1$s</string>

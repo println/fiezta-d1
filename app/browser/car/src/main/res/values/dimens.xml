@@ -26,5 +26,7 @@
     <dimen name="car_menu_bubble_icon_padding">18dp</dimen>
     <dimen name="car_favorites_bar_width">56dp</dimen>
     <dimen name="car_fullscreen_menu_margin">12dp</dimen>
+    <dimen name="car_fullscreen_strip_gap">4dp</dimen>
+    <dimen name="car_fullscreen_arrow_padding">16dp</dimen>
     <dimen name="car_progress_bar_inset">-7dp</dimen>
 </resources>

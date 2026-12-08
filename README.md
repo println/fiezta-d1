@@ -59,7 +59,8 @@ tracking domains are blocked by default, per site. Sites you sign into still kno
 Runs on Android 6 to 16.
 
 ### 🖥️ Automatic full screen
-The video takes the whole car screen on its own.
+The video takes the whole car screen on its own, through the site's player or the native one, chosen
+per site. In Cover, the arrows move the picture up and down to show the cropped part.
 
 ### 📲 Opens on your phone
 A link that needs another app, like a call, a map or Spotify, asks first and sends it to your phone, where a tap on the notification opens it.

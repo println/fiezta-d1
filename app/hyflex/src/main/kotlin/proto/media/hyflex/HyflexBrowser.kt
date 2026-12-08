@@ -462,6 +462,10 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             webView?.setMediaAspectRatio(mode)
         }
 
+        fun setMediaPosition(position: Int) {
+            webView?.setMediaPosition(position)
+        }
+
         // Chromium only honours requestFullscreen() inside a transient user activation, and a tap
         // on a native View never reaches the page. A key event dispatched into the WebView is an
         // activation triggering event, unlike a synthesized touch, and activates no link. Removing

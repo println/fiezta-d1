@@ -342,6 +342,10 @@
       var media = electMedia();
       if (media) { media.style.objectFit = mode; }
     },
+    setObjectPosition: function(position) {
+      var media = electMedia();
+      if (media) { media.style.objectPosition = position; }
+    },
     requestFullScreen: function() {
       var target = fullScreenTarget();
       var request = target && (target.requestFullscreen || target.webkitRequestFullscreen);

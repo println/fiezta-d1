@@ -8,6 +8,7 @@ import timber.log.Timber
 class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler {
 
     var onShortcut: (CarEvent) -> Unit = {}
+    var nativeFullscreenByDefault: () -> Boolean = { false }
 
     private val media get() = browser.hyflex.media
     private val page get() = browser.hyflex.page
@@ -23,10 +24,22 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
             CarEvent.MEDIA_SEEK_FORWARD -> toPlugin(PluginEvent.MEDIA_SEEK_FORWARD) { media.seekBy(SEEK_STEP_SECONDS) }
             CarEvent.MEDIA_SEEK_BACKWARD -> toPlugin(PluginEvent.MEDIA_SEEK_BACKWARD) { media.seekBy(-SEEK_STEP_SECONDS) }
             CarEvent.MEDIA_PLAY_PAUSE -> toPlugin(PluginEvent.MEDIA_PLAY_PAUSE) { if (browser.isPlaying) media.pause() else media.play() }
-            CarEvent.MEDIA_TOGGLE_FULLSCREEN -> toActivatedPlugin(PluginEvent.MEDIA_TOGGLE_FULLSCREEN) { if (page.isVideoFullscreen()) page.exitFullScreen() else page.requestFullScreen() }
-            CarEvent.MEDIA_ENTER_FULLSCREEN -> toActivatedPlugin(PluginEvent.MEDIA_ENTER_FULLSCREEN) { if (!page.isVideoFullscreen()) page.requestFullScreen() }
+            CarEvent.MEDIA_TOGGLE_FULLSCREEN -> if (page.isVideoFullscreen()) toPlugin(PluginEvent.MEDIA_EXIT_FULLSCREEN) { page.exitFullScreen() } else enterFullscreen(native = false)
+            CarEvent.MEDIA_ENTER_FULLSCREEN -> enterFullscreen(native = false)
+            CarEvent.MEDIA_ENTER_FULLSCREEN_NATIVE -> enterFullscreen(native = true)
             CarEvent.MEDIA_EXIT_FULLSCREEN -> toPlugin(PluginEvent.MEDIA_EXIT_FULLSCREEN) { if (page.isVideoFullscreen()) page.exitFullScreen() }
         }
+    }
+
+    private fun enterFullscreen(native: Boolean) {
+        val byDefault = nativeFullscreenByDefault()
+        Timber.tag(TAG).d("enter fullscreen native=$native default=$byDefault, already=${page.isVideoFullscreen()}")
+        if (native || byDefault) requestNativeFullscreen()
+        else toActivatedPlugin(PluginEvent.MEDIA_ENTER_FULLSCREEN) { requestNativeFullscreen() }
+    }
+
+    private fun requestNativeFullscreen() {
+        if (!page.isVideoFullscreen()) page.requestFullScreen()
     }
 
     private inline fun toActivatedPlugin(event: PluginEvent, fallback: () -> Unit) {

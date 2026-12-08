@@ -20,6 +20,12 @@ private val FieztaBrowser.channel: CarEventChannel
 val FieztaBrowser.carEvents: CarEventBus
     get() = channel.bus
 
+var FieztaBrowser.nativeFullscreenByDefault: () -> Boolean
+    get() = channel.handler.nativeFullscreenByDefault
+    set(value) {
+        channel.handler.nativeFullscreenByDefault = value
+    }
+
 var FieztaBrowser.onCarShortcut: (CarEvent) -> Unit
     get() = channel.handler.onShortcut
     set(value) {

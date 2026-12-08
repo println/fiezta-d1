@@ -15,3 +15,5 @@ internal fun WebView.sendKeyboardEnter() = callPage("sendEnter")
 internal fun WebView.scrollActiveElementIntoView() = callPage("scrollActiveElementIntoView")
 
 internal fun WebView.setMediaAspectRatio(mode: String) = callPage("setAspectRatio", mode)
+
+internal fun WebView.setMediaPosition(position: Int) = callPage("setObjectPosition", MediaPosition.toObjectPosition(position))

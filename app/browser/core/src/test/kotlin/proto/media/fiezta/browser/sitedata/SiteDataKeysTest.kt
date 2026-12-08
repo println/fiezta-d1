@@ -11,6 +11,8 @@ class SiteDataKeysTest {
     @Test
     fun `the site comes first, then the category and the name`() {
         assertEquals("youtube.com/pref.autofullscreen", SiteDataKeys.of("youtube.com", SiteKey.AUTO_FULLSCREEN))
+        assertEquals("youtube.com/pref.fullscreen.native", SiteDataKeys.of("youtube.com", SiteKey.FULLSCREEN_NATIVE))
+        assertEquals("youtube.com/pref.cover.position", SiteDataKeys.of("youtube.com", SiteKey.COVER_POSITION))
         assertEquals("youtube.com/learned.color", SiteDataKeys.of("youtube.com", SiteKey.COLOR))
     }
 
