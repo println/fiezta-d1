@@ -128,7 +128,10 @@ class MediaSession internal constructor(
     }
 
     private fun worthEventing(previous: MediaStateDto, next: MediaStateDto): Boolean =
-        previous.withoutPosition() != next.withoutPosition()
+        previous.withoutPosition() != next.withoutPosition() || next.movedWhileStill(previous)
+
+    private fun MediaStateDto.movedWhileStill(previous: MediaStateDto) =
+        playback != MediaStateDto.Playback.PLAYING && progress.positionMillis != previous.progress.positionMillis
 
     private fun MediaStateDto.withoutPosition() =
         copy(progress = progress.copy(positionMillis = 0L, updatedAtMillis = 0L))

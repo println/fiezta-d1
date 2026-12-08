@@ -13,11 +13,21 @@ class StoppedTest {
     private val renderer = FakeRenderer()
     private val server = MediaServer(clock::read, clock::scheduleAt)
     private val session = server.register(renderer)
-    private val handle = server.connect(RecordingClient())
+    private val client = RecordingClient()
+    private val handle = server.connect(client)
 
     init {
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
         session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk")))
+    }
+
+    @Test
+    fun `the client hears the position going back to the start after a stop`() {
+        session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk", positionSeconds = 117.0)))
+        handle.stop()
+        session.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk", positionSeconds = 0.0, playing = false)))
+
+        assertEquals(0L, client.last.progress.positionMillis)
     }
 
     @Test
