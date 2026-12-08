@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Vain yksi laajennus voi vastata auton puhekomentoihin.</string>
     <string name="plugins_origin_default">Sisäänrakennettu</string>
     <string name="plugins_requires_ad_block">vaatii mainosten eston</string>
-    <string name="settings_topic_car_youtube_title">Auto — YouTube</string>
     <string name="plugins_review_title">Tarkista laajennus</string>
     <string name="plugins_review_install">Asenna</string>
     <string name="plugins_active_switch">Käytössä</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Puhelin</string>
     <string name="plugins_active_section">Käytössä, tärkeysjärjestyksessä</string>
     <string name="plugins_restore_defaults_message">Palautetaanko sisäänrakennetut laajennukset?</string>
-    <string name="settings_resume_on_focus_title">Jatka videota automaattisesti</string>
-    <string name="settings_resume_on_focus_summary">Jatkaa toistoa sen jälkeen, kun peruutuskamera tai toinen sovellus on ottanut näytön haltuunsa. Jatkaa vain, jos sovellus itse keskeytti toiston.</string>
     <string name="settings_home_url_title">Etusivu</string>
     <string name="settings_home_url_summary">Osoite, jonka etusivupainike avaa</string>
-    <string name="settings_restore_last_url_title">Jatka siitä, mihin jäit</string>
-    <string name="settings_restore_last_url_summary">Koskee vain auton näyttöä: palaa viimeiselle sivulle etusivun sijaan. Puhelimessa aloitusnäyttö alkaa aina tyhjänä.</string>
     <string name="settings_protected_content_title">Salli suojattu sisältö (DRM)</string>
     <string name="settings_protected_content_summary">Tarvitaan suoratoistopalveluille. Ei välttämättä toimi heijastetulla näytöllä.</string>
     <string name="settings_car_disable_notifications_title">Poista ilmoitukset käytöstä</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">WebView-tunnistus, suojattu sisältö, uudet versiot</string>
     <string name="settings_topic_privacy_summary">Evästeet, mainokset ja seuranta, hakuehdotukset, sivustojen tiedot</string>
     <string name="settings_topic_car_general_summary">Etusivu, ilmoitukset, zoomaus, turvallisuusvaroitus, työkalupalkki</string>
-    <string name="settings_topic_car_youtube_summary">Viimeisin sivu, videon jatkaminen, vieritys soittimeen</string>
     <string name="settings_car_realtime_category_title">Reaaliaikaiset asetukset</string>
     <string name="settings_car_toolbar_auto_hide_summary">Piilottaa palkin, kunnes kosketat kyseistä näytön reunaa</string>
     <string name="settings_topic_plugins_title">Laajennukset</string>

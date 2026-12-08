@@ -60,7 +60,6 @@
     <string name="voice_listener_summary">มีเพียงปลั๊กอินเดียวที่ตอบสนองคำสั่งเสียงจากรถได้</string>
     <string name="plugins_origin_default">มีมาให้</string>
     <string name="plugins_requires_ad_block">ต้องเปิดการบล็อกโฆษณา</string>
-    <string name="settings_topic_car_youtube_title">รถ — YouTube</string>
     <string name="plugins_review_title">ตรวจสอบปลั๊กอิน</string>
     <string name="plugins_review_install">ติดตั้ง</string>
     <string name="plugins_active_switch">ใช้งานอยู่</string>
@@ -75,12 +74,8 @@
     <string name="page_plugins_phone">โทรศัพท์</string>
     <string name="plugins_active_section">ใช้งานอยู่ เรียงตามลำดับความสำคัญ</string>
     <string name="plugins_restore_defaults_message">คืนค่าปลั๊กอินที่มีมาให้ไหม</string>
-    <string name="settings_resume_on_focus_title">เล่นวิดีโอต่อโดยอัตโนมัติ</string>
-    <string name="settings_resume_on_focus_summary">เล่นต่อหลังจากกล้องมองหลังหรือแอปอื่นเข้าใช้หน้าจอ จะเล่นต่อเฉพาะเมื่อแอปเป็นผู้หยุดชั่วคราวเอง</string>
     <string name="settings_home_url_title">หน้าแรก</string>
     <string name="settings_home_url_summary">ที่อยู่ที่เปิดโดยปุ่มหน้าแรก</string>
-    <string name="settings_restore_last_url_title">ดำเนินต่อจากจุดที่ค้างไว้</string>
-    <string name="settings_restore_last_url_summary">ใช้กับหน้าจอรถเท่านั้น: กลับไปยังหน้าล่าสุดแทนหน้าแรก บนโทรศัพท์หน้าจอเริ่มต้นจะว่างเปล่าเสมอ</string>
     <string name="settings_protected_content_title">อนุญาตเนื้อหาที่มีการป้องกัน (DRM)</string>
     <string name="settings_protected_content_summary">จำเป็นสำหรับบริการสตรีมมิง อาจไม่ทำงานบนหน้าจอที่ฉายภาพ</string>
     <string name="settings_car_disable_notifications_title">ปิดการแจ้งเตือน</string>
@@ -91,7 +86,6 @@
     <string name="settings_topic_general_summary">การระบุตัวตนของ WebView เนื้อหาที่มีการป้องกัน เวอร์ชันใหม่</string>
     <string name="settings_topic_privacy_summary">คุกกี้ โฆษณาและตัวติดตาม คำแนะนำการค้นหา ข้อมูลเว็บไซต์</string>
     <string name="settings_topic_car_general_summary">หน้าแรก การแจ้งเตือน การซูม คำเตือนด้านความปลอดภัย แถบเครื่องมือ</string>
-    <string name="settings_topic_car_youtube_summary">หน้าล่าสุด การเล่นวิดีโอต่อ การเลื่อนไปยังตัวเล่น</string>
     <string name="settings_car_realtime_category_title">ตัวเลือกแบบเรียลไทม์</string>
     <string name="settings_car_toolbar_auto_hide_summary">ซ่อนแถบไว้จนกว่าคุณจะแตะขอบหน้าจอด้านนั้น</string>
     <string name="settings_topic_plugins_title">ปลั๊กอิน</string>

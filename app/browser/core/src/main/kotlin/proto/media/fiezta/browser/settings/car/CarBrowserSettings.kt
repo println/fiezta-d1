@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 
 object CarBrowserSettings {
 
-    const val KEY_RESUME_ON_FOCUS = "pref_resume_on_focus"
     const val KEY_SAFETY_WARNING = "pref_safety_warning"
     const val KEY_ZOOM = "pref_zoom"
     const val KEY_CAR_TOOLBAR_POSITION = "pref_car_toolbar_position"
@@ -110,6 +109,4 @@ object CarBrowserSettings {
     }
 
     fun isSafetyWarningEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SAFETY_WARNING, false)
-
-    fun isResumeOnFocus(context: Context): Boolean = prefs(context).getBoolean(KEY_RESUME_ON_FOCUS, true)
 }

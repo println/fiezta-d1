@@ -60,7 +60,6 @@
     <string name="voice_listener_summary">只有一个插件能响应车机的语音指令。</string>
     <string name="plugins_origin_default">内置</string>
     <string name="plugins_requires_ad_block">需要开启广告拦截</string>
-    <string name="settings_topic_car_youtube_title">车机 — YouTube</string>
     <string name="plugins_review_title">查看插件</string>
     <string name="plugins_review_install">安装</string>
     <string name="plugins_active_switch">启用</string>
@@ -75,12 +74,8 @@
     <string name="page_plugins_phone">手机</string>
     <string name="plugins_active_section">已启用，按优先级排列</string>
     <string name="plugins_restore_defaults_message">要恢复内置插件吗？</string>
-    <string name="settings_resume_on_focus_title">自动继续播放视频</string>
-    <string name="settings_resume_on_focus_summary">在倒车影像或其他应用占用屏幕后继续播放。仅当是应用本身暂停时才会继续。</string>
     <string name="settings_home_url_title">主页</string>
     <string name="settings_home_url_summary">主页按钮打开的网址</string>
-    <string name="settings_restore_last_url_title">从上次中断处继续</string>
-    <string name="settings_restore_last_url_summary">仅适用于车机屏幕：返回最后一个页面而不是主页。在手机上，起始界面始终为空白。</string>
     <string name="settings_protected_content_title">允许受保护的内容（DRM）</string>
     <string name="settings_protected_content_summary">流媒体服务所需。在投屏画面上可能无法正常工作。</string>
     <string name="settings_car_disable_notifications_title">关闭通知</string>
@@ -91,7 +86,6 @@
     <string name="settings_topic_general_summary">WebView 标识、受保护的内容、新版本</string>
     <string name="settings_topic_privacy_summary">Cookie、广告和跟踪器、搜索建议、网站数据</string>
     <string name="settings_topic_car_general_summary">主页、通知、缩放、安全警告、工具栏</string>
-    <string name="settings_topic_car_youtube_summary">最后页面、视频继续播放、滚动到播放器</string>
     <string name="settings_car_realtime_category_title">实时选项</string>
     <string name="settings_car_toolbar_auto_hide_summary">隐藏工具栏，直到您触碰屏幕的该侧边缘</string>
     <string name="settings_topic_plugins_title">插件</string>

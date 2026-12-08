@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Само един плъгин може да отговаря на гласови команди от автомобила.</string>
     <string name="plugins_origin_default">Вграден</string>
     <string name="plugins_requires_ad_block">изисква блокиране на реклами</string>
-    <string name="settings_topic_car_youtube_title">Автомобил — YouTube</string>
     <string name="plugins_review_title">Преглед на плъгина</string>
     <string name="plugins_review_install">Инсталиране</string>
     <string name="plugins_active_switch">Активен</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Телефон</string>
     <string name="plugins_active_section">Активни, по приоритет</string>
     <string name="plugins_restore_defaults_message">Да се възстановят ли вградените плъгини?</string>
-    <string name="settings_resume_on_focus_title">Автоматично възобновяване на видеото</string>
-    <string name="settings_resume_on_focus_summary">Възобновява възпроизвеждането, след като камерата за задно виждане или друго приложение поеме екрана. Възобновява само ако самото приложение го е поставило на пауза.</string>
     <string name="settings_home_url_title">Начална страница</string>
     <string name="settings_home_url_summary">Адресът, който отваря бутонът „Начало“</string>
-    <string name="settings_restore_last_url_title">Продължаване откъдето сте спрели</string>
-    <string name="settings_restore_last_url_summary">Важи само за екрана на автомобила: връща последната страница вместо началната. На телефона началният екран винаги започва празен.</string>
     <string name="settings_protected_content_title">Разрешаване на защитено съдържание (DRM)</string>
     <string name="settings_protected_content_summary">Нужно за стрийминг услугите. Може да не работи на проектирания екран.</string>
     <string name="settings_car_disable_notifications_title">Изключване на известията</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">Идентичност на WebView, защитено съдържание, нови версии</string>
     <string name="settings_topic_privacy_summary">Бисквитки, реклами и тракери, предложения при търсене, данни на сайтовете</string>
     <string name="settings_topic_car_general_summary">Начална страница, известия, мащаб, предупреждение за безопасност, лента с инструменти</string>
-    <string name="settings_topic_car_youtube_summary">Последна страница, възобновяване на видеото, превъртане до плейъра</string>
     <string name="settings_car_realtime_category_title">Опции в реално време</string>
     <string name="settings_car_toolbar_auto_hide_summary">Скрива лентата, докато не докоснете този ръб на екрана</string>
     <string name="settings_topic_plugins_title">Плъгини</string>

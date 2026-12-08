@@ -62,7 +62,6 @@
     <string name="voice_listener_summary">Doar un plugin poate răspunde comenzilor vocale din mașină.</string>
     <string name="plugins_origin_default">Încorporat</string>
     <string name="plugins_requires_ad_block">necesită blocarea reclamelor</string>
-    <string name="settings_topic_car_youtube_title">Mașină — YouTube</string>
     <string name="plugins_review_title">Verifică pluginul</string>
     <string name="plugins_review_install">Instalează</string>
     <string name="plugins_active_switch">Activ</string>
@@ -77,12 +76,8 @@
     <string name="page_plugins_phone">Telefon</string>
     <string name="plugins_active_section">Active, în ordinea priorității</string>
     <string name="plugins_restore_defaults_message">Restaurezi pluginurile încorporate?</string>
-    <string name="settings_resume_on_focus_title">Reia automat clipul video</string>
-    <string name="settings_resume_on_focus_summary">Reia redarea după ce camera de mers înapoi sau altă aplicație preia ecranul. Reia doar dacă aplicația însăși a pus pauză.</string>
     <string name="settings_home_url_title">Pagina de pornire</string>
     <string name="settings_home_url_summary">Adresa deschisă de butonul Acasă</string>
-    <string name="settings_restore_last_url_title">Continuă de unde ai rămas</string>
-    <string name="settings_restore_last_url_summary">Se aplică doar ecranului mașinii: revine la ultima pagină în loc de pagina de pornire. Pe telefon, ecranul de pornire începe întotdeauna gol.</string>
     <string name="settings_protected_content_title">Permite conținutul protejat (DRM)</string>
     <string name="settings_protected_content_summary">Necesar pentru serviciile de streaming. S-ar putea să nu funcționeze pe ecranul proiectat.</string>
     <string name="settings_car_disable_notifications_title">Dezactivează notificările</string>
@@ -93,7 +88,6 @@
     <string name="settings_topic_general_summary">Identitatea WebView, conținut protejat, versiuni noi</string>
     <string name="settings_topic_privacy_summary">Cookie-uri, reclame și urmăritoare, sugestii de căutare, datele site-urilor</string>
     <string name="settings_topic_car_general_summary">Pagina de pornire, notificări, zoom, avertisment de siguranță, bara de instrumente</string>
-    <string name="settings_topic_car_youtube_summary">Ultima pagină, reluarea clipului, derularea la player</string>
     <string name="settings_car_realtime_category_title">Opțiuni în timp real</string>
     <string name="settings_car_toolbar_auto_hide_summary">Ascunde bara până când atingi acea margine a ecranului</string>
     <string name="settings_topic_plugins_title">Pluginuri</string>

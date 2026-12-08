@@ -1287,7 +1287,7 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
     }
 
     fun resumePlayback() {
-        if (webViewBound && CarBrowserSettings.isResumeOnFocus(context!!)) {
+        if (webViewBound) {
             browser.media.resumeIfInterrupted()
         }
         handleVoiceVisibility()

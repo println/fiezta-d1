@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Само еден приклучок може да одговара на гласовни команди од автомобилот.</string>
     <string name="plugins_origin_default">Вграден</string>
     <string name="plugins_requires_ad_block">бара блокирање реклами</string>
-    <string name="settings_topic_car_youtube_title">Автомобил — YouTube</string>
     <string name="plugins_review_title">Прегледај го приклучокот</string>
     <string name="plugins_review_install">Инсталирај</string>
     <string name="plugins_active_switch">Активен</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Телефон</string>
     <string name="plugins_active_section">Активни, по приоритет</string>
     <string name="plugins_restore_defaults_message">Да се вратат вградените приклучоци?</string>
-    <string name="settings_resume_on_focus_title">Автоматски продолжи го видеото</string>
-    <string name="settings_resume_on_focus_summary">Ја продолжува репродукцијата откако камерата за назад или друга апликација ќе го преземе екранот. Продолжува само ако самата апликација ја паузирала.</string>
     <string name="settings_home_url_title">Почетна страница</string>
     <string name="settings_home_url_summary">Адресата што ја отвора копчето „Почетна“</string>
-    <string name="settings_restore_last_url_title">Продолжи каде што застана</string>
-    <string name="settings_restore_last_url_summary">Важи само за екранот на автомобилот: се враќа на последната страница наместо на почетната. На телефонот почетниот екран секогаш почнува празен.</string>
     <string name="settings_protected_content_title">Дозволи заштитена содржина (DRM)</string>
     <string name="settings_protected_content_summary">Потребно за стриминг-услугите. Можно е да не работи на проектираниот екран.</string>
     <string name="settings_car_disable_notifications_title">Исклучи ги известувањата</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">Идентитет на WebView, заштитена содржина, нови верзии</string>
     <string name="settings_topic_privacy_summary">Колачиња, реклами и следачи, предлози при пребарување, податоци од страниците</string>
     <string name="settings_topic_car_general_summary">Почетна страница, известувања, зум, безбедносно предупредување, лента со алатки</string>
-    <string name="settings_topic_car_youtube_summary">Последна страница, продолжување на видеото, движење до плеерот</string>
     <string name="settings_car_realtime_category_title">Опции во реално време</string>
     <string name="settings_car_toolbar_auto_hide_summary">Ја крие лентата додека не го допрете тој раб на екранот</string>
     <string name="settings_topic_plugins_title">Приклучоци</string>

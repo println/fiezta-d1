@@ -63,7 +63,6 @@
     <string name="voice_listener_summary">Отвечать на голосовые команды из автомобиля может только один плагин.</string>
     <string name="plugins_origin_default">Встроенный</string>
     <string name="plugins_requires_ad_block">требуется блокировка рекламы</string>
-    <string name="settings_topic_car_youtube_title">Автомобиль — YouTube</string>
     <string name="plugins_review_title">Проверить плагин</string>
     <string name="plugins_review_install">Установить</string>
     <string name="plugins_active_switch">Активен</string>
@@ -78,12 +77,8 @@
     <string name="page_plugins_phone">Телефон</string>
     <string name="plugins_active_section">Активные, в порядке приоритета</string>
     <string name="plugins_restore_defaults_message">Восстановить встроенные плагины?</string>
-    <string name="settings_resume_on_focus_title">Автоматически возобновлять видео</string>
-    <string name="settings_resume_on_focus_summary">Возобновляет воспроизведение после того, как камера заднего вида или другое приложение заняли экран. Возобновляет только если приложение само поставило на паузу.</string>
     <string name="settings_home_url_title">Домашняя страница</string>
     <string name="settings_home_url_summary">Адрес, который открывает кнопка «Главная»</string>
-    <string name="settings_restore_last_url_title">Продолжить с того же места</string>
-    <string name="settings_restore_last_url_summary">Действует только для экрана автомобиля: возвращает к последней странице вместо домашней. На телефоне главный экран всегда открывается пустым.</string>
     <string name="settings_protected_content_title">Разрешить защищённый контент (DRM)</string>
     <string name="settings_protected_content_summary">Нужно для стриминговых сервисов. Может не работать на проецируемом экране.</string>
     <string name="settings_car_disable_notifications_title">Отключить уведомления</string>
@@ -94,7 +89,6 @@
     <string name="settings_topic_general_summary">Идентификация WebView, защищённый контент, новые версии</string>
     <string name="settings_topic_privacy_summary">Файлы cookie, реклама и трекеры, поисковые подсказки, данные сайтов</string>
     <string name="settings_topic_car_general_summary">Домашняя страница, уведомления, масштаб, предупреждение о безопасности, панель инструментов</string>
-    <string name="settings_topic_car_youtube_summary">Последняя страница, возобновление видео, прокрутка к плееру</string>
     <string name="settings_car_realtime_category_title">Параметры в реальном времени</string>
     <string name="settings_car_toolbar_auto_hide_summary">Скрывает панель, пока вы не коснётесь этого края экрана</string>
     <string name="settings_topic_plugins_title">Плагины</string>

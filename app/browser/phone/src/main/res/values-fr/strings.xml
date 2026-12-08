@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Un seul plugin peut répondre aux commandes vocales de la voiture.</string>
     <string name="plugins_origin_default">Intégré</string>
     <string name="plugins_requires_ad_block">nécessite le blocage des publicités</string>
-    <string name="settings_topic_car_youtube_title">Voiture — YouTube</string>
     <string name="plugins_review_title">Examiner le plugin</string>
     <string name="plugins_review_install">Installer</string>
     <string name="plugins_active_switch">Actif</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Téléphone</string>
     <string name="plugins_active_section">Actifs, par ordre de priorité</string>
     <string name="plugins_restore_defaults_message">Rétablir les plugins intégrés ?</string>
-    <string name="settings_resume_on_focus_title">Reprendre la vidéo automatiquement</string>
-    <string name="settings_resume_on_focus_summary">Reprend la lecture après que la caméra de recul ou une autre application a pris l\'écran. Ne reprend que si l\'application l\'avait elle-même mise en pause.</string>
     <string name="settings_home_url_title">Page d\'accueil</string>
     <string name="settings_home_url_summary">Adresse ouverte par le bouton Accueil</string>
-    <string name="settings_restore_last_url_title">Reprendre où vous en étiez</string>
-    <string name="settings_restore_last_url_summary">Ne concerne que l\'écran de la voiture : revient à la dernière page au lieu de la page d\'accueil. Sur le téléphone, l\'écran d\'accueil démarre toujours vide.</string>
     <string name="settings_protected_content_title">Autoriser le contenu protégé (DRM)</string>
     <string name="settings_protected_content_summary">Nécessaire pour les services de streaming. Peut ne pas fonctionner sur l\'écran projeté.</string>
     <string name="settings_car_disable_notifications_title">Désactiver les notifications</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">Identité du WebView, contenu protégé, nouvelles versions</string>
     <string name="settings_topic_privacy_summary">Cookies, publicités et traqueurs, suggestions de recherche, données des sites</string>
     <string name="settings_topic_car_general_summary">Page d\'accueil, notifications, zoom, avertissement de sécurité, barre d\'outils</string>
-    <string name="settings_topic_car_youtube_summary">Dernière page, reprise de la vidéo, défilement vers le lecteur</string>
     <string name="settings_car_realtime_category_title">Options en temps réel</string>
     <string name="settings_car_toolbar_auto_hide_summary">Masque la barre jusqu\'à ce que vous touchiez ce bord de l\'écran</string>
     <string name="settings_topic_plugins_title">Plugins</string>

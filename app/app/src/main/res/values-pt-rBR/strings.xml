@@ -54,7 +54,7 @@
     <string name="settings_topic_hack_title">Hack</string>
     <string name="settings_topic_hack_summary">Desbloquear no Android Auto</string>
     <string name="settings_topic_about_title">Sobre</string>
-    <string name="settings_topic_about_summary">Sobre o app, projeto, créditos</string>
+    <string name="settings_topic_about_summary">Sobre o app, novas versões, projeto, créditos</string>
 
     <string name="settings_unlock_title">Desbloquear no Android Auto</string>
     <string name="settings_unlock_summary">Exige root (SuperSU ou similar). Só tem efeito depois de reiniciar o celular.</string>

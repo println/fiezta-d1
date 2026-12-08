@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Auto häälkäsklustele saab vastata ainult üks plugin.</string>
     <string name="plugins_origin_default">Sisseehitatud</string>
     <string name="plugins_requires_ad_block">nõuab reklaamiblokeerijat</string>
-    <string name="settings_topic_car_youtube_title">Auto — YouTube</string>
     <string name="plugins_review_title">Vaata plugin üle</string>
     <string name="plugins_review_install">Paigalda</string>
     <string name="plugins_active_switch">Aktiivne</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Telefon</string>
     <string name="plugins_active_section">Aktiivsed, tähtsuse järjekorras</string>
     <string name="plugins_restore_defaults_message">Kas taastada sisseehitatud pluginad?</string>
-    <string name="settings_resume_on_focus_title">Jätka videot automaatselt</string>
-    <string name="settings_resume_on_focus_summary">Jätkab esitust pärast seda, kui tagurduskaamera või mõni muu rakendus on ekraani üle võtnud. Jätkab ainult siis, kui rakendus ise selle peatas.</string>
     <string name="settings_home_url_title">Avaleht</string>
     <string name="settings_home_url_summary">Aadress, mille avab avalehe nupp</string>
-    <string name="settings_restore_last_url_title">Jätka sealt, kus pooleli jäid</string>
-    <string name="settings_restore_last_url_summary">Kehtib ainult auto ekraanile: naaseb avalehe asemel viimasele lehele. Telefonis algab avakuva alati tühjalt.</string>
     <string name="settings_protected_content_title">Luba kaitstud sisu (DRM)</string>
     <string name="settings_protected_content_summary">Vajalik voogedastusteenuste jaoks. Ei pruugi projitseeritud ekraanil töötada.</string>
     <string name="settings_car_disable_notifications_title">Keela teavitused</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">WebView\'i identiteet, kaitstud sisu, uued versioonid</string>
     <string name="settings_topic_privacy_summary">Küpsised, reklaamid ja jälitajad, otsingusoovitused, saitide andmed</string>
     <string name="settings_topic_car_general_summary">Avaleht, teavitused, suurendus, ohutushoiatus, tööriistariba</string>
-    <string name="settings_topic_car_youtube_summary">Viimane leht, video jätkamine, kerimine mängijani</string>
     <string name="settings_car_realtime_category_title">Reaalajas valikud</string>
     <string name="settings_car_toolbar_auto_hide_summary">Peidab riba, kuni puudutad seda ekraani serva</string>
     <string name="settings_topic_plugins_title">Pluginad</string>

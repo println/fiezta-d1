@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Araçtan gelen sesli komutlara yalnızca bir eklenti yanıt verebilir.</string>
     <string name="plugins_origin_default">Yerleşik</string>
     <string name="plugins_requires_ad_block">reklam engelleme gerektirir</string>
-    <string name="settings_topic_car_youtube_title">Araç — YouTube</string>
     <string name="plugins_review_title">Eklentiyi incele</string>
     <string name="plugins_review_install">Yükle</string>
     <string name="plugins_active_switch">Etkin</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Telefon</string>
     <string name="plugins_active_section">Etkin, öncelik sırasına göre</string>
     <string name="plugins_restore_defaults_message">Yerleşik eklentiler geri yüklensin mi?</string>
-    <string name="settings_resume_on_focus_title">Videoyu otomatik olarak sürdür</string>
-    <string name="settings_resume_on_focus_summary">Geri görüş kamerası veya başka bir uygulama ekranı devraldıktan sonra oynatmayı sürdürür. Yalnızca uygulamanın kendisi duraklattıysa sürdürür.</string>
     <string name="settings_home_url_title">Ana sayfa</string>
     <string name="settings_home_url_summary">Ana sayfa düğmesinin açtığı adres</string>
-    <string name="settings_restore_last_url_title">Kaldığınız yerden devam edin</string>
-    <string name="settings_restore_last_url_summary">Yalnızca araç ekranı için geçerlidir: ana sayfa yerine son sayfaya döner. Telefonda başlangıç ekranı her zaman boş açılır.</string>
     <string name="settings_protected_content_title">Korumalı içeriğe izin ver (DRM)</string>
     <string name="settings_protected_content_summary">Yayın hizmetleri için gereklidir. Yansıtılan ekranda çalışmayabilir.</string>
     <string name="settings_car_disable_notifications_title">Bildirimleri kapat</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">WebView kimliği, korumalı içerik, yeni sürümler</string>
     <string name="settings_topic_privacy_summary">Çerezler, reklamlar ve izleyiciler, arama önerileri, site verileri</string>
     <string name="settings_topic_car_general_summary">Ana sayfa, bildirimler, yakınlaştırma, güvenlik uyarısı, araç çubuğu</string>
-    <string name="settings_topic_car_youtube_summary">Son sayfa, videoyu sürdürme, oynatıcıya kaydırma</string>
     <string name="settings_car_realtime_category_title">Gerçek zamanlı seçenekler</string>
     <string name="settings_car_toolbar_auto_hide_summary">Ekranın o kenarına dokunana kadar çubuğu gizler</string>
     <string name="settings_topic_plugins_title">Eklentiler</string>

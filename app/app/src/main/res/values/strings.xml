@@ -58,7 +58,7 @@
     <string name="settings_topic_hack_title">Hack</string>
     <string name="settings_topic_hack_summary">Unlock on Android Auto</string>
     <string name="settings_topic_about_title">About</string>
-    <string name="settings_topic_about_summary">About the app, project, credits</string>
+    <string name="settings_topic_about_summary">About the app, new versions, project, credits</string>
 
     <string name="settings_unlock_title">Unlock on Android Auto</string>
     <string name="settings_unlock_summary">Requires root (SuperSU or similar). Only takes effect after rebooting the phone.</string>

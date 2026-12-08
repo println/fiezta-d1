@@ -63,7 +63,6 @@
     <string name="voice_listener_summary">Tylko jedna wtyczka może odpowiadać na polecenia głosowe z samochodu.</string>
     <string name="plugins_origin_default">Wbudowana</string>
     <string name="plugins_requires_ad_block">wymaga blokowania reklam</string>
-    <string name="settings_topic_car_youtube_title">Samochód — YouTube</string>
     <string name="plugins_review_title">Sprawdź wtyczkę</string>
     <string name="plugins_review_install">Zainstaluj</string>
     <string name="plugins_active_switch">Aktywna</string>
@@ -78,12 +77,8 @@
     <string name="page_plugins_phone">Telefon</string>
     <string name="plugins_active_section">Aktywne, w kolejności priorytetu</string>
     <string name="plugins_restore_defaults_message">Przywrócić wbudowane wtyczki?</string>
-    <string name="settings_resume_on_focus_title">Automatycznie wznawiaj film</string>
-    <string name="settings_resume_on_focus_summary">Wznawia odtwarzanie po tym, jak kamera cofania lub inna aplikacja przejmie ekran. Wznawia tylko wtedy, gdy to sama aplikacja wstrzymała odtwarzanie.</string>
     <string name="settings_home_url_title">Strona główna</string>
     <string name="settings_home_url_summary">Adres otwierany przyciskiem strony głównej</string>
-    <string name="settings_restore_last_url_title">Kontynuuj od miejsca przerwania</string>
-    <string name="settings_restore_last_url_summary">Dotyczy tylko ekranu samochodu: wraca do ostatniej strony zamiast do strony głównej. W telefonie ekran startowy zawsze zaczyna się pusty.</string>
     <string name="settings_protected_content_title">Zezwalaj na treści chronione (DRM)</string>
     <string name="settings_protected_content_summary">Potrzebne dla serwisów streamingowych. Może nie działać na wyświetlanym ekranie samochodu.</string>
     <string name="settings_car_disable_notifications_title">Wyłącz powiadomienia</string>
@@ -94,7 +89,6 @@
     <string name="settings_topic_general_summary">Tożsamość WebView, treści chronione, nowe wersje</string>
     <string name="settings_topic_privacy_summary">Pliki cookie, reklamy i moduły śledzące, podpowiedzi wyszukiwania, dane witryn</string>
     <string name="settings_topic_car_general_summary">Strona główna, powiadomienia, powiększenie, ostrzeżenie o bezpieczeństwie, pasek narzędzi</string>
-    <string name="settings_topic_car_youtube_summary">Ostatnia strona, wznawianie filmu, przewijanie do odtwarzacza</string>
     <string name="settings_car_realtime_category_title">Opcje w czasie rzeczywistym</string>
     <string name="settings_car_toolbar_auto_hide_summary">Ukrywa pasek, dopóki nie dotkniesz tej krawędzi ekranu</string>
     <string name="settings_topic_plugins_title">Wtyczki</string>

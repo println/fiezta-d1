@@ -61,7 +61,6 @@
     <string name="voice_listener_summary">Kun ét plugin kan besvare stemmekommandoer fra bilen.</string>
     <string name="plugins_origin_default">Indbygget</string>
     <string name="plugins_requires_ad_block">kræver annonceblokering</string>
-    <string name="settings_topic_car_youtube_title">Bil — YouTube</string>
     <string name="plugins_review_title">Gennemse plugin</string>
     <string name="plugins_review_install">Installer</string>
     <string name="plugins_active_switch">Aktiv</string>
@@ -76,12 +75,8 @@
     <string name="page_plugins_phone">Telefon</string>
     <string name="plugins_active_section">Aktive, i prioriteret rækkefølge</string>
     <string name="plugins_restore_defaults_message">Gendan de indbyggede plugins?</string>
-    <string name="settings_resume_on_focus_title">Genoptag video automatisk</string>
-    <string name="settings_resume_on_focus_summary">Genoptager afspilningen, efter at bakkameraet eller en anden app har overtaget skærmen. Genoptager kun, hvis appen selv satte den på pause.</string>
     <string name="settings_home_url_title">Startside</string>
     <string name="settings_home_url_summary">Adressen, som startknappen åbner</string>
-    <string name="settings_restore_last_url_title">Fortsæt, hvor du slap</string>
-    <string name="settings_restore_last_url_summary">Gælder kun bilskærmen: vender tilbage til den sidste side i stedet for startsiden. På telefonen starter startskærmen altid tom.</string>
     <string name="settings_protected_content_title">Tillad beskyttet indhold (DRM)</string>
     <string name="settings_protected_content_summary">Nødvendigt for streamingtjenester. Virker muligvis ikke på den projicerede skærm.</string>
     <string name="settings_car_disable_notifications_title">Slå notifikationer fra</string>
@@ -92,7 +87,6 @@
     <string name="settings_topic_general_summary">WebView-identitet, beskyttet indhold, nye versioner</string>
     <string name="settings_topic_privacy_summary">Cookies, annoncer og sporing, søgeforslag, webstedsdata</string>
     <string name="settings_topic_car_general_summary">Startside, notifikationer, zoom, sikkerhedsadvarsel, værktøjslinje</string>
-    <string name="settings_topic_car_youtube_summary">Sidste side, genoptagelse af video, rulning til afspilleren</string>
     <string name="settings_car_realtime_category_title">Indstillinger i realtid</string>
     <string name="settings_car_toolbar_auto_hide_summary">Skjuler værktøjslinjen, indtil du rører den kant af skærmen</string>
     <string name="settings_topic_plugins_title">Plugins</string>
