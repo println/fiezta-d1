@@ -53,6 +53,7 @@ class MediaSession internal constructor(
 
     fun report(event: RendererEventDto) = synchronized(lock) {
         if (!open) return
+        log.debug("in $event")
         when (event) {
             is RendererEventDto.Read -> {
                 if (event.reading.playing || event.reading.trackIdentity != reading.trackIdentity) {

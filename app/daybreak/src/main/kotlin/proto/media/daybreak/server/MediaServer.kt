@@ -80,6 +80,7 @@ class MediaServer(
 
     private fun broadcast(state: MediaStateDto) = synchronized(lock) {
         val event = MediaEventDto.StateChanged(state)
+        log.debug("out $event")
         clients.toList().forEach { deliver(it, event) }
     }
 
@@ -100,6 +101,7 @@ class MediaServer(
         private var lastPlayed: String? = null
 
         override fun remember(snapshot: MediaSnapshotDto) {
+            log.debug("slot $snapshot")
             slot = snapshot
             try {
                 slotStore?.save(snapshot)

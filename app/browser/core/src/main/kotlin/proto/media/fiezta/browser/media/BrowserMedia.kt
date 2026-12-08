@@ -70,11 +70,15 @@ class BrowserMedia internal constructor(private val hyflex: HyflexBrowser) {
     }
 
     private fun onHyflexState(media: MediaState) {
+        Timber.tag(TAG).d("In $media, pending seek ${pendingSeekSeconds}s")
         if (media.presence != MediaPresence.NONE) pendingSeekSeconds?.let(::seekOnce)
         val current = MediaStateMapping.toBrowserState(media, hyflex.navigation.url)
         val report = MediaStateMapping.toReport(state, current)
         state = current
-        report?.let { reported -> listeners.forEach { it.onMediaChanged(reported) } }
+        report?.let { reported ->
+            Timber.tag(TAG).d("Out $reported")
+            listeners.forEach { it.onMediaChanged(reported) }
+        }
     }
 
     private fun updateQueue(read: BrowserMediaQueue) {
