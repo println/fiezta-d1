@@ -101,7 +101,31 @@ class PlayerService : MediaBrowserServiceCompat() {
         return bitmap
     }
 
+    private var offer: PlayerOffer = PlayerOffer.Nothing
+
     private fun show(playing: NowPlaying) {
+        offer = PlayerOffer.of(playing, library.history).also {
+            if (it.playRequest() != offer.playRequest() || playing.title != card.title) {
+                Timber.tag(TAG).d("Offer ${it.playRequest()} from \"${playing.title}\" and ${library.history.size} history item(s)")
+            }
+        }
+        showOnCard(offer.card() ?: playing)
+    }
+
+    private fun PlayerOffer.card(): NowPlaying? = (this as? PlayerOffer.FromHistory)?.item?.let {
+        NowPlaying.NOTHING.copy(
+            state = NowPlaying.State.PAUSED,
+            title = it.title,
+            artist = it.subtitle,
+            artworkUrl = it.artworkUrl,
+            actions = setOf(NowPlaying.Action.PLAY)
+        )
+    }
+
+    private var card = NowPlaying.NOTHING
+
+    private fun showOnCard(playing: NowPlaying) {
+        card = playing
         if (playing.artworkUrl != artworkUrl) loadArtwork(playing.artworkUrl)
         showMetadata(playing)
         showQueue(playing.queue)
@@ -170,7 +194,7 @@ class PlayerService : MediaBrowserServiceCompat() {
             main.post {
                 if (artworkUrl != url) return@post
                 artwork = bitmap
-                showMetadata(nowPlaying)
+                showMetadata(card)
             }
         }
     }
@@ -231,7 +255,15 @@ class PlayerService : MediaBrowserServiceCompat() {
             return true
         }
 
-        override fun onPlay() = command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay() }
+        override fun onPlay() {
+            val request = offer.playRequest()
+            Timber.tag(TAG).d("Play requests $request")
+            when (request) {
+                PlayerOffer.PlayRequest.Continue -> command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay() }
+                is PlayerOffer.PlayRequest.OpenLibraryItem -> commandListeners.forEach { it.onPlayFromLibrary(request.id) }
+                PlayerOffer.PlayRequest.None -> Unit
+            }
+        }
 
         override fun onPause() = command(KeyEvent.KEYCODE_MEDIA_PAUSE) { onPause() }
 
@@ -295,7 +327,10 @@ class PlayerService : MediaBrowserServiceCompat() {
             main.post {
                 if (published == library) return@post
                 library = published
-                instance?.run { listOf(TAB_HOME, TAB_PLAYLIST, TAB_HISTORY).forEach(::notifyChildrenChanged) }
+                instance?.run {
+                    listOf(TAB_HOME, TAB_PLAYLIST, TAB_HISTORY).forEach(::notifyChildrenChanged)
+                    show(nowPlaying)
+                }
             }
         }
 

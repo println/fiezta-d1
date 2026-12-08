@@ -119,7 +119,7 @@ internal object StateProjection {
             )
         }
         return base.copy(
-            playback = MediaStateDto.Playback.PLAYING,
+            playback = MediaStateDto.Playback.PAUSED,
             progress = MediaProgressDto.NONE.copy(updatedAtMillis = nowMillis)
         )
     }

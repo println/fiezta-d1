@@ -46,6 +46,18 @@ class SessionLifecycleTest {
     }
 
     @Test
+    fun `a restored track stays paused once the renderer is ready until someone plays`() {
+        val first = server().register(FakeRenderer(id = "car"))
+        first.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
+        first.report(RendererEventDto.Read(playingVideo(title = "Tiny Desk")))
+
+        val restarted = server().register(FakeRenderer(id = "car"))
+        restarted.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
+
+        assertEquals(Playback.PAUSED, restarted.state.playback)
+    }
+
+    @Test
     fun `a renderer coming back announces itself and the card follows`() {
         val session = server().register(FakeRenderer(id = "car"))
         session.report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
