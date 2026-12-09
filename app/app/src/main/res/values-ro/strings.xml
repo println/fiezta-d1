@@ -85,4 +85,17 @@
     <string name="car_media_searching_for">Se caută \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Nu s-a putut găsi \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Caută versiuni noi</string>
+    <string name="settings_update_notice_summary">La deschiderea aplicației, te anunță dacă există o versiune nouă</string>
+    <string name="app_warnings_all_set">Totul este configurat.</string>
+    <string name="app_warning_battery_title">Economisirea bateriei poate opri muzica</string>
+    <string name="app_warning_battery_message">În sesiunile lungi cu ecranul stins, telefonul poate opri Fiezta D1. Atinge pentru a seta economisirea bateriei fără restricții.</string>
+    <string name="app_warning_microphone_title">Lipsește accesul la microfon</string>
+    <string name="app_warning_microphone_message">Căutarea vocală pe telefon și în mașină nu funcționează fără el. Atinge pentru a-l permite.</string>
+    <string name="update_available_title">Versiune nouă disponibilă</string>
+    <string name="update_available_message">Fiezta %1$s este disponibilă.</string>
+    <string name="update_available_download">Descarcă</string>
+    <string name="update_dont_show_again">Nu mai afișa</string>
+    <string name="update_no_browser">Nu s-a găsit niciun browser pentru a deschide pagina</string>
+    <string name="settings_about_website_title">Site web</string>
 </resources>

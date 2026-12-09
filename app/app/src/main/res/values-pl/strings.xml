@@ -86,4 +86,17 @@
     <string name="car_media_searching_for">Wyszukiwanie: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Nie znaleziono: \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Sprawdzaj nowe wersje</string>
+    <string name="settings_update_notice_summary">Po otwarciu aplikacji informuje, czy jest nowa wersja</string>
+    <string name="app_warnings_all_set">Wszystko gotowe.</string>
+    <string name="app_warning_battery_title">Oszczędzanie baterii może zatrzymać muzykę</string>
+    <string name="app_warning_battery_message">Podczas długich sesji z wyłączonym ekranem telefon może zatrzymać Fiezta D1. Dotknij, aby ustawić oszczędzanie baterii na brak ograniczeń.</string>
+    <string name="app_warning_microphone_title">Brak dostępu do mikrofonu</string>
+    <string name="app_warning_microphone_message">Wyszukiwanie głosowe w telefonie i w samochodzie bez niego nie działa. Dotknij, aby zezwolić.</string>
+    <string name="update_available_title">Dostępna nowa wersja</string>
+    <string name="update_available_message">Dostępna jest wersja Fiezta %1$s.</string>
+    <string name="update_available_download">Pobierz</string>
+    <string name="update_dont_show_again">Nie pokazuj ponownie</string>
+    <string name="update_no_browser">Nie znaleziono przeglądarki do otwarcia strony</string>
+    <string name="settings_about_website_title">Strona internetowa</string>
 </resources>

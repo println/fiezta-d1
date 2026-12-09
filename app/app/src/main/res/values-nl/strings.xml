@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Zoeken naar \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Kon \"%1$s\" niet vinden</string>
 
+    <string name="settings_update_notice_title">Zoeken naar nieuwe versies</string>
+    <string name="settings_update_notice_summary">Meldt bij het openen van de app of er een nieuwe versie is</string>
+    <string name="app_warnings_all_set">Alles is ingesteld.</string>
+    <string name="app_warning_battery_title">Batterijbesparing kan de muziek stoppen</string>
+    <string name="app_warning_battery_message">Bij lange sessies met het scherm uit kan de telefoon Fiezta D1 stoppen. Tik om batterijbesparing op onbeperkt te zetten.</string>
+    <string name="app_warning_microphone_title">Microfoontoegang ontbreekt</string>
+    <string name="app_warning_microphone_message">Spraakzoeken op de telefoon en in de auto werkt niet zonder. Tik om het toe te staan.</string>
+    <string name="update_available_title">Nieuwe versie beschikbaar</string>
+    <string name="update_available_message">Fiezta %1$s is beschikbaar.</string>
+    <string name="update_available_download">Downloaden</string>
+    <string name="update_dont_show_again">Niet meer tonen</string>
+    <string name="update_no_browser">Geen browser gevonden om de pagina te openen</string>
+    <string name="settings_about_website_title">Website</string>
 </resources>

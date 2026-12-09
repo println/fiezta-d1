@@ -86,4 +86,17 @@
     <string name="car_media_searching_for">Поиск: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Не удалось найти \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Проверять новые версии</string>
+    <string name="settings_update_notice_summary">При открытии приложения сообщает, если есть новая версия</string>
+    <string name="app_warnings_all_set">Всё настроено.</string>
+    <string name="app_warning_battery_title">Экономия заряда может остановить музыку</string>
+    <string name="app_warning_battery_message">В долгих сеансах с выключенным экраном телефон может остановить Fiezta D1. Нажмите, чтобы снять ограничения экономии заряда.</string>
+    <string name="app_warning_microphone_title">Нет доступа к микрофону</string>
+    <string name="app_warning_microphone_message">Голосовой поиск на телефоне и в машине без него не работает. Нажмите, чтобы разрешить.</string>
+    <string name="update_available_title">Доступна новая версия</string>
+    <string name="update_available_message">Доступна Fiezta %1$s.</string>
+    <string name="update_available_download">Скачать</string>
+    <string name="update_dont_show_again">Больше не показывать</string>
+    <string name="update_no_browser">Не найден браузер для открытия страницы</string>
+    <string name="settings_about_website_title">Сайт</string>
 </resources>

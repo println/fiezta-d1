@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Otsin: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Ei leidnud: \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Otsi uusi versioone</string>
+    <string name="settings_update_notice_summary">Rakenduse avamisel teatab, kui on olemas uus versioon</string>
+    <string name="app_warnings_all_set">Kõik on seadistatud.</string>
+    <string name="app_warning_battery_title">Akusäästja võib muusika peatada</string>
+    <string name="app_warning_battery_message">Pikkadel seanssidel väljalülitatud ekraaniga võib telefon Fiezta D1 peatada. Puuduta, et seada akusäästja piiranguteta olekusse.</string>
+    <string name="app_warning_microphone_title">Mikrofoni juurdepääs puudub</string>
+    <string name="app_warning_microphone_message">Häälotsing telefonis ja autos ei tööta ilma selleta. Puuduta, et see lubada.</string>
+    <string name="update_available_title">Uus versioon saadaval</string>
+    <string name="update_available_message">Fiezta %1$s on saadaval.</string>
+    <string name="update_available_download">Laadi alla</string>
+    <string name="update_dont_show_again">Ära enam näita</string>
+    <string name="update_no_browser">Lehe avamiseks ei leitud brauserit</string>
+    <string name="settings_about_website_title">Veebisait</string>
 </resources>

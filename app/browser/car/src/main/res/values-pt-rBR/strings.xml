@@ -100,4 +100,7 @@
     <string name="car_settings_fullscreen_unavailable">Nenhum vídeo em reprodução</string>
     <string name="car_settings_fullscreen_off">Tela cheia desativada</string>
     <string name="car_settings_toolbar_position">Barra: %1$s</string>
+    <string name="car_fullscreen_auto_entered">tela cheia automática</string>
+    <string name="car_fullscreen_drag_handle">Arraste os controles</string>
+    <string name="car_fullscreen_auto">Auto</string>
 </resources>

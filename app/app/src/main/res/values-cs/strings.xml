@@ -86,4 +86,17 @@
     <string name="car_media_searching_for">Hledání \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Nelze najít \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Kontrolovat nové verze</string>
+    <string name="settings_update_notice_summary">Při otevření aplikace oznámí, že je k dispozici nová verze</string>
+    <string name="app_warnings_all_set">Vše je nastaveno.</string>
+    <string name="app_warning_battery_title">Spořič baterie může zastavit hudbu</string>
+    <string name="app_warning_battery_message">Při dlouhých relacích s vypnutou obrazovkou může telefon Fiezta D1 zastavit. Klepněte a nastavte spořič baterie na bez omezení.</string>
+    <string name="app_warning_microphone_title">Chybí přístup k mikrofonu</string>
+    <string name="app_warning_microphone_message">Hlasové vyhledávání v telefonu a v autě bez něj nefunguje. Klepnutím ho povolíte.</string>
+    <string name="update_available_title">K dispozici je nová verze</string>
+    <string name="update_available_message">Fiezta %1$s je k dispozici.</string>
+    <string name="update_available_download">Stáhnout</string>
+    <string name="update_dont_show_again">Znovu nezobrazovat</string>
+    <string name="update_no_browser">Nebyl nalezen prohlížeč pro otevření stránky</string>
+    <string name="settings_about_website_title">Web</string>
 </resources>

@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Søger efter \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Kunne ikke finde \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Søg efter nye versioner</string>
+    <string name="settings_update_notice_summary">Fortæller dig, når appen åbnes, om der er en ny version</string>
+    <string name="app_warnings_all_set">Alt er sat op.</string>
+    <string name="app_warning_battery_title">Batteribesparelse kan stoppe musikken</string>
+    <string name="app_warning_battery_message">I lange sessioner med skærmen slukket kan telefonen stoppe Fiezta D1. Tryk for at sætte batteribesparelse til ingen begrænsninger.</string>
+    <string name="app_warning_microphone_title">Adgang til mikrofonen mangler</string>
+    <string name="app_warning_microphone_message">Stemmesøgning på telefonen og i bilen virker ikke uden den. Tryk for at tillade den.</string>
+    <string name="update_available_title">Ny version tilgængelig</string>
+    <string name="update_available_message">Fiezta %1$s er tilgængelig.</string>
+    <string name="update_available_download">Download</string>
+    <string name="update_dont_show_again">Vis ikke igen</string>
+    <string name="update_no_browser">Ingen browser fundet til at åbne siden</string>
+    <string name="settings_about_website_title">Websted</string>
 </resources>
