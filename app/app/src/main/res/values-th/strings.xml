@@ -83,4 +83,17 @@
     <string name="car_media_searching_for">กำลังค้นหา \"%1$s\"</string>
     <string name="car_media_voice_search_failed">ไม่พบ \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">ตรวจหาเวอร์ชันใหม่</string>
+    <string name="settings_update_notice_summary">เมื่อเปิดแอป จะแจ้งให้ทราบหากมีเวอร์ชันใหม่</string>
+    <string name="app_warnings_all_set">ตั้งค่าทุกอย่างเรียบร้อยแล้ว</string>
+    <string name="app_warning_battery_title">การประหยัดแบตเตอรี่อาจหยุดเพลง</string>
+    <string name="app_warning_battery_message">ในการใช้งานนานๆ ขณะปิดหน้าจอ โทรศัพท์อาจหยุด Fiezta D1 แตะเพื่อตั้งการประหยัดแบตเตอรี่เป็นไม่จำกัด</string>
+    <string name="app_warning_microphone_title">ไม่มีสิทธิ์เข้าถึงไมโครโฟน</string>
+    <string name="app_warning_microphone_message">การค้นหาด้วยเสียงบนโทรศัพท์และในรถใช้งานไม่ได้หากไม่มีสิทธิ์นี้ แตะเพื่ออนุญาต</string>
+    <string name="update_available_title">มีเวอร์ชันใหม่</string>
+    <string name="update_available_message">Fiezta %1$s พร้อมใช้งานแล้ว</string>
+    <string name="update_available_download">ดาวน์โหลด</string>
+    <string name="update_dont_show_again">ไม่ต้องแสดงอีก</string>
+    <string name="update_no_browser">ไม่พบเบราว์เซอร์สำหรับเปิดหน้านี้</string>
+    <string name="settings_about_website_title">เว็บไซต์</string>
 </resources>

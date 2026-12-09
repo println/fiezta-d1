@@ -83,4 +83,17 @@
     <string name="car_media_searching_for">正在搜尋 \"%1$s\"</string>
     <string name="car_media_voice_search_failed">找不到 \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">檢查新版本</string>
+    <string name="settings_update_notice_summary">開啟應用程式時，如有新版本會提醒你</string>
+    <string name="app_warnings_all_set">一切都已設定完成。</string>
+    <string name="app_warning_battery_title">省電模式可能會停止音樂</string>
+    <string name="app_warning_battery_message">長時間關閉螢幕使用時，手機可能會停止 Fiezta D1。輕觸即可將省電設為不受限制。</string>
+    <string name="app_warning_microphone_title">缺少麥克風權限</string>
+    <string name="app_warning_microphone_message">沒有它，手機和車上的語音搜尋都無法使用。輕觸即可允許。</string>
+    <string name="update_available_title">有新版本</string>
+    <string name="update_available_message">Fiezta %1$s 已推出。</string>
+    <string name="update_available_download">下載</string>
+    <string name="update_dont_show_again">不再顯示</string>
+    <string name="update_no_browser">找不到可開啟此頁面的瀏覽器</string>
+    <string name="settings_about_website_title">網站</string>
 </resources>

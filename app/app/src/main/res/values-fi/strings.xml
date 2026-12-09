@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Haetaan: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">Ei löytynyt: \"%1$s\"</string>
 
+    <string name="settings_update_notice_title">Tarkista uudet versiot</string>
+    <string name="settings_update_notice_summary">Kertoo sovellusta avattaessa, jos uusi versio on saatavilla</string>
+    <string name="app_warnings_all_set">Kaikki on valmiina.</string>
+    <string name="app_warning_battery_title">Virransäästö voi pysäyttää musiikin</string>
+    <string name="app_warning_battery_message">Pitkissä istunnoissa näyttö sammutettuna puhelin voi pysäyttää Fiezta D1:n. Napauta ja aseta virransäästö tilaan ei rajoituksia.</string>
+    <string name="app_warning_microphone_title">Mikrofonin käyttöoikeus puuttuu</string>
+    <string name="app_warning_microphone_message">Puhehaku puhelimessa ja autossa ei toimi ilman sitä. Napauta salliaksesi.</string>
+    <string name="update_available_title">Uusi versio saatavilla</string>
+    <string name="update_available_message">Fiezta %1$s on saatavilla.</string>
+    <string name="update_available_download">Lataa</string>
+    <string name="update_dont_show_again">Älä näytä uudelleen</string>
+    <string name="update_no_browser">Sivun avaamiseen ei löytynyt selainta</string>
+    <string name="settings_about_website_title">Verkkosivusto</string>
 </resources>

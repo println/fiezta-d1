@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Suche nach \"%1$s\"</string>
     <string name="car_media_voice_search_failed">\"%1$s\" konnte nicht gefunden werden</string>
 
+    <string name="settings_update_notice_title">Nach neuen Versionen suchen</string>
+    <string name="settings_update_notice_summary">Meldet beim Öffnen der App, wenn es eine neue Version gibt</string>
+    <string name="app_warnings_all_set">Alles ist eingerichtet.</string>
+    <string name="app_warning_battery_title">Energiesparen kann die Musik stoppen</string>
+    <string name="app_warning_battery_message">Bei langen Fahrten mit ausgeschaltetem Bildschirm kann das Handy Fiezta D1 beenden. Tippe, um den Energiesparmodus auf „Nicht eingeschränkt“ zu stellen.</string>
+    <string name="app_warning_microphone_title">Mikrofonzugriff fehlt</string>
+    <string name="app_warning_microphone_message">Die Sprachsuche auf dem Handy und im Auto funktioniert ohne ihn nicht. Tippe, um ihn zu erlauben.</string>
+    <string name="update_available_title">Neue Version verfügbar</string>
+    <string name="update_available_message">Fiezta %1$s ist verfügbar.</string>
+    <string name="update_available_download">Herunterladen</string>
+    <string name="update_dont_show_again">Nicht mehr anzeigen</string>
+    <string name="update_no_browser">Kein Browser gefunden, um die Seite zu öffnen</string>
+    <string name="settings_about_website_title">Website</string>
 </resources>

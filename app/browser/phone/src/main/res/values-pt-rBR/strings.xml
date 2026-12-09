@@ -130,4 +130,5 @@
     <string name="car_steering_wheel_side_left">Esquerda</string>
     <string name="car_steering_wheel_side_right">Direita</string>
     <string name="plugins_title">Plugins</string>
+    <string name="browser_external_app_missing">Nenhum app consegue abrir este link.</string>
 </resources>

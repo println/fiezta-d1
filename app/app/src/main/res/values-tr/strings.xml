@@ -84,4 +84,17 @@
     <string name="car_media_searching_for">Aranıyor: \"%1$s\"</string>
     <string name="car_media_voice_search_failed">\"%1$s\" bulunamadı</string>
 
+    <string name="settings_update_notice_title">Yeni sürümleri denetle</string>
+    <string name="settings_update_notice_summary">Uygulama açılınca yeni sürüm varsa bildirir</string>
+    <string name="app_warnings_all_set">Her şey ayarlandı.</string>
+    <string name="app_warning_battery_title">Pil tasarrufu müziği durdurabilir</string>
+    <string name="app_warning_battery_message">Ekran kapalı uzun oturumlarda telefon Fiezta D1\'i durdurabilir. Pil tasarrufunu kısıtlamasız yapmak için dokunun.</string>
+    <string name="app_warning_microphone_title">Mikrofon erişimi yok</string>
+    <string name="app_warning_microphone_message">Telefonda ve arabada sesli arama onsuz çalışmaz. İzin vermek için dokunun.</string>
+    <string name="update_available_title">Yeni sürüm var</string>
+    <string name="update_available_message">Fiezta %1$s kullanılabilir.</string>
+    <string name="update_available_download">İndir</string>
+    <string name="update_dont_show_again">Bir daha gösterme</string>
+    <string name="update_no_browser">Sayfayı açacak tarayıcı bulunamadı</string>
+    <string name="settings_about_website_title">Web sitesi</string>
 </resources>
