@@ -62,7 +62,7 @@ Runs on Android 6 to 16.
 The video takes the whole car screen on its own, through the site's player or the native one, chosen
 per site. In Cover, the arrows move the picture up and down to show the cropped part.
 
-### 🎨 Picture like a new TV
+### 🎨 Picture like a new TV (experimental)
 Every video gets a picture mode, on by default: Vivid, Cinema, Film, Retro or Bright. A slider warms
 up a bluish car screen, and the video can dim a little at night. Sound gets its own modes too:
 Standard evens out the volume, plus Voice, Bass and Road.

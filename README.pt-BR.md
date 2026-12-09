@@ -61,7 +61,7 @@ Roda do Android 6 ao 16.
 O vídeo ocupa a tela do carro sozinho, pelo player do site ou pelo nativo, escolhido por site. No
 Cover, as setas sobem e descem a imagem para mostrar a parte cortada.
 
-### 🎨 Imagem de TV nova
+### 🎨 Imagem de TV nova (experimental)
 Todo vídeo ganha um modo de imagem, ligado de fábrica: Vivo, Cinema, Filme, Retrô ou Claro. Uma
 barra esquenta a tela azulada do carro, e o vídeo pode escurecer um pouco à noite. O som também ganha
 modos: Padrão nivela o volume, e ainda há Voz, Graves e Estrada.

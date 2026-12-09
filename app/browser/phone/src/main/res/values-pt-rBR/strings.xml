@@ -130,7 +130,7 @@
     <string name="car_steering_wheel_side_left">Esquerda</string>
     <string name="car_steering_wheel_side_right">Direita</string>
     <string name="plugins_title">Plugins</string>
-    <string name="settings_topic_enhancements_title">Aprimoramentos</string>
+    <string name="settings_topic_enhancements_title">Aprimoramentos (experimental)</string>
     <string name="settings_topic_enhancements_summary">Imagem e som dos vídeos</string>
     <string name="settings_enhancements_video_category_title">Vídeo</string>
     <string name="settings_video_look_title">Modo de imagem</string>
