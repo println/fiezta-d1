@@ -165,6 +165,9 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         override fun onIconReceived(url: String?, icon: Bitmap) {
             if (!currentDocumentIsError) pageListeners.forEach { it.onIconReceived(url, icon) }
         }
+        override fun onTitleReceived(url: String?, title: String) {
+            if (!currentDocumentIsError) pageListeners.forEach { it.onTitleChanged(url, title) }
+        }
         override fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message) =
             externalApps.createWindow(isUserGesture, resultMsg)
     }

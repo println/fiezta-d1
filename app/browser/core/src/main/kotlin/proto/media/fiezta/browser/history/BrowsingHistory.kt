@@ -24,6 +24,13 @@ class BrowsingHistory private constructor(context: Context) :
         writableDatabase.insert(TABLE, null, visit)
     }
 
+    fun updateLatestTitle(url: String, title: String) {
+        writableDatabase.execSQL(
+            "UPDATE $TABLE SET title = ? WHERE rowid = (SELECT rowid FROM $TABLE WHERE url = ? ORDER BY visited_at DESC LIMIT 1)",
+            arrayOf(title, url)
+        )
+    }
+
     fun recent(limit: Int): List<Visit> =
         readableDatabase.query(TABLE, arrayOf("url", "title", "visited_at"), null, null, null, null, "visited_at DESC", limit.toString())
             .use { cursor ->

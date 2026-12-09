@@ -20,6 +20,7 @@ import timber.log.Timber
 internal interface ChromeHooks {
     fun onProgress(percent: Int)
     fun onIconReceived(url: String?, icon: Bitmap)
+    fun onTitleReceived(url: String?, title: String)
     fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message): Boolean
 }
 
@@ -80,6 +81,11 @@ open class HyflexChromeClient : WebChromeClient(),
     override fun onReceivedIcon(view: WebView, icon: Bitmap) {
         super.onReceivedIcon(view, icon)
         hooks?.onIconReceived(view.url, icon)
+    }
+
+    override fun onReceivedTitle(view: WebView, title: String?) {
+        super.onReceivedTitle(view, title)
+        if (!title.isNullOrBlank()) hooks?.onTitleReceived(view.url, title)
     }
 
     override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean =

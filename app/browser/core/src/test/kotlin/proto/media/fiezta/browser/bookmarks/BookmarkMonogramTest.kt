@@ -61,6 +61,11 @@ class BookmarkMonogramTest {
         assertEquals("Pl", of("   ", "https://plex.tv"))
         assertEquals("Wi", of("🎵🎵", "https://m.wikipedia.org"))
         assertEquals("Go", of(null, "https://www.google.com"))
+        assertEquals("Wi", of(null, "https://en.wikipedia.org/wiki/Synthwave"))
+        assertEquals("Gl", of(null, "https://ge.globo.com.br"))
+        assertEquals("Bb", of(null, "https://www.bbc.co.uk"))
+        assertEquals("Lo", of(null, "http://localhost:8080"))
+        assertEquals("Ab", of(null, "https://www.abc.com"))
     }
 
     @Test

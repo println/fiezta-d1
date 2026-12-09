@@ -166,9 +166,9 @@ class HistoryFragment : Fragment() {
         }
 
         private fun bindMonogram(visit: BrowsingHistory.Visit) {
-            val initials = BookmarkMonogram.of(visit.title, visit.url)
+            val initials = BookmarkMonogram.of(null, visit.url)
             val palette = resources.getIntArray(R.array.car_favorite_monogram_palette)
-            monogram.text = initials
+            monogram.text = initials.take(1)
             monogram.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(palette[BookmarkMonogram.paletteIndex(initials, palette.size)])

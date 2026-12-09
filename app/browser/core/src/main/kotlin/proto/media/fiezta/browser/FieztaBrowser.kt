@@ -35,6 +35,7 @@ import proto.media.fiezta.browser.sitedata.BrowserStorageUtils
 import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.fiezta.browser.sitedata.SiteDataDefaults
 import proto.media.fiezta.browser.voice.VoiceSearch
+import timber.log.Timber
 
 class FieztaBrowser private constructor(
     context: Context,
@@ -79,6 +80,7 @@ class FieztaBrowser private constructor(
 
     private var currentDocumentId = ""
     private var lastVisit = ""
+    private var lastTitle = Pair("", "")
 
     init {
         SiteDataDefaults.seedOnce(appContext)
@@ -88,6 +90,13 @@ class FieztaBrowser private constructor(
                 currentDocumentId = documentId
                 pluginInjector.onPageStage(stage.toPageStage(), url)
                 if (stage == DocumentStage.COMMITTED) voiceSearch.onDocumentCommitted()
+            }
+
+            override fun onTitleChanged(url: String?, title: String) {
+                if (url == null || url == BLANK_PAGE) return
+                lastTitle = Pair(url, title)
+                Timber.tag(TAG).d("history title updated: %s %s", url, title)
+                BrowsingHistory.of(appContext).updateLatestTitle(url, title)
             }
         })
         hyflex.navigation.addListener(object : NavigationListener {
@@ -142,7 +151,9 @@ class FieztaBrowser private constructor(
         val visit = "$currentDocumentId $url"
         if (visit == lastVisit) return
         lastVisit = visit
-        BrowsingHistory.of(appContext).record(url, hyflex.navigation.title)
+        val title = if (lastTitle.first == url) lastTitle.second else hyflex.navigation.title
+        Timber.tag(TAG).d("history visit recorded: %s %s", url, title)
+        BrowsingHistory.of(appContext).record(url, title)
     }
 
     private fun forwardPageCallbacks() {
@@ -157,6 +168,7 @@ class FieztaBrowser private constructor(
     }
 
     companion object {
+        private const val TAG = "FieztaBrowser"
         private const val BLANK_PAGE = "about:blank"
         private const val PAGE_CALLBACKS = "nativecallbacks"
 

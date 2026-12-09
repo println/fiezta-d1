@@ -14,13 +14,13 @@
 
     <TextView
         android:id="@+id/history_monogram"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:gravity="center"
         android:textColor="@color/primaryText"
         android:textSize="13sp"
         android:textStyle="bold"
-        tools:text="Yt" />
+        tools:text="Y" />
 
     <LinearLayout
         android:layout_width="0dp"

@@ -1,12 +1,11 @@
 package proto.media.fiezta.browser.bookmarks
 
-import java.net.URI
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Locale
 
 object BookmarkMonogram {
     private val TITLE_SITE_SEPARATOR = Regex("\\s+[-–—|·•]\\s+")
     private val BRACKETED = Regex("\\([^)]*\\)|\\[[^\\]]*\\]|\\{[^\\}]*\\}")
-    private val HOST_PREFIXES = listOf("www.", "m.", "mobile.")
 
     @JvmStatic
     fun of(title: String?, url: String?): String {
@@ -54,13 +53,7 @@ object BookmarkMonogram {
         if (text.isEmpty()) "" else text.substring(0, text.offsetByCodePoints(0, 1))
 
     private fun hostLabelOf(url: String?): String {
-        if (url.isNullOrEmpty()) return ""
-        val host = try {
-            URI(url).host
-        } catch (e: Exception) {
-            null
-        } ?: return ""
-        val withoutPrefix = HOST_PREFIXES.fold(host.lowercase(Locale.ROOT)) { acc, prefix -> acc.removePrefix(prefix) }
-        return withoutPrefix.substringBefore('.')
+        val httpUrl = url?.toHttpUrlOrNull() ?: return ""
+        return (httpUrl.topPrivateDomain() ?: httpUrl.host).substringBefore('.')
     }
 }

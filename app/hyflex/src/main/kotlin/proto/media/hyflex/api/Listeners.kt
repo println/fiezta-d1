@@ -24,6 +24,7 @@ interface NavigationListener {
 interface PageListener {
     fun onDocumentStage(stage: DocumentStage, documentId: String, url: String?) = Unit
     fun onIconReceived(url: String?, icon: Bitmap) = Unit
+    fun onTitleChanged(url: String?, title: String) = Unit
     fun onUnhandledKeyEvent(event: KeyEvent) = Unit
 }
 
