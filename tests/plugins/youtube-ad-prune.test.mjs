@@ -25,6 +25,14 @@ function showAd(page, { skip = false, duration = 15 } = {}) {
   return { video, clicks };
 }
 
+test('sponsored cards in the feed are hidden', () => {
+  const page = adPage();
+  const card = page.document.createElement('ytm-promoted-video-renderer');
+  page.document.body.appendChild(card);
+  assert.equal(page.window.getComputedStyle(card).display, 'none');
+  page.close();
+});
+
 test('an ad is fast-forwarded to its end', async () => {
   const page = adPage();
   const { video } = showAd(page);

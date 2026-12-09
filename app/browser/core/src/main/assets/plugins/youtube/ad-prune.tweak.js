@@ -14,6 +14,13 @@
     return result;
   };
 
+  var hideFeedAds = document.createElement('style');
+  hideFeedAds.textContent = 'ytm-rich-item-renderer:has(ad-slot-renderer), ytd-rich-item-renderer:has(ytd-ad-slot-renderer) ' +
+    '{ display: none !important; } ad-slot-renderer, ytm-ad-slot-renderer, ytd-ad-slot-renderer, ytm-promoted-video-renderer, ytd-promoted-video-renderer, ' +
+    'ytm-companion-ad-renderer, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer, ytd-promoted-sparkles-web-renderer, ' +
+    'ytd-banner-promo-renderer, #masthead-ad { display: none !important; }';
+  document.documentElement.appendChild(hideFeedAds);
+
   if (!window.fieztaPage) { return; }
 
   var told = false;
