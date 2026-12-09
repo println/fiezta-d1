@@ -382,6 +382,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
         eraseButton.visibility = visibility
         shieldView.visibility = visibility
         castButton.visibility = visibility
+        view?.findViewById<View>(R.id.home_view)?.visibility = if (hasPage) View.INVISIBLE else View.VISIBLE
         showPageIcons(hasPage)
     }
 
