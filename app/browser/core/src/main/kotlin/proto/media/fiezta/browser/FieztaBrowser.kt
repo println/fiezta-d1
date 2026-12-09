@@ -1,6 +1,7 @@
 package proto.media.fiezta.browser
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -14,9 +15,11 @@ import proto.media.fiezta.support.search.SearchEngineCatalog
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.HyflexView
+import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.media.fullscreen.PageCallbacks
 import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexProfile
+import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.api.PlaybackVerdict
@@ -39,7 +42,7 @@ import timber.log.Timber
 
 class FieztaBrowser private constructor(
     context: Context,
-    env: PluginEnv,
+    private val env: PluginEnv,
     profile: HyflexProfile,
     val policy: FieztaBrowserPolicy
 ) : HyflexView(context), KeyInput {
@@ -82,6 +85,16 @@ class FieztaBrowser private constructor(
     private var lastVisit = ""
     private var lastTitle = Pair("", "")
 
+    var videoNightMode = false
+        set(value) {
+            field = value
+            applyEnhancements()
+        }
+
+    private val enhancementWatcher = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key in BrowserSettings.ENHANCEMENT_KEYS) applyEnhancements()
+    }
+
     init {
         SiteDataDefaults.seedOnce(appContext)
         hyflex.scripts.addBridge(PluginHandlersBridge.NAME, PluginHandlersBridge(pluginInjector) { onPluginMessage?.invoke(it) })
@@ -99,6 +112,13 @@ class FieztaBrowser private constructor(
                 BrowsingHistory.of(appContext).updateLatestTitle(url, title)
             }
         })
+        hyflex.media.addListener(object : MediaListener {
+            override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, documentId: String) {
+                if (event == MediaElementEvent.LOADED_METADATA || event == MediaElementEvent.PLAYING) applyEnhancements()
+            }
+        })
+        appContext.getSharedPreferences("${appContext.packageName}_preferences", Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(enhancementWatcher)
         hyflex.navigation.addListener(object : NavigationListener {
             override fun onPageFinished(url: String?, isErrorDocument: Boolean) {
                 if (isErrorDocument || url == null || url == BLANK_PAGE) return
@@ -145,6 +165,15 @@ class FieztaBrowser private constructor(
     fun removeFromScreen() {
         detach()
         (parent as? ViewGroup)?.removeView(this)
+    }
+
+    private fun applyEnhancements() {
+        val inCar = env == PluginEnv.CAR
+        val matrix = BrowserSettings.videoColorMatrix(appContext, inCar, nightMode = videoNightMode)
+        val audioChain = BrowserSettings.audioChainJson(appContext, inCar)
+        Timber.tag(TAG).d("enhancements: color matrix %s, audio %s", matrix?.joinToString(" ") ?: "none", audioChain ?: "none")
+        hyflex.page.setMediaColorMatrix(matrix)
+        hyflex.page.setMediaAudioChain(audioChain)
     }
 
     private fun recordVisit(url: String) {

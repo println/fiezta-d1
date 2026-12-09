@@ -17,6 +17,11 @@
         android:summary="@string/settings_topic_car_general_summary" />
 
     <Preference
+        android:key="topic_enhancements"
+        android:title="@string/settings_topic_enhancements_title"
+        android:summary="@string/settings_topic_enhancements_summary" />
+
+    <Preference
         android:key="topic_plugins"
         android:title="@string/settings_topic_plugins_title"
         android:summary="@string/settings_topic_plugins_summary" />

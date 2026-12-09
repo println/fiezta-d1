@@ -494,7 +494,8 @@ abstract class CarBrowserFragment : CarFragment(), CarActivityHost.Callbacks,
         }
         appliedZoomPercent = CarBrowserSettings.getZoomPercent(context!!)
         browser.page.setInitialScale(appliedZoomPercent)
-        if (resources.getBoolean(R.bool.isNight)) {
+        fieztaBrowser.videoNightMode = resources.getBoolean(R.bool.isNight)
+        if (fieztaBrowser.videoNightMode) {
             webView.setBackgroundColor(Color.BLACK)
         }
         webView.requestFocus()

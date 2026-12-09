@@ -52,6 +52,54 @@ test('showKeyboardIfInput asks for the keyboard only on a text field', async () 
   assert.deepEqual(calls, [['showKeyboard', 'typed']]);
 });
 
+test('setColorMatrix filters the elected media and null removes the filter', () => {
+  element('clip').src = 'https://example.com/clip.mp4';
+  page().setColorMatrix('1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0');
+  assert.match(element('clip').style.filter, /__hyflex-color/);
+  assert.equal(window.document.querySelector('#__hyflex-color feColorMatrix').getAttribute('values'), '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0');
+  page().setColorMatrix(null);
+  assert.equal(element('clip').style.filter, '');
+});
+
+function fakeAudio(win) {
+  const log = [];
+  const node = (name) => ({ name, connect: (next) => log.push(`${name}>${next.name}`), disconnect() {},
+    frequency: {}, gain: {}, Q: {}, threshold: {}, ratio: {} });
+  win.AudioContext = class {
+    constructor() { this.state = 'running'; this.destination = { name: 'out' }; log.push('context'); }
+    createMediaElementSource() { return node('source'); }
+    createBiquadFilter() { return node('filter'); }
+    createDynamicsCompressor() { return node('compressor'); }
+    createGain() { return node('gain'); }
+  };
+  return log;
+}
+
+const AUDIO = '{"filters":[{"type":"peaking","frequency":2500,"gain":5,"q":1}],"compressor":{"threshold":-24,"ratio":3},"gain":1.3}';
+
+test('setAudioChain routes same-site media through filter, compressor and gain', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'blob:https://example.com/abc';
+  page().setAudioChain(AUDIO);
+  assert.deepEqual(log, ['context', 'source>filter', 'filter>compressor', 'compressor>gain', 'gain>out']);
+});
+
+test('setAudioChain leaves media from another site alone so it never goes silent', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'https://cdn.other.com/clip.mp4';
+  page().setAudioChain(AUDIO);
+  assert.deepEqual(log, []);
+});
+
+test('setAudioChain with null keeps the route but drops the effects', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'https://example.com/clip.mp4';
+  page().setAudioChain(AUDIO);
+  log.length = 0;
+  page().setAudioChain(null);
+  assert.deepEqual(log, ['source>out']);
+});
+
 test('setAspectRatio fits the elected media', () => {
   element('clip').src = 'https://example.com/clip.mp4';
   page().setAspectRatio('cover');

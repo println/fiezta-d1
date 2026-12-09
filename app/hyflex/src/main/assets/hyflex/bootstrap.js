@@ -305,6 +305,63 @@
     return largest(all.filter(function(video) { return !video.paused && playable(video); })) || largest(all.filter(playable));
   }
 
+  var COLOR_FILTER_ID = '__hyflex-color';
+  var audioChains = new WeakMap();
+
+  function audioIsRoutable(media) {
+    var source = media.currentSrc || media.src;
+    if (!source) { return false; }
+    if (source.indexOf('blob:') === 0 || media.crossOrigin !== null) { return true; }
+    return new URL(source, location.href).origin === location.origin;
+  }
+
+  function connectAudioChain(chain, spec) {
+    var context = chain.context;
+    chain.source.disconnect();
+    chain.nodes.forEach(function(node) { node.disconnect(); });
+    chain.nodes = [];
+    if (spec) {
+      (spec.filters || []).forEach(function(filter) {
+        var node = context.createBiquadFilter();
+        node.type = filter.type;
+        node.frequency.value = filter.frequency;
+        node.gain.value = filter.gain || 0;
+        node.Q.value = filter.q || 1;
+        chain.nodes.push(node);
+      });
+      if (spec.compressor) {
+        var compressor = context.createDynamicsCompressor();
+        compressor.threshold.value = spec.compressor.threshold;
+        compressor.ratio.value = spec.compressor.ratio;
+        chain.nodes.push(compressor);
+      }
+      var gain = context.createGain();
+      gain.gain.value = spec.gain || 1;
+      chain.nodes.push(gain);
+    }
+    var last = chain.source;
+    chain.nodes.forEach(function(node) { last.connect(node); last = node; });
+    last.connect(context.destination);
+  }
+
+
+  function colorMatrixElement() {
+    var existing = document.querySelector('#' + COLOR_FILTER_ID + ' feColorMatrix');
+    if (existing) { return existing; }
+    var namespace = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(namespace, 'svg');
+    svg.setAttribute('style', 'position:absolute;width:0;height:0');
+    var filter = document.createElementNS(namespace, 'filter');
+    filter.id = COLOR_FILTER_ID;
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+    var matrix = document.createElementNS(namespace, 'feColorMatrix');
+    matrix.setAttribute('type', 'matrix');
+    filter.appendChild(matrix);
+    svg.appendChild(filter);
+    document.documentElement.appendChild(svg);
+    return matrix;
+  }
+
   window.__hyflexPage = {
     showKeyboardIfInput: function() {
       setTimeout(function() {
@@ -345,6 +402,28 @@
     setObjectPosition: function(position) {
       var media = electMedia();
       if (media) { media.style.objectPosition = position; }
+    },
+    setColorMatrix: function(values) {
+      var media = electMedia();
+      if (!media) { return; }
+      if (!values) { media.style.filter = ''; return; }
+      colorMatrixElement().setAttribute('values', values);
+      media.style.filter = 'url(#' + COLOR_FILTER_ID + ')';
+    },
+    setAudioChain: function(json) {
+      var media = electMedia();
+      if (!media) { return; }
+      var chain = audioChains.get(media);
+      if (chain && chain.json === json) { return; }
+      if (!chain) {
+        if (!json || !audioIsRoutable(media)) { return; }
+        var context = new AudioContext();
+        chain = { context: context, source: context.createMediaElementSource(media), nodes: [] };
+        audioChains.set(media, chain);
+      }
+      chain.json = json;
+      connectAudioChain(chain, json ? JSON.parse(json) : null);
+      if (chain.context.state === 'suspended') { chain.context.resume(); }
     },
     requestFullScreen: function() {
       var target = fullScreenTarget();

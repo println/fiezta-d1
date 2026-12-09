@@ -67,6 +67,7 @@ open class BrowserSettingsFragment : PreferenceFragment() {
         bindTopic("topic_general", R.xml.settings_general, R.string.settings_topic_general_title)
         bindTopic("topic_privacy", R.xml.settings_privacy, R.string.settings_topic_privacy_title)
         bindTopic("topic_car_general", R.xml.settings_car_general, R.string.settings_topic_car_general_title)
+        bindTopic("topic_enhancements", R.xml.settings_enhancements, R.string.settings_topic_enhancements_title)
     }
 
     protected fun bindTopic(key: String, @XmlRes screenXml: Int, @StringRes title: Int) {
