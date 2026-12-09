@@ -72,6 +72,18 @@ test('once the ad is over the video is left alone', async () => {
   page.close();
 });
 
+test('the video that reuses the ad element is not skipped before the ad state catches up', async () => {
+  const page = adPage();
+  const { video } = showAd(page);
+  await page.waitFor(() => video.currentTime === 15, 500);
+  page.document.getElementById('movie_player').classList.remove('ad-showing');
+  Object.defineProperty(video, 'duration', { value: 465, configurable: true });
+  video.currentTime = 0;
+  page.fireMediaEvent(video, 'durationchange');
+  assert.equal(video.currentTime, 0);
+  page.close();
+});
+
 test('each skipped ad gives feedback once', async () => {
   const page = adPage();
   const { video } = showAd(page);

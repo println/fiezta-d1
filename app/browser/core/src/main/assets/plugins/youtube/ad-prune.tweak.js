@@ -26,7 +26,7 @@
 
   function skipAd(elements) {
     var video = elements.adVideo;
-    if (video && isFinite(video.duration) && video.duration > 0) {
+    if (video && video.closest('.ad-showing') && isFinite(video.duration) && video.duration > 0) {
       try { video.currentTime = video.duration; } catch (e) {}
     }
     if (elements.skipButton) { elements.skipButton.click(); }

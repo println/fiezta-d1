@@ -51,7 +51,7 @@
       feedback('skippingAd');
       return;
     }
-    if (ads.adVideo && isFinite(ads.adVideo.duration)) {
+    if (ads.adVideo && ads.adVideo.closest('.ad-showing') && isFinite(ads.adVideo.duration)) {
       ads.adVideo.currentTime = ads.adVideo.duration;
       feedback('skippingAd');
       return;
