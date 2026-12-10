@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Alleen deze keer</string>
     <string name="microphone_prompt_deny">Niet toestaan</string>
     <string name="car_external_link_title">Openen op de telefoon?</string>
-    <string name="car_fullscreen_mode_plugin">Plug-in</string>
+    <string name="car_fullscreen_mode_plugin">Pagina</string>
     <string name="car_fullscreen_mode_native">Native</string>
     <string name="car_fullscreen_cover_up">Beeld omhoog</string>
     <string name="car_fullscreen_cover_down">Beeld omlaag</string>

@@ -53,7 +53,7 @@
     <string name="microphone_prompt_deny">Don\'t allow</string>
     <string name="car_external_link_title">Open on the phone?</string>
     <string name="car_fullscreen_exit">Exit</string>
-    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_plugin">Page</string>
     <string name="car_fullscreen_mode_native">Native</string>
     <string name="car_fullscreen_cover_up">Move the picture up</string>
     <string name="car_fullscreen_cover_down">Move the picture down</string>

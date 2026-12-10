@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Jen tentokrát</string>
     <string name="microphone_prompt_deny">Nepovolit</string>
     <string name="car_external_link_title">Otevřít v telefonu?</string>
-    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_plugin">Stránka</string>
     <string name="car_fullscreen_mode_native">Nativní</string>
     <string name="car_fullscreen_cover_up">Posunout obraz nahoru</string>
     <string name="car_fullscreen_cover_down">Posunout obraz dolů</string>

@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Yalnızca bu sefer</string>
     <string name="microphone_prompt_deny">İzin verme</string>
     <string name="car_external_link_title">Telefonda açılsın mı?</string>
-    <string name="car_fullscreen_mode_plugin">Eklenti</string>
+    <string name="car_fullscreen_mode_plugin">Sayfa</string>
     <string name="car_fullscreen_mode_native">Yerel</string>
     <string name="car_fullscreen_cover_up">Görüntüyü yukarı taşı</string>
     <string name="car_fullscreen_cover_down">Görüntüyü aşağı taşı</string>

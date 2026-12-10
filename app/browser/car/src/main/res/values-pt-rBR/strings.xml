@@ -93,7 +93,7 @@
         <item>expandir</item>
     </string-array>
     <string name="car_fullscreen_exit">Sair</string>
-    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_plugin">Página</string>
     <string name="car_fullscreen_mode_native">Nativo</string>
     <string name="car_fullscreen_cover_up">Subir a imagem</string>
     <string name="car_fullscreen_cover_down">Descer a imagem</string>

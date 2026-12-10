@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Ainult seekord</string>
     <string name="microphone_prompt_deny">Ära luba</string>
     <string name="car_external_link_title">Kas avada telefonis?</string>
-    <string name="car_fullscreen_mode_plugin">Pistikprogramm</string>
+    <string name="car_fullscreen_mode_plugin">Leht</string>
     <string name="car_fullscreen_mode_native">Omane</string>
     <string name="car_fullscreen_cover_up">Liiguta pilti üles</string>
     <string name="car_fullscreen_cover_down">Liiguta pilti alla</string>

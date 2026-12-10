@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Только сейчас</string>
     <string name="microphone_prompt_deny">Не разрешать</string>
     <string name="car_external_link_title">Открыть на телефоне?</string>
-    <string name="car_fullscreen_mode_plugin">Плагин</string>
+    <string name="car_fullscreen_mode_plugin">Страница</string>
     <string name="car_fullscreen_mode_native">Встроенный</string>
     <string name="car_fullscreen_cover_up">Сдвинуть изображение вверх</string>
     <string name="car_fullscreen_cover_down">Сдвинуть изображение вниз</string>
