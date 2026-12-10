@@ -18,6 +18,10 @@
   var wasEverAudibleOnThisUrl = false;
   var trackCarriedUntil = 0;
 
+  function reportReceived(name, by, commandId) {
+    if (window.fieztaplugins && window.fieztaplugins.onEventReceived) { window.fieztaplugins.onEventReceived(name, by, String(commandId)); }
+  }
+
   function publishHandlers() {
     if (!window.fieztaplugins) { return; }
     var names = Object.keys(handlers);
@@ -232,18 +236,19 @@
       [].concat(names).forEach(function(name) { handlers[name] = fn; });
       publishHandlers();
     },
-    dispatch: function(name, argument) {
+    dispatch: function(name, argument, commandId) {
       var fn = handlers[name];
       if (fn) {
+        reportReceived(name, 'plugin', commandId);
         fn(argument);
         return;
       }
       var captured = capturedActionHandlers[CAPTURED_ACTION_BY_EVENT[name]];
-      if (captured) {
-        var details = { action: CAPTURED_ACTION_BY_EVENT[name] };
-        if (name === 'seekTo') { details.seekTime = Number(argument); }
-        captured(details);
-      }
+      if (!captured) { reportReceived(name, 'nobody', commandId); return; }
+      reportReceived(name, 'page', commandId);
+      var details = { action: CAPTURED_ACTION_BY_EVENT[name] };
+      if (name === 'seekTo') { details.seekTime = Number(argument); }
+      captured(details);
     },
     setAvailable: function(available) {
       if ('next' in available) { reportedNext = !!available.next; }

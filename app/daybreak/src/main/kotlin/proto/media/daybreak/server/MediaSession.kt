@@ -34,6 +34,7 @@ class MediaSession internal constructor(
         get() = renderer.id
 
     private var published = MediaStateDto.EMPTY
+    private var currentCommandId = CommandIds.next()
 
     val state: MediaStateDto
         get() = synchronized(lock) { published }
@@ -53,7 +54,10 @@ class MediaSession internal constructor(
 
     fun report(event: RendererEventDto) = synchronized(lock) {
         if (!open) return
-        log.debug("in $event")
+        if (event is RendererEventDto.Read) currentCommandId = event.commandId ?: CommandIds.next()
+        if (event !is RendererEventDto.Read || event.reading.playing != reading.playing || event.reading.trackIdentity != reading.trackIdentity) {
+            log.debug("[$currentCommandId] in $event")
+        }
         when (event) {
             is RendererEventDto.Read -> {
                 if (event.reading.playing || event.reading.trackIdentity != reading.trackIdentity) {
@@ -76,19 +80,20 @@ class MediaSession internal constructor(
         remember()
     }
 
-    fun send(command: MediaCommandDto) = synchronized(lock) {
+    fun send(command: MediaCommandDto, commandId: String = CommandIds.next()) = synchronized(lock) {
         if (!open) return
+        currentCommandId = commandId
         if (availability == RendererAvailability.ABSENT) {
-            log.debug("$command discarded, renderer ${renderer.id} is absent")
+            log.debug("[$commandId] $command discarded, renderer ${renderer.id} is absent")
             return
         }
         val routed = QueueNavigation.route(command, queue, positionMillis())
-        if (routed != command) log.debug("$command resolved by the queue as $routed")
-        execute(routed)
+        if (routed != command) log.debug("[$commandId] $command resolved by the queue as $routed")
+        execute(routed, commandId)
     }
 
-    private fun execute(command: MediaCommandDto) {
-        log.debug("$command sent to renderer ${renderer.id}")
+    private fun execute(command: MediaCommandDto, commandId: String) {
+        log.debug("[$commandId] $command sent to renderer ${renderer.id}")
         val stopping = command == MediaCommandDto.Stop
         if (stopped != stopping) {
             stopped = stopping
@@ -99,7 +104,7 @@ class MediaSession internal constructor(
             pendingSeekMillis = command.positionMillis
             republish()
         }
-        renderer.execute(command)
+        renderer.execute(command, commandId)
     }
 
     private fun expect(command: MediaCommandDto) = synchronized(lock) {
@@ -118,13 +123,20 @@ class MediaSession internal constructor(
     private fun expire(echoed: CommandEcho) = synchronized(lock) {
         if (echo !== echoed) return
         if (!echoed.survives(reading, clock())) echo = null
+        if (echoed.expectsPlaying && !reading.playing) openSlot()
         republish()
+    }
+
+    private fun openSlot() {
+        val slot = host.slot?.takeIf { it.uri.isNotEmpty() } ?: return
+        log.debug("[$currentCommandId] play did not start: opening the slot ${slot.uri} at ${slot.positionMillis}ms")
+        execute(MediaCommandDto.Open(slot.uri, slot.positionMillis), currentCommandId)
     }
 
     private fun republish() {
         val previous = published
         published = project()
-        if (worthEventing(previous, published)) host.publish(published)
+        if (worthEventing(previous, published)) host.publish(published, currentCommandId)
     }
 
     private fun worthEventing(previous: MediaStateDto, next: MediaStateDto): Boolean =
@@ -156,7 +168,7 @@ class MediaSession internal constructor(
 
     private fun restore() {
         val snapshot = host.slot ?: return
-        log.debug("restored ${snapshot.track.title} for renderer ${renderer.id}")
+        log.debug("restored for renderer ${renderer.id}: uri=${snapshot.uri}, position=${snapshot.positionMillis}ms")
         reading = MediaReadingDto.EMPTY.copy(
             title = snapshot.track.title,
             artist = snapshot.track.artist,
@@ -197,6 +209,6 @@ class MediaSession internal constructor(
             durationMillis = published.progress.durationMillis,
             queue = published.queue
         )
-        host.remember(snapshot)
+        host.remember(snapshot, currentCommandId)
     }
 }

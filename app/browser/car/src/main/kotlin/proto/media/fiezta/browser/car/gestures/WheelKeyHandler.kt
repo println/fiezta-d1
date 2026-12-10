@@ -3,16 +3,17 @@ package proto.media.fiezta.browser.car.gestures
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
+import proto.media.fiezta.browser.car.CommandIds
 import proto.media.fiezta.browser.car.events.CarEvent
 import proto.media.fiezta.browser.car.events.CarEventBus
 import proto.media.fiezta.browser.keys.KeyHandler
 
-class WheelKeyHandler(private val bus: () -> CarEventBus) : KeyHandler {
+class WheelKeyHandler(private val bus: () -> CarEventBus, private val keyCommandId: () -> String?) : KeyHandler {
 
     private val handler = Handler(Looper.getMainLooper())
     private val secondPressExpiry: Runnable = Runnable { gestures.onWaitExpired() }
     private val gestures: WheelGestures = WheelGestures(object : WheelGestures.Output {
-        override fun publish(event: CarEvent, forward: Boolean) = bus().publish(event, forward)
+        override fun publish(event: CarEvent, forward: Boolean) = bus().publish(event, forward, commandId())
 
         override fun waitForSecondPress() {
             handler.postDelayed(secondPressExpiry, SECOND_PRESS_WINDOW_MS)
@@ -41,12 +42,14 @@ class WheelKeyHandler(private val bus: () -> CarEventBus) : KeyHandler {
             event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 -> playPauseHeld = false
             event.action == KeyEvent.ACTION_DOWN && !playPauseHeld -> {
                 playPauseHeld = true
-                bus().publish(CarEvent.MEDIA_TOGGLE_FULLSCREEN)
+                bus().publish(CarEvent.MEDIA_TOGGLE_FULLSCREEN, commandId = commandId())
             }
-            event.action == KeyEvent.ACTION_UP && !playPauseHeld -> bus().publish(CarEvent.COMMIT)
+            event.action == KeyEvent.ACTION_UP && !playPauseHeld -> bus().publish(CarEvent.COMMIT, commandId = commandId())
         }
         return true
     }
+
+    private fun commandId() = keyCommandId() ?: CommandIds.next()
 
     private companion object {
         const val SECOND_PRESS_WINDOW_MS = 250L

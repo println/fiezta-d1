@@ -7,7 +7,7 @@ class CarEventBusTest {
 
     private val toBrowser = mutableListOf<CarEvent>()
     private var playing = false
-    private val bus = CarEventBus({ toBrowser.add(it) }) { playing }
+    private val bus = CarEventBus({ event, _ -> toBrowser.add(event) }) { playing }
 
     @Test
     fun withNothingFocusedTheBrowserGetsTheEvent() {
@@ -19,8 +19,8 @@ class CarEventBusTest {
     fun theLastHandlerTakingFocusGetsEverythingAndNothingReachesTheBrowser() {
         val first = mutableListOf<CarEvent>()
         val second = mutableListOf<CarEvent>()
-        bus.take { first.add(it) }
-        bus.take { second.add(it) }
+        bus.take { event, _ -> first.add(event) }
+        bus.take { event, _ -> second.add(event) }
         bus.publish(CarEvent.LEFT)
         assertEquals(emptyList<CarEvent>(), first)
         assertEquals(listOf(CarEvent.LEFT), second)
@@ -29,7 +29,7 @@ class CarEventBusTest {
 
     @Test
     fun releasingFocusGivesTheEventsBackToTheBrowser() {
-        val dialog = CarEventHandler { }
+        val dialog = CarEventHandler { _, _ -> }
         bus.take(dialog)
         bus.release(dialog)
         bus.publish(CarEvent.COMMIT)
@@ -54,7 +54,7 @@ class CarEventBusTest {
     fun aFocusedDialogNeverGetsMediaEvents() {
         playing = true
         val dialog = mutableListOf<CarEvent>()
-        bus.take { dialog.add(it) }
+        bus.take { event, _ -> dialog.add(event) }
         bus.publish(CarEvent.RIGHT, forward = true)
         assertEquals(listOf(CarEvent.RIGHT), dialog)
     }

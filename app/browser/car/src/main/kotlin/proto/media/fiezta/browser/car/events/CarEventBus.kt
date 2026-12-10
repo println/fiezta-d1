@@ -1,5 +1,6 @@
 package proto.media.fiezta.browser.car.events
 
+import proto.media.fiezta.browser.car.CommandIds
 import timber.log.Timber
 
 class CarEventBus(
@@ -17,16 +18,16 @@ class CarEventBus(
         focus.remove(handler)
     }
 
-    fun publish(event: CarEvent, forward: Boolean? = null) {
+    fun publish(event: CarEvent, forward: Boolean? = null, commandId: String = CommandIds.next()) {
         val owner = focus.lastOrNull()
         if (owner != null) {
-            Timber.tag(TAG).d("$event forward=$forward -> focused ${owner.javaClass.simpleName}")
-            owner.handle(event)
+            Timber.tag(TAG).d("[$commandId] event sent: $event, forward=$forward, to=${owner.javaClass.simpleName}")
+            owner.handle(event, commandId)
             return
         }
         val routed = if (isPlaying()) asMedia(event, forward) else event
-        Timber.tag(TAG).d("$event forward=$forward -> browser as $routed")
-        browser.handle(routed)
+        Timber.tag(TAG).d("[$commandId] event sent: $event, forward=$forward, to=browser as $routed")
+        browser.handle(routed, commandId)
     }
 
     private companion object {

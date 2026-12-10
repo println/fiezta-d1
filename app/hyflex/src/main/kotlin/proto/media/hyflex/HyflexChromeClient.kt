@@ -22,6 +22,7 @@ internal interface ChromeHooks {
     fun onIconReceived(url: String?, icon: Bitmap)
     fun onTitleReceived(url: String?, title: String)
     fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message): Boolean
+    fun onFullscreenChanged(fullscreen: Boolean)
 }
 
 open class HyflexChromeClient : WebChromeClient(),
@@ -130,6 +131,7 @@ open class HyflexChromeClient : WebChromeClient(),
                 handleVideoStretching()
             }
 
+            hooks?.onFullscreenChanged(true)
             toggledFullscreenCallback?.toggledFullscreen(true)
         }
     }
@@ -174,6 +176,7 @@ open class HyflexChromeClient : WebChromeClient(),
 
         callback?.onCustomViewHidden()
 
+        hooks?.onFullscreenChanged(false)
         toggledFullscreenCallback?.toggledFullscreen(false)
     }
 

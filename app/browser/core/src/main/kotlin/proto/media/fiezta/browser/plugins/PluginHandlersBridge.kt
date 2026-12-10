@@ -12,12 +12,19 @@ class PluginHandlersBridge(
 ) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var lastEvents: Set<String>? = null
 
     @JavascriptInterface
     fun onHandlersChanged(names: String) {
         val events = names.split(',').filter { it.isNotEmpty() }.toSet()
-        Timber.tag(TAG).d("plugin handles $events")
+        if (events != lastEvents) Timber.tag(TAG).d("plugin handles $events")
+        lastEvents = events
         mainHandler.post { listener.onHandlersChanged(events) }
+    }
+
+    @JavascriptInterface
+    fun onEventReceived(name: String, by: String, commandId: String) {
+        Timber.tag(TAG).d("[$commandId] event received: $name, handledBy=$by")
     }
 
     @JavascriptInterface

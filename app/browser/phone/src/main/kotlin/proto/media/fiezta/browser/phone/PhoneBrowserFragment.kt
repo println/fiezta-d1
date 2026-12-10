@@ -37,7 +37,6 @@ import proto.media.fiezta.browser.FieztaBrowser
 import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.hyflex.HyflexBrowser
 import proto.media.hyflex.navigation.HostName
-import java.util.concurrent.atomic.AtomicInteger
 import proto.media.fiezta.browser.search.AutocompleteUtils
 import proto.media.fiezta.browser.search.SearchSuggestClient
 import proto.media.hyflex.api.LoadingState
@@ -61,7 +60,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
     protected lateinit var browser: HyflexBrowser
         private set
     private val webView: View
-        get() = fieztaBrowser.pageView!!
+        get() = fieztaBrowser.view.pageView!!
     private lateinit var editText: UrlEditText
     private lateinit var progressBar: ProgressBar
     private lateinit var eraseButton: ImageButton
@@ -81,7 +80,6 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
 
     private var currentFavicon: Bitmap? = null
 
-    private val blockedCount = AtomicInteger()
 
     private var pageHadError = false
 
@@ -145,10 +143,10 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
         SettingsStorage.registerChangeListener(requireActivity(), siteSettingsListener)
         browser.navigation.addListener(browserListener)
         browser.page.addListener(browserListener)
-        fieztaBrowser.showIn(view.findViewById(R.id.web_view_slot))
+        fieztaBrowser.view.showIn(view.findViewById(R.id.web_view_slot))
         webView.id = R.id.web_view
-        val videoEnabledWebChromeClient = fieztaBrowser.chromeClient!!
-        fieztaBrowser.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
+        val videoEnabledWebChromeClient = fieztaBrowser.view.chromeClient!!
+        fieztaBrowser.view.bindVideoChrome(webViewContainer, fullScreenView, ProgressBar(activity))
         videoEnabledWebChromeClient.protectedContentAllowed = { BrowserSettings.isProtectedContentAllowed(requireContext()) }
         showHome()
         webView.setOnKeyListener { v, keyCode, event ->
@@ -231,7 +229,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
             hideKeyboard(editText)
             editText.clearFocus()
             val hasPage = webView.visibility == View.VISIBLE
-            BrowserMenuPopup.show(requireActivity(), overflowButton, browser, hasPage, menu, ::showBookmarksScreen, ::showHistoryScreen)
+            BrowserMenuPopup.show(requireActivity(), overflowButton, browser, fieztaBrowser.page.config, hasPage, menu, ::showBookmarksScreen, ::showHistoryScreen)
         }
         editOverlay.setOnClickListener {
             hideKeyboard(editText)
@@ -321,7 +319,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
     }
 
     private fun showSiteInfo() {
-        SiteInfoPopup.show(requireActivity(), browser.navigation.url, currentFavicon, blockedCount.get(), browser.scripts) {
+        SiteInfoPopup.show(requireActivity(), browser.navigation.url, currentFavicon, fieztaBrowser.page.adblock.blocked.value, browser.scripts) {
             updateShieldIcon()
         }
     }
@@ -412,7 +410,7 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
         super.onDestroyView()
         SettingsStorage.unregisterChangeListener(requireActivity(), siteSettingsListener)
         searchSuggestClient.shutdown()
-        fieztaBrowser.removeFromScreen()
+        fieztaBrowser.view.removeFromScreen()
         fieztaBrowser.policy.microphonePrompt = null
         browser.destroy()
     }
@@ -549,10 +547,6 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
 
     private val browserListener = object : NavigationListener, PageListener {
 
-        override fun onRequestBlocked(url: String) {
-            blockedCount.incrementAndGet()
-        }
-
         override fun onIconReceived(url: String?, icon: Bitmap) {
             currentFavicon = icon
         }
@@ -565,7 +559,6 @@ open class PhoneBrowserFragment : Fragment(), BookmarksClickCallback, HistoryFra
             transaction: NavigationTransaction, url: String, favicon: Bitmap?, isErrorDocument: Boolean
         ) {
             currentFavicon = null
-            blockedCount.set(0)
             if (!isErrorDocument) {
                 pageHadError = false
             }

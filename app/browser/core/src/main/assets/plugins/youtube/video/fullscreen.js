@@ -8,7 +8,9 @@
     var button = document.querySelector(FULLSCREEN_BUTTONS);
     if (button) { button.click(); return; }
     var player = elementsOf('trackChanged').player;
-    if (player && player.requestFullscreen) { player.requestFullscreen(); }
+    if (!player || !player.requestFullscreen) { console.warn('fullscreen: no button and no player'); return; }
+    var result = player.requestFullscreen();
+    if (result && result.catch) { result.catch(function(e) { console.warn('fullscreen refused: ' + e); }); }
   }
   function exitFullscreen() {
     if (document.fullscreenElement) { document.exitFullscreen(); }

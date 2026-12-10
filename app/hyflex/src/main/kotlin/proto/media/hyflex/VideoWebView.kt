@@ -33,6 +33,13 @@ open class VideoWebView @JvmOverloads constructor(
 
     var carInputHooks: ((WebView) -> Unit)? = null
 
+    var windowFocusListener: ((Boolean) -> Unit)? = null
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        windowFocusListener?.invoke(hasWindowFocus)
+    }
+
     override fun onPause() {
     }
 

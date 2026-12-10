@@ -7,6 +7,7 @@ import proto.media.daybreak.dto.RendererAvailability
 import proto.media.daybreak.dto.RendererEventDto
 import proto.media.daybreak.server.MediaServer
 import proto.media.daybreak.server.MediaSession
+import proto.media.fiezta.app.config.CommandIds
 import proto.media.fiezta.app.features.domain.core.media.MediaQueueMapping
 import proto.media.fiezta.app.features.domain.core.media.MediaReadingMapping
 import proto.media.fiezta.browser.media.BrowserMediaListener
@@ -53,33 +54,34 @@ class BrowserMediaRenderer(
 
     private fun resumeIfInterrupted(attached: MediaPlayback) {
         val slot = session.slot
-        Timber.tag(TAG).d("Car browser up, slot ${slot?.uri} interrupted=${slot?.interrupted}")
+        val commandId = CommandIds.next()
+        Timber.tag(TAG).d("[$commandId] car browser up: slot=${slot?.uri}, position=${slot?.positionMillis}ms, interrupted=${slot?.interrupted}")
         if (slot == null || !slot.interrupted || slot.uri.isEmpty()) return
-        attached.open(slot.uri, slot.positionMillis)
+        attached.open(slot.uri, slot.positionMillis, commandId)
     }
 
     private fun report(state: BrowserMediaState) {
         lastState = state
-        session.report(RendererEventDto.Read(MediaReadingMapping.toReading(state)))
+        session.report(RendererEventDto.Read(MediaReadingMapping.toReading(state), state.commandId))
     }
 
     private fun reportQueue(queue: BrowserMediaQueue) {
         session.report(RendererEventDto.QueueRead(MediaQueueMapping.toQueue(queue)))
     }
 
-    override fun execute(command: MediaCommandDto) {
+    override fun execute(command: MediaCommandDto, commandId: String) {
         val media = playback ?: obtainPlayback()
-        Timber.tag(TAG).d("Execute $command")
+        Timber.tag(TAG).d("[$commandId] execute $command")
         when (command) {
-            MediaCommandDto.Play -> media.play()
-            MediaCommandDto.Pause -> media.pause()
-            MediaCommandDto.Stop -> media.stop()
-            MediaCommandDto.SkipToNext -> media.next()
-            MediaCommandDto.SkipToPrevious -> media.previous()
-            MediaCommandDto.FastForward -> media.seekBy(SEEK_STEP_SECONDS)
-            MediaCommandDto.Rewind -> media.seekBy(-SEEK_STEP_SECONDS)
-            is MediaCommandDto.SeekTo -> media.seekTo(command.positionMillis)
-            is MediaCommandDto.Open -> media.open(command.uri, command.positionMillis)
+            MediaCommandDto.Play -> media.play(commandId)
+            MediaCommandDto.Pause -> media.pause(commandId)
+            MediaCommandDto.Stop -> media.stop(commandId)
+            MediaCommandDto.SkipToNext -> media.next(commandId)
+            MediaCommandDto.SkipToPrevious -> media.previous(commandId)
+            MediaCommandDto.FastForward -> media.seekBy(SEEK_STEP_SECONDS, commandId)
+            MediaCommandDto.Rewind -> media.seekBy(-SEEK_STEP_SECONDS, commandId)
+            is MediaCommandDto.SeekTo -> media.seekTo(command.positionMillis, commandId)
+            is MediaCommandDto.Open -> media.open(command.uri, command.positionMillis, commandId)
             is MediaCommandDto.SkipToQueueItem -> Unit
         }
     }

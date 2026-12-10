@@ -202,38 +202,45 @@ class PlayerService : MediaBrowserServiceCompat() {
     private val hookedKeys = mutableSetOf<HookedKey>()
     private val skipKeyGesture = SkipKeyGesture()
 
-    private fun hooksHandle(event: KeyEvent): Boolean {
-        Timber.tag(TAG).d("Key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
+    private fun hooksHandle(event: KeyEvent, commandId: String): Boolean {
+        Timber.tag(TAG).d("[$commandId] key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
         if (!hookedKeys.add(HookedKey(event))) {
-            Timber.tag(TAG).d("Duplicate key ignored")
+            Timber.tag(TAG).d("[$commandId] duplicate key ignored")
             return true
         }
         if (hookedKeys.size > HOOKED_KEYS_KEPT) hookedKeys.remove(hookedKeys.first())
-        return keyListeners.any { it.onKey(event) }
+        return keyListeners.any { it.onKey(event, commandId) }
     }
 
     private data class HookedKey(val keyCode: Int, val action: Int, val downTime: Long, val eventTime: Long) {
         constructor(event: KeyEvent) : this(event.keyCode, event.action, event.downTime, event.eventTime)
     }
 
-    private fun command(keyCode: Int, toListeners: PlayerCommandListener.() -> Unit) {
+    private fun command(keyCode: Int, commandId: String = CommandIds.next(), toListeners: PlayerCommandListener.(String) -> Unit) {
         if (commandListeners.isNotEmpty()) {
-            Timber.tag(TAG).d("Command ${KeyEvent.keyCodeToString(keyCode)} to ${commandListeners.size} listener(s)")
-            commandListeners.forEach(toListeners)
+            Timber.tag(TAG).d("[$commandId] command ${KeyEvent.keyCodeToString(keyCode)} to ${commandListeners.size} listener(s)")
+            commandListeners.forEach { it.toListeners(commandId) }
             return
         }
         val now = SystemClock.uptimeMillis()
-        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
-        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0), commandId)
+        hooksHandle(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0), commandId)
+    }
+
+    private fun toListeners(name: String, call: PlayerCommandListener.(String) -> Unit) {
+        val commandId = CommandIds.next()
+        Timber.tag(TAG).d("[$commandId] $name")
+        commandListeners.forEach { it.call(commandId) }
     }
 
     private inner class KeyCallback : MediaSessionCompat.Callback() {
         override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
             val event = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
-            return hooksHandle(event) || handleSkipKey(event) || super.onMediaButtonEvent(mediaButtonEvent)
+            val commandId = CommandIds.next()
+            return hooksHandle(event, commandId) || handleSkipKey(event, commandId) || super.onMediaButtonEvent(mediaButtonEvent)
         }
 
-        private fun handleSkipKey(event: KeyEvent): Boolean {
+        private fun handleSkipKey(event: KeyEvent, commandId: String): Boolean {
             val forward = when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_NEXT -> true
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> false
@@ -244,12 +251,12 @@ class PlayerService : MediaBrowserServiceCompat() {
                 KeyEvent.ACTION_UP -> skipKeyGesture.onUp(forward)
                 else -> null
             }
-            Timber.tag(TAG).d("Skip key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} -> $command")
+            Timber.tag(TAG).d("[$commandId] skip key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} -> $command")
             when (command) {
-                SkipKeyGesture.Command.SKIP_TO_NEXT -> onSkipToNext()
-                SkipKeyGesture.Command.SKIP_TO_PREVIOUS -> onSkipToPrevious()
-                SkipKeyGesture.Command.FAST_FORWARD -> onFastForward()
-                SkipKeyGesture.Command.REWIND -> onRewind()
+                SkipKeyGesture.Command.SKIP_TO_NEXT -> command(KeyEvent.KEYCODE_MEDIA_NEXT, commandId) { onSkipToNext(it) }
+                SkipKeyGesture.Command.SKIP_TO_PREVIOUS -> command(KeyEvent.KEYCODE_MEDIA_PREVIOUS, commandId) { onSkipToPrevious(it) }
+                SkipKeyGesture.Command.FAST_FORWARD -> command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, commandId) { onFastForward(it) }
+                SkipKeyGesture.Command.REWIND -> command(KeyEvent.KEYCODE_MEDIA_REWIND, commandId) { onRewind(it) }
                 null -> Unit
             }
             return true
@@ -257,53 +264,45 @@ class PlayerService : MediaBrowserServiceCompat() {
 
         override fun onPlay() {
             val request = offer.playRequest()
-            Timber.tag(TAG).d("Play requests $request")
             when (request) {
-                PlayerOffer.PlayRequest.Continue -> command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay() }
-                is PlayerOffer.PlayRequest.OpenLibraryItem -> commandListeners.forEach { it.onPlayFromLibrary(request.id) }
-                PlayerOffer.PlayRequest.None -> Unit
+                PlayerOffer.PlayRequest.Continue -> command(KeyEvent.KEYCODE_MEDIA_PLAY) { onPlay(it) }
+                is PlayerOffer.PlayRequest.OpenLibraryItem -> toListeners("play requests $request") { onPlayFromLibrary(request.id, it) }
+                PlayerOffer.PlayRequest.None -> Timber.tag(TAG).d("play requests nothing")
             }
         }
 
-        override fun onPause() = command(KeyEvent.KEYCODE_MEDIA_PAUSE) { onPause() }
+        override fun onPause() = command(KeyEvent.KEYCODE_MEDIA_PAUSE) { onPause(it) }
 
-        override fun onStop() = command(KeyEvent.KEYCODE_MEDIA_STOP) { onStop() }
+        override fun onStop() = command(KeyEvent.KEYCODE_MEDIA_STOP) { onStop(it) }
 
-        override fun onSkipToNext() = command(KeyEvent.KEYCODE_MEDIA_NEXT) { onSkipToNext() }
+        override fun onSkipToNext() = command(KeyEvent.KEYCODE_MEDIA_NEXT) { onSkipToNext(it) }
 
-        override fun onSkipToPrevious() = command(KeyEvent.KEYCODE_MEDIA_PREVIOUS) { onSkipToPrevious() }
+        override fun onSkipToPrevious() = command(KeyEvent.KEYCODE_MEDIA_PREVIOUS) { onSkipToPrevious(it) }
 
-        override fun onFastForward() = command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { onFastForward() }
+        override fun onFastForward() = command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { onFastForward(it) }
 
-        override fun onRewind() = command(KeyEvent.KEYCODE_MEDIA_REWIND) { onRewind() }
+        override fun onRewind() = command(KeyEvent.KEYCODE_MEDIA_REWIND) { onRewind(it) }
 
-        override fun onSeekTo(pos: Long) {
-            Timber.tag(TAG).d("Seek to $pos")
-            commandListeners.forEach { it.onSeekTo(pos) }
-        }
+        override fun onSeekTo(pos: Long) = toListeners("seek to $pos") { onSeekTo(pos, it) }
 
         override fun onSkipToQueueItem(id: Long) {
             val entry = publishedQueue?.entries?.getOrNull(id.toInt()) ?: return
-            Timber.tag(TAG).d("Skip to queue position $id, item ${entry.id}")
-            commandListeners.forEach { it.onSkipToQueueItem(entry.id) }
+            toListeners("skip to queue position $id, item ${entry.id}") { onSkipToQueueItem(entry.id, it) }
         }
 
-        override fun onPlayFromSearch(query: String?, extras: Bundle?) {
-            Timber.tag(TAG).d("Play from search")
-            commandListeners.forEach { it.onPlayFromSearch(query.orEmpty()) }
-        }
+        override fun onPlayFromSearch(query: String?, extras: Bundle?) =
+            toListeners("play from search") { onPlayFromSearch(query.orEmpty(), it) }
 
         override fun onCustomAction(action: String?, extras: Bundle?) {
-            Timber.tag(TAG).d("Custom action $action")
-            if (action == OPEN_APP_ID) commandListeners.forEach { it.onOpenApp() }
+            if (action == OPEN_APP_ID) toListeners("custom action $action") { onOpenApp(it) }
+            else Timber.tag(TAG).d("custom action $action ignored")
         }
 
         override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
-            Timber.tag(TAG).d("Play from media id $mediaId")
             when (mediaId) {
                 null -> return
-                OPEN_APP_ID -> commandListeners.forEach { it.onOpenApp() }
-                else -> commandListeners.forEach { it.onPlayFromLibrary(mediaId) }
+                OPEN_APP_ID -> toListeners("play from media id $mediaId") { onOpenApp(it) }
+                else -> toListeners("play from media id $mediaId") { onPlayFromLibrary(mediaId, it) }
             }
         }
     }

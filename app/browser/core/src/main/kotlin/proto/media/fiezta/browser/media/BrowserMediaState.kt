@@ -9,7 +9,8 @@ data class BrowserMediaState(
     val artworkUrl: String,
     val canSkipNext: Boolean,
     val canSkipPrevious: Boolean,
-    val mediaUri: String
+    val mediaUri: String,
+    val commandId: String? = null
 )
 
 fun interface BrowserMediaListener {

@@ -12,18 +12,18 @@ import android.widget.PopupWindow
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.widget.ImageViewCompat
-import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.fiezta.browser.bookmarks.BookmarkUtils
 import proto.media.fiezta.browser.bookmarks.BookmarksDatabase
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.navigation.HostName
+import proto.media.fiezta.browser.PageConfig
+import proto.media.fiezta.browser.api.PageDevice
 import proto.media.fiezta.browser.phone.R
 import proto.media.fiezta.browser.phone.menu.PhoneBrowserMenu
 
 object BrowserMenuPopup {
 
     @JvmStatic
-    fun show(context: Context, anchor: View, browser: HyflexBrowser, hasPage: Boolean, menu: PhoneBrowserMenu?, showBookmarks: () -> Unit, showHistory: () -> Unit) {
+    fun show(context: Context, anchor: View, browser: HyflexBrowser, config: PageConfig, hasPage: Boolean, menu: PhoneBrowserMenu?, showBookmarks: () -> Unit, showHistory: () -> Unit) {
         val content = LayoutInflater.from(context).inflate(R.layout.popup_browser_menu, null)
 
         val navRow = content.findViewById<View>(R.id.menu_nav_row)
@@ -82,13 +82,10 @@ object BrowserMenuPopup {
                 context.startActivity(Intent.createChooser(viewIntent, null))
             }
 
-            val url = browser.navigation.url
-            val host = HostName.of(url)
             val desktopSwitch = content.findViewById<SwitchCompat>(R.id.menu_desktop_site_switch)
-            desktopSwitch.isChecked = SettingsStorage.isDesktopEnabledForHost(context, host)
+            desktopSwitch.isChecked = config.device == PageDevice.DESKTOP
             desktopSwitch.setOnCheckedChangeListener { _, isChecked ->
-                SettingsStorage.setDesktopOverride(context, host, isChecked)
-                browser.navigation.reload()
+                config.setDevice(if (isChecked) PageDevice.DESKTOP else PageDevice.MOBILE)
             }
         }
 

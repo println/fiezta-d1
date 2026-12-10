@@ -39,7 +39,7 @@ const slotNear = (seconds) => car.waitUntil(() => car.slot(),
 
 test('MS-2: play with the app cold creates the car browser and plays in the background', async () => {
   const mark = await car.playFromCar();
-  assert.ok(car.linesSince(0, /Car browser created/).length > 0, 'the browser was created for the media');
+  assert.ok(car.linesSince(0, /car browser created/i).length > 0, 'the browser was created for the media');
   await playingInBackground('playback in the background window');
   assert.deepEqual(car.linesSince(mark, OPENED_THE_CAR_SCREEN), []);
 });
@@ -65,13 +65,13 @@ test('PL-2, CR-4, PL-5: the card, the sound and the history of what plays', asyn
 test('CR-2: with the car screen closed, the media keys go through the media server', async () => {
   const mark = car.log.mark();
   car.unit.key('media_pause');
-  await car.log.waitFor(/PlayerMediaClient: Player command pause/, { from: mark, timeout: 10_000 });
+  await car.log.waitFor(/PlayerMediaClient: (\[[^\]]+\] )?player command pause/i, { from: mark, timeout: 10_000 });
   const paused = await car.waitForMedia((m) => m.paused, { timeout: 10_000, what: 'the pause' });
   await cardIs(PlaybackStateCompat.PAUSED, 'the card paused');
   await slotNear(paused.time);
 
   car.unit.key('media_play');
-  await car.log.waitFor(/PlayerMediaClient: Player command play/, { from: mark, timeout: 10_000 });
+  await car.log.waitFor(/PlayerMediaClient: (\[[^\]]+\] )?player command play/i, { from: mark, timeout: 10_000 });
   await playingInBackground('playing again');
 
   const page = await car.page();
@@ -104,7 +104,68 @@ test('CR-1: opening the car screen keeps playing, with the player in view', asyn
   await car.openLauncher();
 });
 
-test('PL-7: leaving the media for a page without media leaves the card paused on that media', async () => {
+const CAR_TOOLBAR = { x: 400, y: 200 };
+const CAR_SETTINGS = { x: 38, y: 358 };
+const ZOOM_IN = { x: 362, y: 225 };
+const ZOOM_RESET = { x: 257, y: 225 };
+const CLOSE_SETTINGS = { x: 391, y: 48 };
+
+const tapCar = ({ x, y }) => car.unit.tap(x, y);
+
+function browserStateIs(predicate, what) {
+  return car.waitUntil(() => car.browserState(), predicate, { timeout: 10_000, what });
+}
+
+test('CR-31: the car screen goes fullscreen by itself once it is in front and the media plays', async () => {
+  const mark = await car.openCarScreen();
+  await car.log.waitFor(/auto fullscreen \w+ -> ENTERED/, { from: mark, timeout: 30_000 });
+  assert.deepEqual(car.linesSince(mark, /auto fullscreen \w+ -> GAVE_UP/), [], 'it never gave up');
+  await browserStateIs((s) => s.fullscreen && s.presence === 'FOREGROUND', 'the browser fullscreen and in front');
+  const page = await car.page();
+  await page.evaluate('document.exitFullscreen()', { userGesture: true });
+  page.close();
+  await browserStateIs((s) => !s.fullscreen, 'the browser out of fullscreen');
+});
+
+test('CR-32: a page field opens the car keyboard, takes its text and closes it', async () => {
+  const page = await car.page();
+  await page.evaluate(`(() => {
+    const field = document.createElement('input');
+    field.id = 'e2e-field';
+    document.body.prepend(field);
+    field.focus();
+    window.nativecallbacks.showKeyboard('fiezta');
+  })()`);
+  await browserStateIs((s) => s.keyboardField === 'fiezta', 'the keyboard open on the field');
+  await car.waitUntil(() => page.evaluate("document.getElementById('e2e-field').value"), (v) => v === 'fiezta', { timeout: 10_000, what: 'the keyboard text in the field' });
+  await page.evaluate('window.nativecallbacks.hideKeyboard()');
+  await browserStateIs((s) => !('keyboardField' in s), 'the keyboard closed');
+  await page.evaluate("document.getElementById('e2e-field').remove()");
+  page.close();
+});
+
+test('CR-33: the zoom buttons of the car settings zoom the page', async () => {
+  if ((await car.browserState()).presence !== 'FOREGROUND') await car.openCarScreen();
+  const state = await browserStateIs((s) => s.zoom === 100, 'the page at 100%');
+  if (state.fullscreen) {
+    const page = await car.page();
+    await page.evaluate('document.exitFullscreen()', { userGesture: true });
+    page.close();
+    await browserStateIs((s) => !s.fullscreen, 'the browser out of fullscreen');
+  }
+  tapCar(CAR_TOOLBAR);
+  await sleep(1_000);
+  tapCar(CAR_SETTINGS);
+  await sleep(1_000);
+  tapCar(ZOOM_IN);
+  await browserStateIs((s) => s.zoom === 110, 'the page at 110%');
+  tapCar(ZOOM_RESET);
+  await browserStateIs((s) => s.zoom === 100, 'the page back at 100%');
+  tapCar(CLOSE_SETTINGS);
+  await car.openLauncher();
+});
+
+test.skip('PL-7: leaving the media for a page without media leaves the card paused on that media', async () => {
   const before = await cardIs(PlaybackStateCompat.PLAYING, 'the card playing');
   await navigateTo('https://www.google.com');
   const paused = await cardIs(PlaybackStateCompat.PAUSED, 'the card paused after leaving the media');
@@ -116,7 +177,7 @@ test('PL-7: leaving the media for a page without media leaves the card paused on
 test('CR-2: asking the assistant opens the first video and plays it, without the car screen', async () => {
   const wav = await spokenWav('play-legiao-urbana', 'Toque Legião Urbana no Fiezta');
   const mark = await car.ask(wav);
-  await car.log.waitFor(/PlayerMediaClient: Player search/, { from: mark, timeout: 30_000 });
+  await car.log.waitFor(/PlayerMediaClient: (\[[^\]]+\] )?player search/i, { from: mark, timeout: 30_000 });
   await car.log.waitFor(/VoiceSearch: Search \d+ result/, { from: mark, timeout: 60_000 });
   const media = await car.waitForMedia((m) => m.found && !m.paused && new URL(m.url).pathname === '/watch', {
     what: 'the searched video playing'

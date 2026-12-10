@@ -18,8 +18,10 @@ import proto.media.hyflex.navigation.WindowMode
 import java.net.URLEncoder
 import proto.media.hyflex.api.BrowserSession
 import proto.media.hyflex.api.BrowserHistory
+import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaPresence
 import proto.media.hyflex.api.MediaState
+import proto.media.hyflex.api.PageDisplay
 import proto.media.hyflex.microphone.PageMicrophone
 import proto.media.hyflex.microphone.PageSpeechBridge
 import proto.media.hyflex.microphone.PageSpeechScript
@@ -65,6 +67,18 @@ import proto.media.hyflex.webviewsetup.WebViewClientHooks
 import proto.media.hyflex.webviewsetup.WebViewClients
 import proto.media.hyflex.webviewsetup.BrowserSettings
 import proto.media.hyflex.media.MediaElementEvent
+import proto.media.hyflex.media.ApplyResult
+import proto.media.hyflex.media.CommandRuntime
+import proto.media.hyflex.media.MediaChannel
+import proto.media.hyflex.media.MediaCommand
+import proto.media.hyflex.media.MediaCommands
+import proto.media.hyflex.media.Pause
+import proto.media.hyflex.media.Play
+import proto.media.hyflex.media.RetryPolicy
+import proto.media.hyflex.media.SeekTo
+import proto.media.hyflex.media.SkipTrack
+import proto.media.hyflex.media.Fullscreen
+import proto.media.hyflex.media.Stop
 import proto.media.hyflex.media.MediaSessionCommands
 import proto.media.hyflex.media.MediaStateReading
 import proto.media.hyflex.navigation.AddressResolver
@@ -80,6 +94,7 @@ import proto.media.hyflex.navigation.Scheme
 import proto.media.hyflex.navigation.SchemeMemory
 import proto.media.hyflex.navigation.SchemePolicy
 import proto.media.hyflex.pagecapture.PageCapture
+import proto.media.hyflex.api.Presence
 import proto.media.hyflex.rendering.RenderMode
 import proto.media.hyflex.rendering.RenderSurface
 import proto.media.hyflex.navigation.recovery.FailureRecovery
@@ -113,6 +128,17 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     private val navigationListeners = CopyOnWriteArrayList<NavigationListener>()
     private val pageListeners = CopyOnWriteArrayList<PageListener>()
     private val mediaListeners = CopyOnWriteArrayList<MediaListener>()
+    private val channel = MediaChannel(mediaListeners, COMMAND_ATTRIBUTION_MILLIS, CommandIds::next, SystemClock::elapsedRealtime)
+    private val commands = MediaCommands(
+        CommandRuntime(
+            applier = { command, script, onResult -> applyMediaCommand(command, script, onResult) },
+            scheduler = { delay, action -> handler.postDelayed(action, delay) },
+            clock = SystemClock::elapsedRealtime,
+            retry = RetryPolicy(COMMAND_RETRY_INTERVAL_MILLIS, COMMAND_RETRY_LIMIT_MILLIS)
+        ),
+        channel
+    )
+
     private val browserListeners = CopyOnWriteArrayList<BrowserListener>()
     private val gearhead: HyflexGearhead? = when (profile) {
         HyflexProfile.PHONE -> null
@@ -170,6 +196,8 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         }
         override fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message) =
             externalApps.createWindow(isUserGesture, resultMsg)
+        override fun onFullscreenChanged(fullscreen: Boolean) =
+            updateDisplay(if (fullscreen) PageDisplay.FULLSCREEN else PageDisplay.NORMAL)
     }
 
     private val logPrefix = if (profile == HyflexProfile.ANDROID_AUTO) "[car]" else "[phone]"
@@ -206,7 +234,6 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     private var currentDocumentIsError = false
     private var lastProgress = 0
     private var publishedLoading = LoadingState.IDLE
-    private var publishedMedia: MediaState? = null
     private val renderRecoveries = mutableListOf<Long>()
 
     @Volatile
@@ -216,14 +243,14 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
     private val microphone = PageMicrophone(appContext, { policy }, scripts, { navigation.url }) { lifecycle.documentId }
 
-    private val surface = RenderSurface(appContext, gearhead, browserListeners)
+    private val surface = RenderSurface(appContext, gearhead)
 
     private val verdictObserver = PlaybackVerdictObserver(
         clockMillis = SystemClock::elapsedRealtime,
         scheduleAfter = { delay, action -> handler.postDelayed(action, delay) },
         onVerdictChanged = { snapshot, cause ->
             Timber.tag(TAG).d("$logPrefix $snapshot after $cause")
-            mediaListeners.forEach { it.onPlaybackVerdict(snapshot) }
+            channel.onPlaybackVerdict(snapshot)
         }
     )
 
@@ -241,6 +268,9 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
     val renderMode: RenderMode
         get() = surface.mode
+
+    var presence: Presence = Presence.BACKGROUND
+        private set
 
     val hasView: Boolean
         get() = webView != null
@@ -277,6 +307,9 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         currentHost = null
         currentDocumentIsError = false
         lifecycle.begin()
+        commands.clear("WebView destroyed")
+        updatePresence("view destroyed")
+        updateDisplay(PageDisplay.NORMAL)
         publishLoading()
     }
 
@@ -318,7 +351,16 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             navigationListeners.remove(listener)
         }
 
-        fun load(input: String, search: ((String) -> String)? = null): NavigationTransaction {
+        fun load(
+            input: String,
+            search: ((String) -> String)? = null,
+            commandId: String = CommandIds.next(),
+            startAtSeconds: Int? = null
+        ): NavigationTransaction {
+            Timber.tag(TAG).d("$logPrefix [$commandId] load $input, startAt=${startAtSeconds}s")
+            commands.clear("new load $commandId")
+            channel.command(commandId)
+            startAtSeconds?.takeIf { it > 0 }?.let { enqueue(SeekTo.to(commandId, it, waitsForMedia = true)) }
             val address = AddressResolver.resolveDetailed(input, search ?: searchUrl)
             val remembered = schemeMemory.remembered(hostOf(address.url))
             val url = SchemePolicy.initialUrl(address, remembered)
@@ -386,9 +428,13 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
     inner class Input internal constructor() {
 
-        fun sendKey(keyCode: Int, metaState: Int = 0) {
-            dispatch(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
+        fun sendKey(keyCode: Int, metaState: Int = 0, commandId: String = CommandIds.next()) {
+            val windowFocus = webView?.hasWindowFocus() == true
+            val handled = dispatch(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
             dispatch(KeyEvent(0, 0, KeyEvent.ACTION_UP, keyCode, 0, metaState))
+            channel.command(commandId)
+            val line = "$logPrefix [$commandId] key sent: key=${KeyEvent.keyCodeToString(keyCode)}, windowFocus=$windowFocus, handled=$handled"
+            if (windowFocus) Timber.tag(TAG).d(line) else Timber.tag(TAG).w("$line, the page may not take it as a user gesture")
         }
 
         fun dispatch(event: KeyEvent): Boolean = webView?.dispatchKeyEvent(event) == true
@@ -399,6 +445,9 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val playback: PlaybackSnapshot
             get() = verdictObserver.snapshot
 
+        val state: MediaState?
+            get() = channel.state
+
         fun addListener(listener: MediaListener) {
             mediaListeners.add(listener)
         }
@@ -407,25 +456,25 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             mediaListeners.remove(listener)
         }
 
-        fun play() = run(MediaSessionCommands.play())
+        fun play(commandId: String = CommandIds.next()) = enqueue(Play(commandId))
 
-        fun pause() = run(MediaSessionCommands.pause())
+        fun pause(commandId: String = CommandIds.next()) = enqueue(Pause(commandId))
 
-        fun stop() = run(MediaSessionCommands.stop())
+        fun stop(commandId: String = CommandIds.next()) = enqueue(Stop(commandId))
 
-        fun seekTo(seconds: Int) = run(MediaSessionCommands.seekTo(seconds))
+        fun seekTo(seconds: Int, commandId: String = CommandIds.next()) = enqueue(SeekTo.to(commandId, seconds))
 
-        fun seekBy(seconds: Int) = run(MediaSessionCommands.seekBy(seconds))
+        fun seekBy(seconds: Int, commandId: String = CommandIds.next()) = enqueue(SeekTo.by(commandId, seconds))
 
-        fun nextTrack() = run(MediaSessionCommands.nextTrack())
+        fun nextTrack(commandId: String = CommandIds.next()) = enqueue(SkipTrack.next(commandId))
 
-        fun previousTrack() = run(MediaSessionCommands.previousTrack())
+        fun previousTrack(commandId: String = CommandIds.next()) = enqueue(SkipTrack.previous(commandId))
 
-        fun observe() = run(MediaSessionCommands.observe())
+        fun observe(commandId: String = CommandIds.next()) = run("observe", MediaSessionCommands.observe(), commandId)
 
-        fun markInterrupted() = run(MediaSessionCommands.markInterrupted())
+        fun markInterrupted(commandId: String = CommandIds.next()) = run("markInterrupted", MediaSessionCommands.markInterrupted(), commandId)
 
-        fun resumeIfInterrupted() = run(MediaSessionCommands.resumeIfInterrupted())
+        fun resumeIfInterrupted(commandId: String = CommandIds.next()) = run("resumeIfInterrupted", MediaSessionCommands.resumeIfInterrupted(), commandId)
 
         fun observeCommand(kind: ObservedCommandKind, origin: String): Boolean {
             val command = ObservedCommand(kind, origin, SystemClock.elapsedRealtime())
@@ -434,12 +483,24 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             return true
         }
 
-        private fun run(script: String) {
-            scripts.evaluate(script)
+        private fun run(name: String, script: String, commandId: String) {
+            Timber.tag(TAG).d("$logPrefix [$commandId] media command sent: $name")
+            channel.command(commandId)
+            scripts.evaluate(script) { handledBy ->
+                if (handledBy == "null") Timber.tag(TAG).w("$logPrefix [$commandId] media command lost: $name, the page has no Hyflex script yet")
+                else Timber.tag(TAG).d("$logPrefix [$commandId] media command received: $name, handledBy=$handledBy")
+            }
         }
     }
 
     inner class Page internal constructor() {
+
+        var display: PageDisplay = PageDisplay.NORMAL
+            internal set
+
+        fun enterFullscreen(commandId: String = CommandIds.next()) = enqueue(Fullscreen.enter(commandId))
+
+        fun exitFullscreen(commandId: String = CommandIds.next()) = enqueue(Fullscreen.exit(commandId))
 
         fun addListener(listener: PageListener) {
             pageListeners.add(listener)
@@ -473,10 +534,11 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         // on a native View never reaches the page. A key event dispatched into the WebView is an
         // activation triggering event, unlike a synthesized touch, and activates no link. Removing
         // the key makes the control fail silently with "Permissions check failed".
-        fun requestFullScreen() {
+        fun requestFullScreen(commandId: String = CommandIds.next()) {
             val view = webView ?: return
             view.requestFocus()
-            input.sendKey(KeyEvent.KEYCODE_F10)
+            Timber.tag(TAG).d("$logPrefix [$commandId] fullscreen requested from the page")
+            input.sendKey(KeyEvent.KEYCODE_F10, commandId = commandId)
             view.callPage("requestFullScreen")
         }
 
@@ -517,6 +579,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
                 addTo(container, created)
                 gearhead?.onAttachedToScreen(created, container, media.playback)
                 surface.apply(created, RenderMode.FOREGROUND)
+                updatePresence("attached")
                 created.requestLayout()
             }
         }
@@ -533,6 +596,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         (current.parent as? ViewGroup)?.removeView(current)
         hostWithoutScreen(current)
         surface.apply(current, RenderMode.BACKGROUND)
+        updatePresence("detached")
     }
 
     private fun createView(windowContext: Context, loadInitial: Boolean, onScreen: Boolean): VideoWebView {
@@ -548,8 +612,10 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             onLoad = { onDocumentStage(lifecycle.documentId, DocumentStage.LOADED) })
         Timber.tag(TAG).d("$logPrefix scripts at document start: $documentStart, native page events: $nativeEvents")
         if (!onScreen) hostWithoutScreen(created)
+        created.windowFocusListener = { focused -> updatePresence(if (focused) "window focused" else "window lost focus") }
         browserListeners.forEach { it.onViewCreated() }
         surface.apply(created, if (onScreen) RenderMode.FOREGROUND else RenderMode.BACKGROUND, force = true)
+        updatePresence("view created")
         if (loadInitial) policy.initialUrl()?.let { navigation.open(it) }
         return created
     }
@@ -614,6 +680,7 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             currentDocumentIsError = true
             lifecycle.begin()
             val transaction = tracker.current ?: tracker.begin(NavigationOrigin.PAGE, address, address)
+            commands.clear("navigation failed")
             publishLoading()
             navigationListeners.forEach { it.onNavigationStarted(transaction, address, favicon, true) }
             return
@@ -690,7 +757,8 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
             verdictObserver.onMediaElementEvent(event, positionSeconds, documentId)
             gearhead?.let { resumeAfterScreenTransition(it.onMediaElementEvent(event, positionSeconds, media.playback), documentId) }
         }
-        mediaListeners.forEach { it.onMediaElementEvent(event, positionSeconds, documentId) }
+        if (event == MediaElementEvent.LOADED_METADATA || event == MediaElementEvent.PLAYING) commands.onMediaReady()
+        channel.onMediaElementEvent(event, positionSeconds, documentId)
     }
 
     private fun onMediaState(reading: MediaStateReading) {
@@ -699,11 +767,40 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
     }
 
     private fun publishMediaState(state: MediaState) {
-        val previous = publishedMedia
-        publishedMedia = state
-        val hadMedia = previous != null && previous.presence != MediaPresence.NONE
-        if (previous == state || (state.presence == MediaPresence.NONE && !hadMedia)) return
-        mediaListeners.forEach { it.onMediaStateChanged(state) }
+        channel.onReading(state)
+        commands.onReading(state)
+    }
+
+    private fun enqueue(command: MediaCommand) {
+        if (Looper.myLooper() == Looper.getMainLooper()) commands.enqueue(command) else handler.post { commands.enqueue(command) }
+    }
+
+    private fun updatePresence(reason: String) {
+        val view = webView
+        val next = Presence.of(view != null && surface.mode == RenderMode.FOREGROUND, view?.hasWindowFocus() == true)
+        if (next == presence) return
+        Timber.tag(TAG).d("$logPrefix presence $presence -> $next: $reason")
+        presence = next
+        browserListeners.forEach { it.onPresenceChanged(next) }
+    }
+
+    private fun updateDisplay(display: PageDisplay) {
+        if (display == page.display) return
+        Timber.tag(TAG).d("$logPrefix display ${page.display} -> $display")
+        page.display = display
+        commands.onDisplay(display)
+        pageListeners.forEach { it.onDisplayChanged(display) }
+    }
+
+    private fun applyMediaCommand(command: MediaCommand, script: String, onResult: (ApplyResult) -> Unit) {
+        if (command.needsUserActivation) {
+            webView?.requestFocus()
+            input.sendKey(KeyEvent.KEYCODE_F10, commandId = command.commandId)
+        }
+        scripts.evaluate(script) { handledBy ->
+            if (handledBy == "null") Timber.tag(TAG).w("$logPrefix [${command.commandId}] ${command.name} lost, the page has no Hyflex script yet")
+            onResult(ApplyResult.from(handledBy))
+        }
     }
 
     private fun resumeAfterScreenTransition(action: ScreenTransitionAction, documentId: String) {
@@ -761,6 +858,9 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         }
 
         private const val TAG = "HyflexBrowser"
+        private const val COMMAND_ATTRIBUTION_MILLIS = 10_000L
+        private const val COMMAND_RETRY_INTERVAL_MILLIS = 3_000L
+        private const val COMMAND_RETRY_LIMIT_MILLIS = 15_000L
         private const val DEFAULT_SEARCH_URL = "https://www.google.com/search?q="
         private const val BOOTSTRAP_ASSET = "hyflex/bootstrap.js"
         private const val MEDIA_SESSION_ASSET = "hyflex/media-session.js"

@@ -7,12 +7,12 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import proto.media.hyflex.HyflexBrowser
+import proto.media.fiezta.browser.api.PageKeyboard
 import proto.media.fiezta.browser.car.keyboard.CarKeyboard
 
 class CarPageKeyboard(
     slot: ViewGroup,
-    private val browser: () -> HyflexBrowser,
+    private val page: () -> PageKeyboard?,
     private val pageView: () -> View?,
     private val keyboard: CarKeyboard
 ) {
@@ -27,14 +27,14 @@ class CarPageKeyboard(
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
 
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-                browser().page.enterText(editText.text.toString())
+                page()?.enterText(editText.text.toString())
             }
 
             override fun afterTextChanged(s: Editable) = Unit
         })
         editText.setOnEditorActionListener { _, actionId, event ->
             if (isConfirmAction(actionId, event)) {
-                browser().page.sendEnter()
+                page()?.enter()
                 hide()
             }
             false
@@ -48,7 +48,7 @@ class CarPageKeyboard(
         setPageHeight(
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, KEYBOARD_PAGE_HEIGHT_DP, editText.resources.displayMetrics).toInt()
         )
-        browser().page.scrollActiveElementIntoView()
+        page()?.scrollFieldIntoView()
     }
 
     fun hide() {

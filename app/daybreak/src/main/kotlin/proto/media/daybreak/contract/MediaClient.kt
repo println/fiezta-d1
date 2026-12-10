@@ -1,5 +1,6 @@
 package proto.media.daybreak.contract
 
+import proto.media.daybreak.server.CommandIds
 import proto.media.daybreak.dto.MediaEventDto
 import proto.media.daybreak.dto.MediaStateDto
 
@@ -11,14 +12,14 @@ interface MediaClient {
 interface ClientHandle {
     val state: MediaStateDto
 
-    fun play()
-    fun pause()
-    fun stop()
-    fun skipToNext()
-    fun skipToPrevious()
-    fun fastForward()
-    fun rewind()
-    fun seekTo(positionMillis: Long)
-    fun skipToQueueItem(id: Long)
-    fun open(uri: String)
+    fun play(commandId: String = CommandIds.next())
+    fun pause(commandId: String = CommandIds.next())
+    fun stop(commandId: String = CommandIds.next())
+    fun skipToNext(commandId: String = CommandIds.next())
+    fun skipToPrevious(commandId: String = CommandIds.next())
+    fun fastForward(commandId: String = CommandIds.next())
+    fun rewind(commandId: String = CommandIds.next())
+    fun seekTo(positionMillis: Long, commandId: String = CommandIds.next())
+    fun skipToQueueItem(id: Long, commandId: String = CommandIds.next())
+    fun open(uri: String, commandId: String = CommandIds.next())
 }

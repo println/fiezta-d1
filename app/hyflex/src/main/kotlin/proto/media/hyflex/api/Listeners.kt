@@ -2,12 +2,12 @@ package proto.media.hyflex.api
 
 import android.graphics.Bitmap
 import android.view.KeyEvent
+import proto.media.hyflex.media.CommandOutcome
 import proto.media.hyflex.media.MediaElementEvent
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind
 import proto.media.hyflex.pagescripts.DocumentStage
-import proto.media.hyflex.rendering.RenderMode
 
 interface NavigationListener {
     fun onMainFrameRequested(url: String) = Unit
@@ -26,12 +26,14 @@ interface PageListener {
     fun onIconReceived(url: String?, icon: Bitmap) = Unit
     fun onTitleChanged(url: String?, title: String) = Unit
     fun onUnhandledKeyEvent(event: KeyEvent) = Unit
+    fun onDisplayChanged(display: PageDisplay) = Unit
 }
 
 interface MediaListener {
     fun onMediaStateChanged(media: MediaState) = Unit
     fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, documentId: String) = Unit
     fun onPlaybackVerdict(playback: PlaybackSnapshot) = Unit
+    fun onMediaCommandEnded(commandId: String, command: String, outcome: CommandOutcome) = Unit
 }
 
 interface BrowserListener {
@@ -39,6 +41,6 @@ interface BrowserListener {
     fun onViewDestroying() = Unit
     fun onViewDestroyed() = Unit
     fun onViewRecreated() = Unit
-    fun onRenderModeChanged(mode: RenderMode) = Unit
+    fun onPresenceChanged(presence: Presence) = Unit
     fun onEnvironmentEnded() = Unit
 }

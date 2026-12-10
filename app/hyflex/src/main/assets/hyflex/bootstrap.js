@@ -130,60 +130,55 @@
     return elected;
   }
 
+  function command(action, details, onElement) {
+    var handler = mediaActionHandlers[action];
+    if (handler) { handler(details); return 'session'; }
+    var media = onElement && electMedia();
+    if (!media) { return 'none'; }
+    onElement(media);
+    return 'element';
+  }
+
   window.__hyflexMedia = {
     element: electMedia,
-    play: function() {
-      var handler = mediaActionHandlers.play;
-      if (handler) { handler(); return; }
-      var media = electMedia();
-      if (media) { media.play(); }
-    },
-    pause: function() {
-      var handler = mediaActionHandlers.pause;
-      if (handler) { handler(); return; }
-      var media = electMedia();
-      if (media) { media.pause(); }
-    },
+    play: function() { return command('play', undefined, function(media) { media.play(); }); },
+    pause: function() { return command('pause', undefined, function(media) { media.pause(); }); },
     seekTo: function(seconds) {
-      var handler = mediaActionHandlers.seekto;
-      if (handler) { handler({ action: 'seekto', seekTime: seconds }); return; }
       var media = electMedia();
-      if (media) { media.currentTime = seconds; }
+      if (!media) { return command('seekto', { action: 'seekto', seekTime: seconds }); }
+      var ranges = media.seekable;
+      if (!ranges || ranges.length === 0) { return 'pending'; }
+      var end = ranges.end(ranges.length - 1);
+      if (seconds > end) {
+        media.currentTime = end;
+        return 'partial';
+      }
+      media.currentTime = seconds;
+      return 'applied';
     },
     seekBy: function(seconds) {
-      var handler = mediaActionHandlers[seconds < 0 ? 'seekbackward' : 'seekforward'];
-      if (handler) { handler({ action: seconds < 0 ? 'seekbackward' : 'seekforward', seekOffset: Math.abs(seconds) }); return; }
+      var action = seconds < 0 ? 'seekbackward' : 'seekforward';
+      if (mediaActionHandlers[action]) { return command(action, { action: action, seekOffset: Math.abs(seconds) }); }
       var media = electMedia();
-      window.__hyflexMedia.seekTo(Math.max(0, (media ? media.currentTime : 0) + seconds));
+      return window.__hyflexMedia.seekTo(Math.max(0, (media ? media.currentTime : 0) + seconds));
     },
-    stop: function() {
-      var handler = mediaActionHandlers.stop;
-      if (handler) { handler(); return; }
-      var media = electMedia();
-      if (media) { media.pause(); media.currentTime = 0; }
-    },
-    nextTrack: function() {
-      var handler = mediaActionHandlers.nexttrack;
-      if (handler) { handler(); }
-    },
-    previousTrack: function() {
-      var handler = mediaActionHandlers.previoustrack;
-      if (handler) { handler(); }
-    },
+    stop: function() { return command('stop', undefined, function(media) { media.pause(); media.currentTime = 0; }); },
+    nextTrack: function() { return command('nexttrack'); },
+    previousTrack: function() { return command('previoustrack'); },
     markInterrupted: function() {
       window.__hyflexInterrupted = true;
-      window.__hyflexMedia.pause();
+      return window.__hyflexMedia.pause();
     },
     resumeIfInterrupted: function() {
-      if (window.__hyflexInterrupted) {
-        window.__hyflexInterrupted = false;
-        window.__hyflexMedia.play();
-      }
+      if (!window.__hyflexInterrupted) { return 'not interrupted'; }
+      window.__hyflexInterrupted = false;
+      return window.__hyflexMedia.play();
     },
     observe: function() {
       window.__hyflex.waitUntil(electMedia, 30000).then(function(media) {
         if (media && window.nativecallbacks) { window.nativecallbacks.onVideoDiscovered(); }
       });
+      return 'observing';
     }
   };
 
@@ -345,6 +340,20 @@
     setObjectPosition: function(position) {
       var media = electMedia();
       if (media) { media.style.objectPosition = position; }
+    },
+    enterFullscreen: function() {
+      if (document.fullscreenElement) { return 'applied'; }
+      var target = fullScreenTarget();
+      var request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+      if (!request) { return 'pending'; }
+      var result = request.call(target);
+      if (result && result.catch) { result.catch(function(error) { console.warn('hyflex: fullscreen refused: ' + error); }); }
+      return 'applied';
+    },
+    exitFullscreen: function() {
+      if (!document.fullscreenElement || !document.exitFullscreen) { return 'pending'; }
+      document.exitFullscreen();
+      return 'applied';
     },
     requestFullScreen: function() {
       var target = fullScreenTarget();

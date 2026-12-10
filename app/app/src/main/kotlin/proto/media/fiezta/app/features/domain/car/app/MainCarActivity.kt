@@ -10,6 +10,7 @@ import android.view.Window
 import com.google.android.apps.auto.sdk.CarActivity
 import proto.media.fiezta.R
 import proto.media.fiezta.app.features.domain.car.browser.WebViewCarFragment
+import timber.log.Timber
 
 class MainCarActivity : CarActivity(), CarActivityHost {
     private var currentFragmentTag: String? = null
@@ -22,6 +23,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
 
     override fun onWindowFocusChanged(hasFocus: Boolean, b1: Boolean) {
         super.onWindowFocusChanged(hasFocus, b1)
+        Timber.tag(TAG).d("car window focus: $hasFocus")
         for (next in activityCallbacks) {
             next.onWindowFocusChanged(hasFocus)
         }
@@ -29,6 +31,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
 
     override fun onCreate(bundle: Bundle?) {
         super.onCreate(bundle)
+        Timber.tag(TAG).i("car screen created: restored=${bundle != null}")
         setContentView(R.layout.activity_car_main)
 
         val carUiController = carUiController
@@ -70,6 +73,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
         }
         transaction.attach(newFragment)
         transaction.commit()
+        Timber.tag(TAG).d("car fragment $currentFragmentTag -> $tag")
         currentFragmentTag = tag
     }
 
@@ -97,6 +101,7 @@ class MainCarActivity : CarActivity(), CarActivityHost {
     }
 
     companion object {
+        private const val TAG = "MainCarActivity"
         private const val FRAGMENT_MAIN = "main"
         private const val CURRENT_FRAGMENT_KEY = "app_current_fragment"
     }

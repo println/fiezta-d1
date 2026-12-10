@@ -60,7 +60,9 @@ class MediaServer(
     }
 
     private fun loadSlot(): MediaSnapshotDto? = try {
-        slotStore?.load()
+        slotStore?.load().also {
+            log.debug("slot read: uri=${it?.uri}, position=${it?.positionMillis}ms, interrupted=${it?.interrupted}")
+        }
     } catch (e: Exception) {
         log.error("could not restore the slot", e)
         null
@@ -78,9 +80,13 @@ class MediaServer(
         }
     }
 
-    private fun broadcast(state: MediaStateDto) = synchronized(lock) {
+    private var lastBroadcast: String? = null
+
+    private fun broadcast(state: MediaStateDto, commandId: String = CommandIds.next()) = synchronized(lock) {
         val event = MediaEventDto.StateChanged(state)
-        log.debug("out $event")
+        val summary = "${state.playback} \"${state.track.title}\" queue=${state.queue.entries.size}"
+        if (summary != lastBroadcast) log.debug("[$commandId] out: $summary")
+        lastBroadcast = summary
         clients.toList().forEach { deliver(it, event) }
     }
 
@@ -99,9 +105,13 @@ class MediaServer(
     ) : SessionHost {
 
         private var lastPlayed: String? = null
+        private var lastLoggedSlot: MediaSnapshotDto? = null
 
-        override fun remember(snapshot: MediaSnapshotDto) {
-            log.debug("slot $snapshot")
+        override fun remember(snapshot: MediaSnapshotDto, commandId: String) {
+            if (SlotLogPolicy.isWorthLogging(lastLoggedSlot, snapshot)) {
+                log.debug("[$commandId] slot saved: uri=${snapshot.uri}, position=${snapshot.positionMillis}ms, duration=${snapshot.durationMillis}ms")
+                lastLoggedSlot = snapshot
+            }
             slot = snapshot
             try {
                 slotStore?.save(snapshot)
@@ -122,7 +132,7 @@ class MediaServer(
             }
         }
 
-        override fun publish(state: MediaStateDto) = broadcast(state)
+        override fun publish(state: MediaStateDto, commandId: String) = broadcast(state, commandId)
     }
 
     private inner class ConnectedClient(private val client: MediaClient) : ClientHandle {
@@ -130,28 +140,28 @@ class MediaServer(
         override val state: MediaStateDto
             get() = synchronized(lock) { current?.state ?: MediaStateDto.EMPTY }
 
-        override fun play() = send(MediaCommandDto.Play)
+        override fun play(commandId: String) = send(MediaCommandDto.Play, commandId)
 
-        override fun pause() = send(MediaCommandDto.Pause)
+        override fun pause(commandId: String) = send(MediaCommandDto.Pause, commandId)
 
-        override fun stop() = send(MediaCommandDto.Stop)
+        override fun stop(commandId: String) = send(MediaCommandDto.Stop, commandId)
 
-        override fun skipToNext() = send(MediaCommandDto.SkipToNext)
+        override fun skipToNext(commandId: String) = send(MediaCommandDto.SkipToNext, commandId)
 
-        override fun skipToPrevious() = send(MediaCommandDto.SkipToPrevious)
+        override fun skipToPrevious(commandId: String) = send(MediaCommandDto.SkipToPrevious, commandId)
 
-        override fun fastForward() = send(MediaCommandDto.FastForward)
+        override fun fastForward(commandId: String) = send(MediaCommandDto.FastForward, commandId)
 
-        override fun rewind() = send(MediaCommandDto.Rewind)
+        override fun rewind(commandId: String) = send(MediaCommandDto.Rewind, commandId)
 
-        override fun seekTo(positionMillis: Long) = send(MediaCommandDto.SeekTo(positionMillis))
+        override fun seekTo(positionMillis: Long, commandId: String) = send(MediaCommandDto.SeekTo(positionMillis), commandId)
 
-        override fun skipToQueueItem(id: Long) = send(MediaCommandDto.SkipToQueueItem(id))
+        override fun skipToQueueItem(id: Long, commandId: String) = send(MediaCommandDto.SkipToQueueItem(id), commandId)
 
-        override fun open(uri: String) = send(MediaCommandDto.Open(uri, 0L))
+        override fun open(uri: String, commandId: String) = send(MediaCommandDto.Open(uri, 0L), commandId)
 
-        private fun send(command: MediaCommandDto) = synchronized(lock) {
-            current?.send(command)
+        private fun send(command: MediaCommandDto, commandId: String) = synchronized(lock) {
+            current?.send(command, commandId)
             Unit
         }
     }

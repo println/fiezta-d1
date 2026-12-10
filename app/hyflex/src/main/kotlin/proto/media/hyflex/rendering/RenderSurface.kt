@@ -4,13 +4,11 @@ import android.content.Context
 import android.view.View
 import android.webkit.WebView
 import timber.log.Timber
-import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.HyflexGearhead
 
 internal class RenderSurface(
     private val appContext: Context,
-    private val gearhead: HyflexGearhead?,
-    private val listeners: List<BrowserListener>
+    private val gearhead: HyflexGearhead?
 ) {
 
     var mode: RenderMode = RenderMode.BACKGROUND
@@ -27,7 +25,6 @@ internal class RenderSurface(
             if (mode == RenderMode.BACKGROUND) layoutOffscreen(view)
             gearhead?.onRenderModeChanged(view, mode)
         }
-        listeners.forEach { it.onRenderModeChanged(mode) }
     }
 
     fun rememberAttachedSize(view: View) {

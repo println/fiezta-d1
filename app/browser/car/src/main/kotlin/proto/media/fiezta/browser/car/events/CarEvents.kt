@@ -6,7 +6,7 @@ import proto.media.fiezta.support.plugins.model.CarEvent as PluginEvent
 
 private class CarEventChannel(browser: FieztaBrowser) {
     val handler = BrowserEventHandler(browser)
-    val bus = CarEventBus(handler) { browser.isPlaying && !browser.pageNavigatesWithWheel }
+    val bus = CarEventBus(handler) { browser.media.isPlaying && !browser.pageNavigatesWithWheel }
 }
 
 private val FieztaBrowser.pageNavigatesWithWheel: Boolean

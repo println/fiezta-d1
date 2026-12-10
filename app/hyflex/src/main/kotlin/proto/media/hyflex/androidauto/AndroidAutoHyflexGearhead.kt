@@ -172,15 +172,15 @@ internal class AndroidAutoHyflexGearhead(
 
     private fun onCarConnectionChanged(connected: Boolean) {
         val lost = carConnected && !connected
-        if (connected && !carConnected) Timber.tag(TAG).d("car connected")
+        if (connected && !carConnected) Timber.tag(TAG).i("car connected")
         carConnected = connected
         if (!lost) return
-        Timber.tag(TAG).d("car disconnected")
+        Timber.tag(TAG).i("car disconnected: host=$state, ending the car environment")
         onEnvironmentEnded()
     }
 
     private fun onCarModeExit() {
-        Timber.tag(TAG).d("car mode exited")
+        Timber.tag(TAG).i("car mode exited: host=$state, ending the car environment")
         onEnvironmentEnded()
     }
 

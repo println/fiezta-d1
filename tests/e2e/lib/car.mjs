@@ -20,11 +20,12 @@ const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.app.featu
 const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^}]+)\}/;
 
 const TAGS = [
-  'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'CarBrowserHolder', 'Daybreak', 'VoiceSearch',
-  'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM'
+  'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'FieztaBrowsers', 'Daybreak', 'VoiceSearch',
+  'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM',
+  'WebViewCarFragment', 'CarPageZoom', 'BrowserState'
 ];
 const CAR_ROOT_BROWSED = /PlayerService: Children of car_root/;
-const PLAY_REACHED_THE_APP = /PlayerMediaClient: Player command play|PlayerKeys: Player key KEYCODE_MEDIA_PLAY action=0/;
+const PLAY_REACHED_THE_APP = /PlayerMediaClient: (\[[^\]]+\] )?player command play|PlayerKeys: (\[[^\]]+\] )?player key KEYCODE_MEDIA_PLAY action=0/i;
 
 export class CarSession {
   constructor(unit, log) {
@@ -208,6 +209,13 @@ export class CarSession {
   async notificationShown() {
     const dump = await shell('dumpsys notification --noredact');
     return dump.includes(`pkg=${config.packageName}`);
+  }
+
+  async browserState() {
+    const mark = this.log.mark();
+    await shell(`am broadcast -a ${config.packageName}.DUMP_BROWSER_STATE -p ${config.packageName}`);
+    const line = await this.log.waitFor(/BrowserState: \{/, { from: mark, timeout: 5_000 });
+    return JSON.parse(line.slice(line.indexOf('{')));
   }
 
   linesSince(mark, pattern) {

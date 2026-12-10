@@ -10,7 +10,7 @@ import android.widget.FrameLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import proto.media.fiezta.browser.car.R
-import proto.media.fiezta.browser.car.fullscreen.AspectRatio
+import proto.media.fiezta.browser.api.AspectRatio
 import proto.media.fiezta.browser.car.fullscreen.FullscreenControlsPlacement
 import proto.media.fiezta.browser.car.fullscreen.FullscreenControlsPlacement.Box
 import proto.media.fiezta.browser.car.menu.CarMenuBubblePlacement

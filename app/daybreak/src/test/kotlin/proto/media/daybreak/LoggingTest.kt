@@ -36,7 +36,7 @@ class LoggingTest {
         server.register(FakeRenderer(id = "car"))
         server.connect(RecordingClient()).play()
 
-        assertTrue(log.debugged.any { it == "Play discarded, renderer car is absent" })
+        assertTrue(log.debugged.any { it.endsWith("] Play discarded, renderer car is absent") })
     }
 
     @Test
@@ -47,7 +47,7 @@ class LoggingTest {
 
         server.connect(RecordingClient()).play()
 
-        assertTrue(log.debugged.any { it == "Play sent to renderer car" })
+        assertTrue(log.debugged.any { it.endsWith("] Play sent to renderer car") })
     }
 
 
