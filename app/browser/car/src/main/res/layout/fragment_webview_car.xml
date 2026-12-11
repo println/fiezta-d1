@@ -172,6 +172,8 @@
 
     <include layout="@layout/car_confirm_prompt" />
 
+    <include layout="@layout/car_focus_prompt" />
+
     <TextView
         android:id="@+id/car_toast"
         android:layout_width="wrap_content"

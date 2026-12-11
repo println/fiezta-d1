@@ -1,27 +1,19 @@
 package proto.media.fiezta.browser.car.voice
 
-class PendingCommand(private val maxAgeMillis: Long) {
+class PendingCommand {
 
     private var command: VoiceCommand? = null
-    private var heldAt = 0L
 
     val isHeld: Boolean
         get() = command != null
 
-    fun hold(command: VoiceCommand, now: Long) {
+    fun hold(command: VoiceCommand) {
         this.command = command
-        heldAt = now
     }
 
-    fun take(now: Long): VoiceCommand? {
-        val held = command ?: return null
-        command = null
-        return if (now - heldAt <= maxAgeMillis) held else null
-    }
+    fun take(): VoiceCommand? = command.also { command = null }
 
-    fun dropIfStale(now: Long): Boolean {
-        if (command == null || now - heldAt <= maxAgeMillis) return false
+    fun clear() {
         command = null
-        return true
     }
 }

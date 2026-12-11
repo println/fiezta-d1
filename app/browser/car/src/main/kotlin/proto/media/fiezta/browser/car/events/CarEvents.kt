@@ -26,6 +26,12 @@ var FieztaBrowser.nativeFullscreenByDefault: () -> Boolean
         channel.handler.nativeFullscreenByDefault = value
     }
 
+var FieztaBrowser.focusPageForFullscreen: () -> Boolean
+    get() = channel.handler.focusPageForFullscreen
+    set(value) {
+        channel.handler.focusPageForFullscreen = value
+    }
+
 var FieztaBrowser.onCarShortcut: (CarEvent) -> Unit
     get() = channel.handler.onShortcut
     set(value) {

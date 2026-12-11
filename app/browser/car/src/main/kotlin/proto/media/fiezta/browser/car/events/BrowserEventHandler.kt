@@ -9,6 +9,7 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
 
     var onShortcut: (CarEvent) -> Unit = {}
     var nativeFullscreenByDefault: () -> Boolean = { false }
+    var focusPageForFullscreen: () -> Boolean = { false }
 
     private val media get() = browser.hyflex.media
     private val page get() = browser.hyflex.page
@@ -32,6 +33,10 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
     }
 
     private fun enterFullscreen(native: Boolean, commandId: String) {
+        if (!focusPageForFullscreen()) {
+            Timber.tag(TAG).d("[$commandId] enter fullscreen skipped: page has no window focus")
+            return
+        }
         val byDefault = nativeFullscreenByDefault()
         Timber.tag(TAG).d("[$commandId] enter fullscreen native=$native default=$byDefault, already=${page.isVideoFullscreen()}")
         if (native || byDefault) requestNativeFullscreen(commandId)

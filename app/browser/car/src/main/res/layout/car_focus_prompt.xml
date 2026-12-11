@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/focus_prompt"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    app:carDialogTheme="dark"
+    app:carDialogTitle="@string/car_focus_prompt_title">
+
+    <TextView
+        android:id="@+id/focus_prompt_ok"
+        style="@style/CarQuickMenuItem"
+        android:layout_width="128dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="20dp"
+        android:minHeight="88dp"
+        android:maxLines="1"
+        android:focusable="true"
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
+        android:text="@string/car_focus_prompt_ok" />
+
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>

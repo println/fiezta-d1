@@ -54,6 +54,8 @@
     <string name="aspect_ratio_fill">Preencher</string>
     <string name="car_voice_search_error">Não consegui ouvir</string>
     <string name="car_command_applying">Aplicando: %1$s…</string>
+    <string name="car_focus_prompt_title">Toque na tela para continuar</string>
+    <string name="car_focus_prompt_ok">OK</string>
     <string name="car_voice_command_pause">Pausar</string>
     <string name="car_voice_search_network">Sem conexão com a internet</string>
     <string-array name="voice_command_home">

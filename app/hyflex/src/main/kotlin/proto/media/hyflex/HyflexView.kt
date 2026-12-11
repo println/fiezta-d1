@@ -34,19 +34,7 @@ open class HyflexView @JvmOverloads constructor(
         current.detachFromScreen()
     }
 
-    fun setOnPageKeyListener(listener: OnKeyListener?) {
-        browser?.webView?.setOnKeyListener(listener)
-    }
-
-    fun setPageBackgroundColor(color: Int) {
-        browser?.webView?.setBackgroundColor(color)
-    }
-
     fun bindVideoChrome(nonVideoView: View?, videoContainer: ViewGroup?, loadingView: View?) {
         chromeClient?.bindViews(nonVideoView, videoContainer, loadingView, browser?.webView)
-    }
-
-    fun unbindVideoChrome() {
-        chromeClient?.unbindViews()
     }
 }

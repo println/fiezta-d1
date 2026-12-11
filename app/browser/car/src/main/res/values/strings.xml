@@ -35,6 +35,8 @@
     <string name="aspect_ratio_fill">Fill</string>
     <string name="car_voice_search_error">Couldn\'t hear that</string>
     <string name="car_command_applying">Applying: %1$s…</string>
+    <string name="car_focus_prompt_title">Touch the screen to continue</string>
+    <string name="car_focus_prompt_ok">OK</string>
     <string name="car_voice_command_pause">Pause</string>
     <string name="car_voice_search_network">No internet connection</string>
     <string name="aspect_ratio_contain">Contain</string>

@@ -8,36 +8,29 @@ import org.junit.Test
 
 class PendingCommandTest {
 
-    private val pending = PendingCommand(maxAgeMillis = 15_000)
+    private val pending = PendingCommand()
 
     @Test
-    fun aHeldCommandIsTakenOnceWhileFresh() {
-        pending.hold(VoiceCommand.FULL_SCREEN, now = 1_000)
+    fun aHeldCommandIsTakenOnce() {
+        pending.hold(VoiceCommand.FULL_SCREEN)
         assertTrue(pending.isHeld)
-        assertEquals(VoiceCommand.FULL_SCREEN, pending.take(now = 3_000))
-        assertNull(pending.take(now = 3_000))
+        assertEquals(VoiceCommand.FULL_SCREEN, pending.take())
+        assertNull(pending.take())
         assertFalse(pending.isHeld)
-    }
-
-    @Test
-    fun aStaleCommandIsNotRun() {
-        pending.hold(VoiceCommand.BACK, now = 0)
-        assertNull(pending.take(now = 15_001))
     }
 
     @Test
     fun theLatestCommandReplacesTheOneWaiting() {
-        pending.hold(VoiceCommand.BACK, now = 0)
-        pending.hold(VoiceCommand.HOME, now = 100)
-        assertEquals(VoiceCommand.HOME, pending.take(now = 200))
+        pending.hold(VoiceCommand.BACK)
+        pending.hold(VoiceCommand.HOME)
+        assertEquals(VoiceCommand.HOME, pending.take())
     }
 
     @Test
-    fun onlyAStaleCommandIsDropped() {
-        pending.hold(VoiceCommand.FULL_SCREEN, now = 0)
-        assertFalse(pending.dropIfStale(now = 15_000))
-        assertTrue(pending.dropIfStale(now = 15_001))
+    fun aClearedCommandIsNotRun() {
+        pending.hold(VoiceCommand.FULL_SCREEN)
+        pending.clear()
         assertFalse(pending.isHeld)
-        assertFalse(pending.dropIfStale(now = 20_000))
+        assertNull(pending.take())
     }
 }

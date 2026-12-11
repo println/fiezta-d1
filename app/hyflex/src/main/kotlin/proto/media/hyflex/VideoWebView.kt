@@ -3,8 +3,6 @@ package proto.media.hyflex
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -25,7 +23,6 @@ open class VideoWebView @JvmOverloads constructor(
     }
 
     private var videoEnabledWebChromeClient: HyflexChromeClient? = null
-    private var addedJavascriptInterface = false
     private var lastDownY = 0f
     private var lastDownX = 0f
 
@@ -69,35 +66,6 @@ open class VideoWebView @JvmOverloads constructor(
         super.setWebChromeClient(client)
     }
 
-    override fun loadData(data: String, mimeType: String?, encoding: String?) {
-        addJavascriptInterfaceOnce()
-        super.loadData(data, mimeType, encoding)
-    }
-
-    override fun loadDataWithBaseURL(
-        baseUrl: String?, data: String, mimeType: String?, encoding: String?, historyUrl: String?
-    ) {
-        addJavascriptInterfaceOnce()
-        super.loadDataWithBaseURL(baseUrl, data, mimeType, encoding, historyUrl)
-    }
-
-    override fun loadUrl(url: String) {
-        addJavascriptInterfaceOnce()
-        super.loadUrl(url)
-    }
-
-    override fun loadUrl(url: String, additionalHttpHeaders: Map<String, String>) {
-        addJavascriptInterfaceOnce()
-        super.loadUrl(url, additionalHttpHeaders)
-    }
-
-    private fun addJavascriptInterfaceOnce() {
-        if (!addedJavascriptInterface) {
-            addJavascriptInterface(JavascriptInterface(), "_VideoEnabledWebView")
-            addedJavascriptInterface = true
-        }
-    }
-
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER) {
             carInputHooks?.invoke(this)
@@ -116,16 +84,6 @@ open class VideoWebView @JvmOverloads constructor(
             }
         }
         return super.onTouchEvent(event)
-    }
-
-    inner class JavascriptInterface {
-        @android.webkit.JavascriptInterface
-        fun notifyVideoEnd() {
-            Timber.tag("HyflexView").d("page reported video end")
-            Handler(Looper.getMainLooper()).post {
-                videoEnabledWebChromeClient?.onHideCustomView()
-            }
-        }
     }
 
     companion object {
