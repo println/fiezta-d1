@@ -51,6 +51,8 @@ abstract class MediaCommand(val commandId: String, val name: String) {
 
     open fun holdsPosition(positionSeconds: Double): Boolean = false
 
+    protected open val confirmsWhenAlreadyDone: Boolean = false
+
     private lateinit var runtime: CommandRuntime
     private lateinit var onEnd: (MediaCommand, CommandOutcome) -> Unit
     private var start: MediaState? = null
@@ -68,6 +70,9 @@ abstract class MediaCommand(val commandId: String, val name: String) {
         Timber.tag(TAG).d("[$commandId] $name started, waitsForMedia=$waitsForMedia, hasMedia=${hasMedia(lastReading)}")
         scheduleCheck()
         if (!waitsForMedia || hasMedia(lastReading)) send()
+        if (sent && confirmsWhenAlreadyDone && lastReading != null && isConfirmedBy(lastReading, start)) {
+            finish(CommandOutcome.CONFIRMED, "already ${lastReading.playback} at ${lastReading.positionSeconds}s")
+        }
     }
 
     fun onReading(reading: MediaState) {
@@ -129,11 +134,13 @@ abstract class MediaCommand(val commandId: String, val name: String) {
 }
 
 class Play(commandId: String) : MediaCommand(commandId, "play") {
+    override val confirmsWhenAlreadyDone = true
     override fun script(start: MediaState?) = MediaSessionCommands.play()
     override fun isConfirmedBy(reading: MediaState, start: MediaState?) = reading.playback == MediaPlayback.PLAYING
 }
 
 class Pause(commandId: String) : MediaCommand(commandId, "pause") {
+    override val confirmsWhenAlreadyDone = true
     override fun script(start: MediaState?) = MediaSessionCommands.pause()
     override fun isConfirmedBy(reading: MediaState, start: MediaState?) =
         reading.playback == MediaPlayback.PAUSED || reading.playback == MediaPlayback.ENDED

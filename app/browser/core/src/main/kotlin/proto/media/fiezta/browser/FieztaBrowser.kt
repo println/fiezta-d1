@@ -115,7 +115,9 @@ class FieztaBrowser private constructor(
         })
     }
 
-    val media = BrowserMedia(hyflex)
+    val media = BrowserMedia(hyflex) { forward, commandId ->
+        pluginInjector.dispatch(if (forward) CarEvent.MEDIA_NEXT else CarEvent.MEDIA_PREVIOUS, commandId = commandId)
+    }
 
     val view by lazy { FieztaBrowserView(context, hyflex) }
 

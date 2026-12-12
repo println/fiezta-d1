@@ -29,7 +29,7 @@ class BrowserMediaPlayback(private val media: BrowserMedia) : MediaPlayback {
     override fun previous(commandId: String) = media.previous(commandId)
     override fun seekTo(positionMillis: Long, commandId: String) = media.seekTo(positionMillis, commandId)
     override fun seekBy(seconds: Int, commandId: String) = media.seekBy(seconds, commandId)
-    override fun open(uri: String, positionMillis: Long, commandId: String) = media.open(uri, positionMillis, commandId)
+    override fun open(uri: String, positionMillis: Long, commandId: String) = media.reliable.open(uri, positionMillis, commandId)
     override fun addListener(listener: BrowserMediaListener) = media.addListener(listener)
     override fun removeListener(listener: BrowserMediaListener) = media.removeListener(listener)
     override val queue: BrowserMediaQueue get() = media.queue

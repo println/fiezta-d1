@@ -34,12 +34,11 @@ internal class AndroidAutoHyflexGearhead(
     private var state = CarHostState.NO_VIEW
     private var backgroundWindow: BackgroundWindow? = null
     private var screenSpec = DisplaySpec.CAR_DEFAULT
-    private val shrinkBackgroundWindow = Runnable {
-        backgroundWindow?.resize(screenSpec.shrunkTo(backgroundPolicy.shrunkWidth, backgroundPolicy.shrunkHeight))
-    }
+    private val backgroundShrink = BackgroundShrink(backgroundPolicy.shrinkAfterPlayedSeconds)
 
     private val transitionGuard = ScreenTransitionGuard(SystemClock::elapsedRealtime, ANDROID_AUTO_PACKAGE)
     private var carConnected = false
+    private var keepSizeInBackground = false
 
     init {
         carModeExit.observe(::onCarModeExit)
@@ -66,19 +65,28 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun onRenderModeChanged(view: WebView, mode: RenderMode) {
         (view as? VideoWebView)?.keepPageVisible = true
-        handler.removeCallbacks(shrinkBackgroundWindow)
-        if (mode == RenderMode.BACKGROUND) {
-            handler.postDelayed(shrinkBackgroundWindow, backgroundPolicy.shrinkAfterMillis)
+        backgroundShrink.cancel()
+        val keepSize = keepSizeInBackground
+        keepSizeInBackground = false
+        if (mode != RenderMode.BACKGROUND) return
+        if (keepSize) {
+            Timber.tag(TAG).d("background window kept at the car size: the car screen was hidden, shrinking pauses the page")
+            return
         }
+        backgroundShrink.waitForPlayback()
     }
 
     override fun hostWithoutScreen(view: WebView): Context? = perform(CarHostEvent.LEFT_WITHOUT_SCREEN, view)
+
+    override fun onScreenHidden() {
+        keepSizeInBackground = true
+    }
 
     override fun beforeAttachToScreen(view: WebView, container: ViewGroup, attach: () -> Unit) {
         screenSpec = carScreenOf(container)
         val window = backgroundWindow
         if (state != CarHostState.IN_BACKGROUND_WINDOW || window == null || window.spec == screenSpec) return attach()
-        handler.removeCallbacks(shrinkBackgroundWindow)
+        backgroundShrink.cancel()
         window.resize(screenSpec)
         attachOnceRelaidOut(view, attach)
     }
@@ -93,7 +101,7 @@ internal class AndroidAutoHyflexGearhead(
     }
 
     override fun onViewDestroyed(view: WebView) {
-        handler.removeCallbacks(shrinkBackgroundWindow)
+        backgroundShrink.cancel()
         perform(CarHostEvent.VIEW_DESTROYED, view)
     }
 
@@ -105,6 +113,7 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun onMediaElementEvent(event: MediaElementEvent, positionSeconds: Double, playback: PlaybackSnapshot): ScreenTransitionAction {
         if (event != MediaElementEvent.TIME_UPDATE) Timber.tag(TAG).d("element $event at $positionSeconds")
+        if (backgroundShrink.shouldShrinkOn(event, positionSeconds)) shrinkBackgroundWindow(positionSeconds)
         val action = transitionGuard.onEvent(event, positionSeconds, playback.trustedPositionSeconds)
         if (action != ScreenTransitionAction.None) Timber.tag(TAG).d("$event at $positionSeconds -> $action")
         return action
@@ -112,6 +121,11 @@ internal class AndroidAutoHyflexGearhead(
 
     override fun onDpadCenterOrTap(view: WebView) {
         view.showCarKeyboardIfInput()
+    }
+
+    private fun shrinkBackgroundWindow(positionSeconds: Double) {
+        Timber.tag(TAG).d("media playing in the background window at $positionSeconds, shrinking it")
+        backgroundWindow?.resize(screenSpec.shrunkTo(backgroundPolicy.shrunkWidth, backgroundPolicy.shrunkHeight))
     }
 
     private fun carScreenOf(container: ViewGroup): DisplaySpec {

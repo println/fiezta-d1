@@ -64,6 +64,7 @@ import proto.media.fiezta.browser.car.voice.carVoiceCommands
 import proto.media.fiezta.browser.car.voice.ui.VoiceOverlay
 import proto.media.fiezta.browser.keys.KeyHandlerChain
 import proto.media.fiezta.browser.keys.KeyPressHandler
+import proto.media.fiezta.browser.media.BrowserMediaListener
 import proto.media.fiezta.browser.permissions.MicrophoneChoice
 import proto.media.fiezta.browser.permissions.MicrophonePrompt
 import proto.media.fiezta.browser.settings.BrowserSettings
@@ -504,6 +505,8 @@ abstract class CarBrowserFragment : Fragment(),
         return true
     }
 
+    private var mediaWaiter: BrowserMediaListener? = null
+
     protected val keyHandlers = KeyHandlerChain()
 
     private val events
@@ -528,15 +531,44 @@ abstract class CarBrowserFragment : Fragment(),
     protected fun openVoiceCommand() {
         val prompt = view?.findViewById<CarDialog>(R.id.voice_command_prompt) ?: return
         val engine = searchEngines.forUrl(browser.navigation.url)
+        val playingBefore = fieztaBrowser.media.state?.playing
+        Timber.tag(CAR_BROWSER_LOG_TAG).d("voice command opened, media playing before=$playingBefore")
         startVoiceInput(
             voiceCommandOverlay(prompt),
             onResult = { candidates ->
                 val command = voiceCommands.command(candidates)
                 Timber.tag(CAR_BROWSER_LOG_TAG).d("voice command heard $candidates -> ${command ?: "search"}")
-                if (command != null) runCommand(command) else browser.navigation.load(candidates.first(), search = { engine.searchUrl(it) })
+                afterMediaIsBackTo(playingBefore) {
+                    if (command != null) runCommand(command) else browser.navigation.load(candidates.first(), search = { engine.searchUrl(it) })
+                }
             },
             onInterrupted = { browser.media.resumeIfInterrupted() }
         )
+    }
+
+    private fun afterMediaIsBackTo(playingBefore: Boolean?, command: () -> Unit) {
+        dropMediaWaiter()
+        browser.media.resumeIfInterrupted()
+        val media = fieztaBrowser.media
+        if (playingBefore == null || media.state?.playing == playingBefore) {
+            Timber.tag(CAR_BROWSER_LOG_TAG).d("voice command sent, media playing=${media.state?.playing}")
+            command()
+            return
+        }
+        Timber.tag(CAR_BROWSER_LOG_TAG).d("voice command waits for the media to be back to playing=$playingBefore")
+        val waiter = BrowserMediaListener { state ->
+            if (state.playing != playingBefore) return@BrowserMediaListener
+            dropMediaWaiter()
+            Timber.tag(CAR_BROWSER_LOG_TAG).d("voice command sent, media back to playing=$playingBefore")
+            command()
+        }
+        mediaWaiter = waiter
+        media.addListener(waiter)
+    }
+
+    private fun dropMediaWaiter() {
+        mediaWaiter?.let { fieztaBrowser.media.removeListener(it) }
+        mediaWaiter = null
     }
 
     private fun voiceCommandOverlay(prompt: CarDialog): VoiceOverlay {
@@ -859,6 +891,7 @@ abstract class CarBrowserFragment : Fragment(),
     }
 
     override fun onDestroyView() {
+        dropMediaWaiter()
         fieztaBrowser.onCarShortcut = {}
         fieztaBrowser.nativeFullscreenByDefault = { false }
         fieztaBrowser.focusPageForFullscreen = { false }

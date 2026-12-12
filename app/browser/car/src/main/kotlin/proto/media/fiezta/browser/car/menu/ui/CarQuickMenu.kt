@@ -9,6 +9,7 @@ import proto.media.fiezta.browser.car.events.CarEventBus
 import proto.media.fiezta.browser.car.voice.QuickMenu
 import proto.media.fiezta.browser.car.voice.QuickMenuItem
 import proto.media.fiezta.browser.keys.KeyPressHandler
+import timber.log.Timber
 
 class CarQuickMenu(
     private val dialog: CarDialog,
@@ -29,6 +30,7 @@ class CarQuickMenu(
         get() = dialog.isOpen
 
     fun open() {
+        Timber.tag(TAG).d("quick menu opened")
         menu.open()
         render()
         dialog.show()
@@ -37,6 +39,7 @@ class CarQuickMenu(
 
     fun move(forward: Boolean) {
         menu.move(forward)
+        Timber.tag(TAG).d("quick menu selected ${menu.selectedItem}")
         render()
         dialog.restartDeadline()
     }
@@ -70,6 +73,7 @@ class CarQuickMenu(
     }
 
     private fun choose(item: QuickMenuItem) {
+        Timber.tag(TAG).d("quick menu chose $item")
         close()
         onItemChosen(item)
     }
@@ -79,6 +83,7 @@ class CarQuickMenu(
     }
 
     private companion object {
+        const val TAG = "CarQuickMenu"
         val ITEM_VIEW_IDS = listOf(
             R.id.quick_menu_back, R.id.quick_menu_home, R.id.quick_menu_play_pause, R.id.quick_menu_full_screen
         )

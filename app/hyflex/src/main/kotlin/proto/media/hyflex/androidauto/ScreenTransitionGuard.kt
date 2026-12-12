@@ -50,6 +50,10 @@ class ScreenTransitionGuard(
         if (trustedPositionSeconds > 0) savedPositionSeconds = trustedPositionSeconds
         return when (event) {
             MediaElementEvent.EMPTIED -> {
+                if (clockMillis() - armedAtMillis > DISCARD_WINDOW_MILLIS) {
+                    armed = false
+                    return ScreenTransitionAction.None
+                }
                 discarded = true
                 windowStartMillis = clockMillis()
                 ScreenTransitionAction.None
@@ -77,6 +81,7 @@ class ScreenTransitionGuard(
     companion object {
         const val WINDOW_MILLIS = 5_000L
         const val AUTOMATIC_PAUSE_WINDOW_MILLIS = 2_000L
+        const val DISCARD_WINDOW_MILLIS = 2_500L
         private const val MAX_ACTIONS = 3
         private const val SEEK_TOLERANCE_SECONDS = 2.0
     }

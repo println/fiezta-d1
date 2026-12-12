@@ -55,6 +55,24 @@ class MediaCommandsTest {
     }
 
     @Test
+    fun aPauseOfPausedMediaIsConfirmedAtOnceAndFreesTheQueue() {
+        read(reading(MediaPlayback.PAUSED, 5.6))
+        commands.enqueue(Pause("app:1"))
+        commands.enqueue(Play("app:2"))
+
+        assertEquals("app:1" to CommandOutcome.CONFIRMED, ended.first())
+        assertEquals(listOf("app:1", "app:2"), sent)
+    }
+
+    @Test
+    fun aPlayOfPlayingMediaIsConfirmedAtOnce() {
+        read(reading(MediaPlayback.PLAYING, 12.0))
+        commands.enqueue(Play("app:1"))
+
+        assertEquals(listOf("app:1" to CommandOutcome.CONFIRMED), ended)
+    }
+
+    @Test
     fun aSeekIsResentEachIntervalUntilThePositionReachesTheTarget() {
         commands.enqueue(SeekTo.to("app:1", 300))
         read(reading(MediaPlayback.PLAYING, 10.0))

@@ -580,6 +580,16 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
 
     internal fun isAttachedTo(view: ViewGroup): Boolean = container === view
 
+    internal fun leaveHiddenScreen(): Boolean {
+        if (gearhead == null) return false
+        val fullscreen = webView?.isVideoFullscreen() == true
+        Timber.tag(TAG).d("$logPrefix screen window hidden, moving the page off screen, fullscreen=$fullscreen")
+        if (fullscreen) webView?.exitFullScreen()
+        gearhead?.onScreenHidden()
+        detachFromScreen()
+        return true
+    }
+
     internal fun detachFromScreen() {
         val current = webView
         container = null
