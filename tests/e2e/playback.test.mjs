@@ -50,16 +50,6 @@ test('CR-5, CR-6: the media keeps playing after the head unit takes the video an
   }
 });
 
-test.skip('PL-7: leaving the media for a page without media leaves the card paused on that media', async () => {
-  const { car } = scenario;
-  const before = await cardIs(car, PlaybackStateCompat.PLAYING, 'the card playing');
-  await navigateTo('https://www.google.com');
-  const paused = await cardIs(car, PlaybackStateCompat.PAUSED, 'the card paused after leaving the media');
-  assert.equal(paused.description, before.description, 'the card still shows the media');
-  assert.ok(!(await car.history()).some((entry) => JSON.stringify(entry).includes('google.com')), 'no page without media in the history');
-  assert.ok(!(await car.slot()).uri.includes('google.com'), 'the slot keeps the media');
-});
-
 test('MS-4: losing the car while playing leaves the slot, and reconnecting resumes it in the background', async () => {
   const { car } = scenario;
   await car.playedAtLeast(3);
@@ -85,4 +75,14 @@ test('MS-9: an app killed while playing comes back from the slot', async () => {
   await car.waitForMedia((m) => m.found && !m.paused && m.time >= resumedFrom, {
     timeout: 15_000, what: `playback resumed from the slot at ${slot.positionMillis}ms`
   });
+});
+
+test('PL-7: leaving the media for a page without media leaves the card paused on that media', async () => {
+  const { car } = scenario;
+  const before = await cardIs(car, PlaybackStateCompat.PLAYING, 'the card playing');
+  await navigateTo('https://www.google.com');
+  const paused = await cardIs(car, PlaybackStateCompat.PAUSED, 'the card paused after leaving the media');
+  assert.equal(paused.description, before.description, 'the card still shows the media');
+  assert.ok(!(await car.history()).some((entry) => JSON.stringify(entry).includes('google.com')), 'no page without media in the history');
+  assert.ok(!(await car.slot()).uri.includes('google.com'), 'the slot keeps the media');
 });
