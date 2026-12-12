@@ -39,6 +39,13 @@ class MediaStateMappingTest {
     }
 
     @Test
+    fun `when the next reading comes reaches the app`() {
+        val state = mapped(video.copy(nextSample = 0.5), null)
+
+        assertEquals(0.5, state.nextSample, 0.0)
+    }
+
+    @Test
     fun `skipping follows the actions the page registered`() {
         val state = mapped(video, null)
 

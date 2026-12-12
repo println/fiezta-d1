@@ -158,11 +158,7 @@ open class HyflexChromeClient : WebChromeClient() {
     }
 
     override fun onConsoleMessage(cm: ConsoleMessage): Boolean {
-        if (cm.messageLevel() == ConsoleMessage.MessageLevel.ERROR ||
-            cm.messageLevel() == ConsoleMessage.MessageLevel.WARNING
-        ) {
-            Timber.tag("WebViewConsole").d(cm.messageLevel().toString() + " " + cm.message() + " @" + cm.sourceId() + ":" + cm.lineNumber())
-        }
+        Timber.tag("WebViewConsole").d("${cm.messageLevel()} ${cm.message()} @${cm.sourceId()}:${cm.lineNumber()}")
         return true
     }
 

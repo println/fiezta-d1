@@ -22,6 +22,7 @@ class MediaSession internal constructor(
     private val log: MediaLog
 ) {
     private var reading = MediaReadingDto.EMPTY
+    private var readAtMillis = 0L
     private var queue = MediaQueueDto.EMPTY
     private var availability = RendererAvailability.ABSENT
     private var echo: CommandEcho? = null
@@ -64,6 +65,7 @@ class MediaSession internal constructor(
                     stopped = false
                 }
                 reading = event.reading
+                readAtMillis = clock()
                 pendingSeekMillis = null
                 if (echo?.survives(event.reading, clock()) == false) echo = null
             }
@@ -163,8 +165,7 @@ class MediaSession internal constructor(
         return projected.copy(progress = projected.progress.copy(positionMillis = seek))
     }
 
-    private fun positionMillis(): Long =
-        (reading.positionSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong()
+    private fun positionMillis(): Long = reading.positionMillisAfter(clock() - readAtMillis)
 
     private fun restore() {
         val snapshot = host.slot ?: return

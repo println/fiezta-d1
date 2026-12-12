@@ -34,6 +34,13 @@ class MediaReadingMappingTest {
     }
 
     @Test
+    fun `the reading keeps when the next one comes`() {
+        val reading = MediaReadingMapping.toReading(playing.copy(nextSample = 0.5))
+
+        assertEquals(0.5, reading.nextSample, 0.0)
+    }
+
+    @Test
     fun `a paused track does not move`() {
         assertEquals(0.0, MediaReadingMapping.toReading(playing.copy(playing = false)).playbackRate, 0.0)
     }}
