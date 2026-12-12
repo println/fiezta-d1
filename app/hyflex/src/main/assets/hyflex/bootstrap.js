@@ -343,11 +343,69 @@
     return new URL(source, location.href).origin === location.origin;
   }
 
+  var WIDE_STEREO_WIDTH = 1.6;
+  var HALL_SECONDS = 1.2;
+  var HALL_WET = 0.3;
+
+  function stereoInput(context) {
+    var input = context.createGain();
+    input.channelCount = 2;
+    input.channelCountMode = 'explicit';
+    input.channelInterpretation = 'speakers';
+    return input;
+  }
+
+  function wideStage(context, nodes) {
+    var input = stereoInput(context);
+    var splitter = context.createChannelSplitter(2);
+    var merger = context.createChannelMerger(2);
+    var same = (1 + WIDE_STEREO_WIDTH) / 2;
+    var opposite = (1 - WIDE_STEREO_WIDTH) / 2;
+    input.connect(splitter);
+    [[0, 0, same], [1, 0, opposite], [1, 1, same], [0, 1, opposite]].forEach(function(route) {
+      var gain = context.createGain();
+      gain.gain.value = route[2];
+      splitter.connect(gain, route[0]);
+      gain.connect(merger, 0, route[1]);
+      nodes.push(gain);
+    });
+    nodes.push(input, splitter, merger);
+    return { input: input, output: merger };
+  }
+
+  function hallImpulse(context) {
+    var length = Math.floor(context.sampleRate * HALL_SECONDS);
+    var impulse = context.createBuffer(2, length, context.sampleRate);
+    for (var channel = 0; channel < 2; channel++) {
+      var data = impulse.getChannelData(channel);
+      for (var i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    }
+    return impulse;
+  }
+
+  function hallStage(chain, nodes) {
+    var context = chain.context;
+    var input = stereoInput(context);
+    var output = context.createGain();
+    var reverb = context.createConvolver();
+    var wet = context.createGain();
+    chain.hallImpulse = chain.hallImpulse || hallImpulse(context);
+    reverb.buffer = chain.hallImpulse;
+    wet.gain.value = HALL_WET;
+    input.connect(output);
+    input.connect(reverb);
+    reverb.connect(wet);
+    wet.connect(output);
+    nodes.push(input, output, reverb, wet);
+    return { input: input, output: output };
+  }
+
   function connectAudioChain(chain, spec) {
     var context = chain.context;
     chain.source.disconnect();
     chain.nodes.forEach(function(node) { node.disconnect(); });
     chain.nodes = [];
+    var stages = [];
     if (spec) {
       (spec.filters || []).forEach(function(filter) {
         var node = context.createBiquadFilter();
@@ -355,20 +413,31 @@
         node.frequency.value = filter.frequency;
         node.gain.value = filter.gain || 0;
         node.Q.value = filter.q || 1;
-        chain.nodes.push(node);
+        stages.push(node);
       });
       if (spec.compressor) {
         var compressor = context.createDynamicsCompressor();
         compressor.threshold.value = spec.compressor.threshold;
         compressor.ratio.value = spec.compressor.ratio;
-        chain.nodes.push(compressor);
+        stages.push(compressor);
       }
       var gain = context.createGain();
       gain.gain.value = spec.gain || 1;
-      chain.nodes.push(gain);
+      stages.push(gain);
+      if (spec.effect === 'wide') stages.push(wideStage(context, chain.nodes));
+      if (spec.effect === 'hall') stages.push(hallStage(chain, chain.nodes));
+      if (spec.delay > 0) {
+        var delay = context.createDelay(1);
+        delay.delayTime.value = spec.delay / 1000;
+        stages.push(delay);
+      }
     }
     var last = chain.source;
-    chain.nodes.forEach(function(node) { last.connect(node); last = node; });
+    stages.forEach(function(stage) {
+      if (!stage.input) chain.nodes.push(stage);
+      last.connect(stage.input || stage);
+      last = stage.output || stage;
+    });
     last.connect(context.destination);
   }
 

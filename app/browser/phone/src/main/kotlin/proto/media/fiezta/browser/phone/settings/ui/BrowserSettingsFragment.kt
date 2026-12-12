@@ -38,6 +38,8 @@ open class BrowserSettingsFragment : PreferenceFragment() {
                 true
             }
         }
+        bindReset("pref_video_reset", BrowserSettings.VIDEO_ENHANCEMENT_KEYS)
+        bindReset("pref_audio_reset", BrowserSettings.AUDIO_ENHANCEMENT_KEYS)
         findPreference("pref_site_storage")?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
             startActivity(Intent(activity, SiteStorageActivity::class.java))
             true
@@ -68,6 +70,16 @@ open class BrowserSettingsFragment : PreferenceFragment() {
         bindTopic("topic_privacy", R.xml.settings_privacy, R.string.settings_topic_privacy_title)
         bindTopic("topic_car_general", R.xml.settings_car_general, R.string.settings_topic_car_general_title)
         bindTopic("topic_enhancements", R.xml.settings_enhancements, R.string.settings_topic_enhancements_title)
+        bindTopic("topic_video_enhancements", R.xml.settings_video_enhancements, R.string.settings_topic_video_enhancements_title)
+        bindTopic("topic_audio_enhancements", R.xml.settings_audio_enhancements, R.string.settings_topic_audio_enhancements_title)
+    }
+
+    private fun bindReset(key: String, enhancementKeys: Set<String>) {
+        findPreference(key)?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+            BrowserSettings.resetEnhancements(activity, enhancementKeys)
+            activity.recreate()
+            true
+        }
     }
 
     protected fun bindTopic(key: String, @XmlRes screenXml: Int, @StringRes title: Int) {

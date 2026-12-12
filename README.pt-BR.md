@@ -62,9 +62,15 @@ O vídeo ocupa a tela do carro sozinho, pelo player do site ou pelo nativo, esco
 Cover, as setas sobem e descem a imagem para mostrar a parte cortada.
 
 ### 🎨 Imagem de TV nova (experimental)
-Todo vídeo ganha um modo de imagem, ligado de fábrica: Vivo, Cinema, Filme, Retrô ou Claro. Uma
-barra esquenta a tela azulada do carro, e o vídeo pode escurecer um pouco à noite. O som também ganha
-modos: Padrão nivela o volume, e ainda há Voz, Graves e Estrada.
+Todo vídeo ganha um modo de imagem, ligado de fábrica: Vivo, Cinema (Teal & Orange), Filme (Portra), Retrô (Polaroid) ou Claro. Uma
+barra esquenta a tela azulada do carro, e o vídeo pode escurecer um pouco à noite.
+
+### 🔊 Som com curvas famosas (experimental)
+Padrão nivela o volume, e os outros modos vêm em três grupos. Carro: Voz, Estrada (Loudness), Carro
+(House curve) e Viagem (Bose). Casa: Graves, Sorriso (V-shape), Noturno, Suave (BBC dip) e Agudos.
+Fone: Referência (Harman), Neutro (Moondrop VDSF), Estúdio (Diffuse Field) e Natural (Sennheiser).
+Por cima, o efeito Amplo (Surround) ou Palco (Hall), e um atraso do som para quando o carro mostra a
+imagem atrasada.
 
 ### 📲 Abre no celular
 Um link que precisa de outro app, como uma ligação, um mapa ou o Spotify, pergunta antes e vai para o

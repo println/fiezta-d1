@@ -2,6 +2,7 @@ package proto.media.fiezta.browser.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import proto.media.fiezta.browser.enhancements.AudioEffect
 import proto.media.fiezta.browser.enhancements.AudioMode
 import proto.media.fiezta.browser.enhancements.VideoEnhancement
 import proto.media.fiezta.browser.enhancements.VideoLook
@@ -21,11 +22,13 @@ object BrowserSettings {
     const val KEY_VIDEO_TEMPERATURE = "pref_video_temperature"
     const val KEY_VIDEO_NIGHT_DIM = "pref_video_night_dim"
     const val KEY_AUDIO_MODE = "pref_audio_mode"
+    const val KEY_AUDIO_EFFECT = "pref_audio_effect"
+    const val KEY_AUDIO_DELAY_MILLIS = "pref_audio_delay_millis"
     const val KEY_ENHANCEMENTS_IN_CAR = "pref_enhancements_in_car"
     const val KEY_ENHANCEMENTS_ON_PHONE = "pref_enhancements_on_phone"
-    val ENHANCEMENT_KEYS = setOf(
-        KEY_VIDEO_LOOK, KEY_VIDEO_TEMPERATURE, KEY_VIDEO_NIGHT_DIM, KEY_AUDIO_MODE, KEY_ENHANCEMENTS_IN_CAR, KEY_ENHANCEMENTS_ON_PHONE
-    )
+    val VIDEO_ENHANCEMENT_KEYS = setOf(KEY_VIDEO_LOOK, KEY_VIDEO_TEMPERATURE, KEY_VIDEO_NIGHT_DIM)
+    val AUDIO_ENHANCEMENT_KEYS = setOf(KEY_AUDIO_MODE, KEY_AUDIO_EFFECT, KEY_AUDIO_DELAY_MILLIS)
+    val ENHANCEMENT_KEYS = VIDEO_ENHANCEMENT_KEYS + AUDIO_ENHANCEMENT_KEYS + setOf(KEY_ENHANCEMENTS_IN_CAR, KEY_ENHANCEMENTS_ON_PHONE)
 
     fun isAdBlockEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_AD_BLOCK, true)
 
@@ -47,7 +50,13 @@ object BrowserSettings {
 
     fun audioChainJson(context: Context, inCar: Boolean): String? {
         if (!areEnhancementsOn(context, inCar)) return null
-        return AudioMode.parse(prefs(context).getString(KEY_AUDIO_MODE, null)).chainJson()
+        val delayMillis = if (inCar) prefs(context).getInt(KEY_AUDIO_DELAY_MILLIS, 0) else 0
+        val effect = AudioEffect.parse(prefs(context).getString(KEY_AUDIO_EFFECT, null))
+        return AudioMode.parse(prefs(context).getString(KEY_AUDIO_MODE, null)).chainJson(delayMillis, effect)
+    }
+
+    fun resetEnhancements(context: Context, keys: Set<String>) {
+        prefs(context).edit().apply { keys.forEach(::remove) }.apply()
     }
 
     private fun areEnhancementsOn(context: Context, inCar: Boolean): Boolean =

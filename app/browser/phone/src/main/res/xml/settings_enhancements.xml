@@ -1,43 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceCategory android:title="@string/settings_enhancements_video_category_title">
+    <Preference
+        android:key="topic_audio_enhancements"
+        android:title="@string/settings_topic_audio_enhancements_title"
+        android:summary="@string/settings_topic_audio_enhancements_summary" />
 
-        <proto.media.fiezta.browser.phone.settings.ui.VideoLookPreference
-            android:key="pref_video_look"
-            android:title="@string/settings_video_look_title" />
-
-        <proto.media.fiezta.browser.phone.settings.ui.TemperaturePreference
-            android:key="pref_video_temperature"
-            android:title="@string/settings_video_temperature_title" />
-
-        <CheckBoxPreference
-            android:key="pref_video_night_dim"
-            android:defaultValue="false"
-            android:title="@string/settings_video_night_dim_title"
-            android:summary="@string/settings_video_night_dim_summary" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/settings_enhancements_audio_category_title">
-
-        <proto.media.fiezta.browser.phone.settings.ui.AudioModePreference
-            android:key="pref_audio_mode"
-            android:title="@string/settings_audio_mode_title" />
-
-    </PreferenceCategory>
+    <Preference
+        android:key="topic_video_enhancements"
+        android:title="@string/settings_topic_video_enhancements_title"
+        android:summary="@string/settings_topic_video_enhancements_summary" />
 
     <PreferenceCategory android:title="@string/settings_enhancements_apply_category_title">
-
-        <CheckBoxPreference
-            android:key="pref_enhancements_in_car"
-            android:defaultValue="true"
-            android:title="@string/settings_enhancements_apply_car" />
 
         <CheckBoxPreference
             android:key="pref_enhancements_on_phone"
             android:defaultValue="false"
             android:title="@string/settings_enhancements_apply_phone" />
+
+        <CheckBoxPreference
+            android:key="pref_enhancements_in_car"
+            android:defaultValue="true"
+            android:title="@string/settings_enhancements_apply_car" />
 
     </PreferenceCategory>
 

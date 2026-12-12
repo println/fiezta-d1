@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <proto.media.fiezta.browser.phone.settings.ui.VideoLookPreference
+        android:key="pref_video_look"
+        android:title="@string/settings_video_look_title" />
+
+    <proto.media.fiezta.browser.phone.settings.ui.TemperaturePreference
+        android:key="pref_video_temperature"
+        android:title="@string/settings_video_temperature_title" />
+
+    <CheckBoxPreference
+        android:key="pref_video_night_dim"
+        android:defaultValue="false"
+        android:title="@string/settings_video_night_dim_title"
+        android:summary="@string/settings_video_night_dim_summary" />
+
+    <Preference
+        android:key="pref_video_reset"
+        android:title="@string/settings_enhancements_reset_title"
+        android:summary="@string/settings_video_reset_summary" />
+
+</PreferenceScreen>

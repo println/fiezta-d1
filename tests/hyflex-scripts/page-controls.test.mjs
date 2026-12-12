@@ -71,6 +71,12 @@ function fakeAudio(win) {
     createBiquadFilter() { return node('filter'); }
     createDynamicsCompressor() { return node('compressor'); }
     createGain() { return node('gain'); }
+    createDelay() { return { ...node('delay'), delayTime: {} }; }
+    createChannelSplitter() { return node('splitter'); }
+    createChannelMerger() { return node('merger'); }
+    createConvolver() { return node('convolver'); }
+    createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+    get sampleRate() { return 100; }
   };
   return log;
 }
@@ -82,6 +88,31 @@ test('setAudioChain routes same-site media through filter, compressor and gain',
   element('clip').src = 'blob:https://example.com/abc';
   page().setAudioChain(AUDIO);
   assert.deepEqual(log, ['context', 'source>filter', 'filter>compressor', 'compressor>gain', 'gain>out']);
+});
+
+test('setAudioChain delays the sound when the car shows the picture late', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'blob:https://example.com/abc';
+  page().setAudioChain('{"filters":[],"compressor":null,"gain":1,"delay":150}');
+  assert.deepEqual(log, ['context', 'source>gain', 'gain>delay', 'delay>out']);
+});
+
+test('setAudioChain widens the stereo through a mid/side mix', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'blob:https://example.com/abc';
+  page().setAudioChain('{"filters":[],"compressor":null,"gain":1,"delay":0,"effect":"wide"}');
+  assert.equal(log.filter((edge) => edge === 'splitter>gain').length, 4);
+  assert.equal(log.filter((edge) => edge === 'gain>merger').length, 4);
+  assert.equal(log.at(-1), 'merger>out');
+});
+
+test('setAudioChain adds a hall echo next to the dry sound', () => {
+  const log = fakeAudio(window);
+  element('clip').src = 'blob:https://example.com/abc';
+  page().setAudioChain('{"filters":[],"compressor":null,"gain":1,"delay":0,"effect":"hall"}');
+  assert.ok(log.includes('gain>convolver'));
+  assert.ok(log.includes('convolver>gain'));
+  assert.equal(log.at(-1), 'gain>out');
 });
 
 test('setAudioChain leaves media from another site alone so it never goes silent', () => {

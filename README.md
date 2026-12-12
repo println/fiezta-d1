@@ -63,9 +63,15 @@ The video takes the whole car screen on its own, through the site's player or th
 per site. In Cover, the arrows move the picture up and down to show the cropped part.
 
 ### 🎨 Picture like a new TV (experimental)
-Every video gets a picture mode, on by default: Vivid, Cinema, Film, Retro or Bright. A slider warms
-up a bluish car screen, and the video can dim a little at night. Sound gets its own modes too:
-Standard evens out the volume, plus Voice, Bass and Road.
+Every video gets a picture mode, on by default: Vivid, Cinema (Teal & Orange), Film (Portra), Retro (Polaroid) or Bright. A slider warms
+up a bluish car screen, and the video can dim a little at night.
+
+### 🔊 Sound with famous curves (experimental)
+Standard evens out the volume, and the other modes come in three groups. Car: Voice, Road (Loudness),
+Car (House curve) and Travel (Bose). Home: Bass, Smile (V-shape), Night, Soft (BBC dip) and Treble.
+Headphones: Reference (Harman), Neutral (Moondrop VDSF), Studio (Diffuse Field) and Natural
+(Sennheiser). On top of that, a Wide (Surround) or Stage (Hall) effect, and a sound delay for when the
+car shows the picture late.
 
 ### 📲 Opens on your phone
 A link that needs another app, like a call, a map or Spotify, asks first and sends it to your phone, where a tap on the notification opens it.

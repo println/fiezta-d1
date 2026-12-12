@@ -17,7 +17,13 @@ import proto.media.fiezta.browser.settings.BrowserSettings
 
 abstract class ModeListPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
 
-    class Mode(val value: String, @StringRes val name: Int, @StringRes val description: Int, val isDefault: Boolean)
+    class Mode(
+        val value: String,
+        @StringRes val name: Int,
+        @StringRes val description: Int,
+        val isDefault: Boolean,
+        @StringRes val section: Int? = null
+    )
 
     protected abstract val modes: List<Mode>
 
@@ -48,8 +54,16 @@ abstract class ModeListPreference(context: Context, attrs: AttributeSet?) : Pref
         bindPreview(view.findViewById(R.id.mode_preview), selected)
         val rows = view.findViewById<LinearLayout>(R.id.mode_rows)
         rows.removeAllViews()
-        modes.forEach { mode -> rows.addView(row(rows, mode, mode.value == selected)) }
+        modes.forEachIndexed { index, mode ->
+            if (mode.section != null && mode.section != modes.getOrNull(index - 1)?.section) rows.addView(sectionHeader(rows, mode.section))
+            rows.addView(row(rows, mode, mode.value == selected))
+        }
     }
+
+    private fun sectionHeader(parent: LinearLayout, @StringRes title: Int): View =
+        LayoutInflater.from(context).inflate(R.layout.preference_mode_section, parent, false).apply {
+            (this as TextView).setText(title)
+        }
 
     private fun row(parent: LinearLayout, mode: Mode, checked: Boolean): View =
         LayoutInflater.from(context).inflate(R.layout.preference_mode_row, parent, false).apply {
