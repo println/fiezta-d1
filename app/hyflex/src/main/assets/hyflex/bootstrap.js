@@ -7,6 +7,16 @@
   }
   if (!documentId && window.top !== window) { return; }
 
+  var nativeConsole = {};
+  ['debug', 'info', 'warn', 'error'].forEach(function(level) { nativeConsole[level] = console[level].bind(console); });
+  if (!window.__hyflexLog) {
+    window.__hyflexLog = function(level, message) { (nativeConsole[level] || nativeConsole.debug)('hyflex: ' + message); };
+  }
+
+  function log(level, message) {
+    try { window.__hyflexLog(level, message); } catch (e) {}
+  }
+
   var IDLE_QUIET_MILLIS = 400;
   var IDLE_MAX_WAIT_MILLIS = 8000;
   var bridge = window.hyflexdoc;
@@ -128,15 +138,27 @@
     var elected = largest(all.filter(audible)) ||
       largest(all.filter(function(media) { return media.readyState > 0; })) ||
       largest(all.filter(function(media) { return media.currentSrc || media.src; }));
+    if (elected) {
+      log('debug', 'media elected: ' + elected.tagName.toLowerCase() + ' ' + (elected.currentSrc || elected.src || 'no source').slice(0, 80) +
+        ' at ' + elected.currentTime + 's of ' + elected.duration + 's, paused=' + elected.paused + ', candidates=' + all.length);
+    }
     window.__hyflexActiveMedia = elected;
     return elected;
   }
 
   function command(action, details, onElement) {
     var handler = mediaActionHandlers[action];
-    if (handler) { handler(details); return 'session'; }
+    if (handler) {
+      log('debug', 'media command ' + action + ' handled by the page session');
+      handler(details);
+      return 'session';
+    }
     var media = onElement && electMedia();
-    if (!media) { return 'none'; }
+    if (!media) {
+      log('debug', 'media command ' + action + ' found no handler and no media');
+      return 'none';
+    }
+    log('debug', 'media command ' + action + ' on the element at ' + media.currentTime + 's');
     onElement(media);
     return 'element';
   }
@@ -186,23 +208,30 @@
 
   var MEDIA_EVENTS = ['emptied', 'loadstart', 'loadedmetadata', 'seeked', 'waiting', 'playing', 'pause', 'ended', 'timeupdate', 'canplay'];
   var TIME_UPDATE_INTERVAL_MILLIS = 2000;
+  var TRACK_START_INTERVAL_MILLIS = 500;
+  var TRACK_START_SECONDS = 5;
   var lastTimeUpdate = 0;
+
+  function timeUpdateDue() {
+    var now = Date.now();
+    if (now - lastTimeUpdate < TIME_UPDATE_INTERVAL_MILLIS) { return false; }
+    lastTimeUpdate = now;
+    return true;
+  }
 
   function reportMedia(event) {
     var media = event.target;
     if (!documentId || !bridge || !media || !bridge.onMediaEvent || !/^(VIDEO|AUDIO)$/.test(media.tagName)) { return; }
-    if (event.type === 'timeupdate') {
-      var now = Date.now();
-      if (now - lastTimeUpdate < TIME_UPDATE_INTERVAL_MILLIS) { return; }
-      lastTimeUpdate = now;
+    if (event.type !== 'timeupdate' || timeUpdateDue()) {
+      try { bridge.onMediaEvent(documentId, event.type, media.currentTime || 0); } catch (e) {}
     }
-    try { bridge.onMediaEvent(documentId, event.type, media.currentTime || 0); } catch (e) {}
     publishMediaState(event.type === 'seeked');
   }
 
   var ELEMENT_ACTIONS = ['play', 'pause', 'stop', 'seekto', 'seekbackward', 'seekforward'];
   var lastMediaKey = null;
   var lastPositionReport = 0;
+  var promisedSampleMillis = 0;
 
   function presenceOf(media) {
     if (!media) { return 'none'; }
@@ -250,13 +279,17 @@
     var state = mediaSnapshot();
     var key = [state.presence, state.playback, state.duration, state.title, state.artist, state.album, state.artwork, state.actions].join('|');
     var now = Date.now();
-    var positionDue = state.playback === 'playing' && now - lastPositionReport >= TIME_UPDATE_INTERVAL_MILLIS;
+    var playing = state.playback === 'playing';
+    var positionDue = playing && now - lastPositionReport >= promisedSampleMillis;
     if (key === lastMediaKey && !positionDue && !positionChanged) { return; }
+    var nextSampleMillis = !playing ? 0 :
+      state.position + TRACK_START_INTERVAL_MILLIS / 1000 < TRACK_START_SECONDS ? TRACK_START_INTERVAL_MILLIS : TIME_UPDATE_INTERVAL_MILLIS;
     lastMediaKey = key;
     lastPositionReport = now;
+    promisedSampleMillis = nextSampleMillis;
     try {
       bridge.onMediaState(documentId, state.presence, state.playback, state.position, state.duration,
-        state.title, state.artist, state.album, state.artwork, state.actions);
+        state.title, state.artist, state.album, state.artwork, state.actions, nextSampleMillis / 1000);
     } catch (e) {}
   }
 

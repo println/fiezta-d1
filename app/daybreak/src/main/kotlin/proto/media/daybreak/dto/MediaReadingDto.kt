@@ -14,8 +14,15 @@ data class MediaReadingDto(
     val canSkipNext: Boolean,
     val canSkipPrevious: Boolean,
     val trackId: String = "",
-    val mediaUri: String = ""
+    val mediaUri: String = "",
+    val nextSample: Double = 0.0
 ) {
+    fun positionMillisAfter(sinceReadMillis: Long): Long {
+        val read = (positionSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong()
+        if (!playing) return read
+        return read + (sinceReadMillis.coerceIn(0L, (nextSample * MediaDefaults.MILLIS_PER_SECOND).toLong()) * playbackRate).toLong()
+    }
+
     val trackIdentity: String
         get() = trackId.ifEmpty { listOf(mediaUri, title, artist).joinToString(MediaDefaults.TRACK_IDENTITY_SEPARATOR) }
 

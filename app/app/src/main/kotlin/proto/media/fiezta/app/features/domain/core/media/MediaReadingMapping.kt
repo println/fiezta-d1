@@ -16,6 +16,7 @@ object MediaReadingMapping {
         artworkUrl = state.artworkUrl,
         canSkipNext = state.canSkipNext,
         canSkipPrevious = state.canSkipPrevious,
-        mediaUri = state.mediaUri
+        mediaUri = state.mediaUri,
+        nextSample = state.nextSample
     )
 }

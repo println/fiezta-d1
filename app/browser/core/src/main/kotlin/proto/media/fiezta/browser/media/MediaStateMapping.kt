@@ -18,7 +18,8 @@ internal object MediaStateMapping {
             artworkUrl = state.metadata.artworkUrl.orEmpty(),
             canSkipNext = MediaAction.NEXT_TRACK in state.actions,
             canSkipPrevious = MediaAction.PREVIOUS_TRACK in state.actions,
-            mediaUri = pageUrl.orEmpty()
+            mediaUri = pageUrl.orEmpty(),
+            nextSample = state.nextSample
         )
     }
 

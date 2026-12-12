@@ -34,7 +34,8 @@ data class MediaState(
     val metadata: PageMediaMetadata,
     val actions: Set<MediaAction>,
     val documentId: String,
-    val commandId: String? = null
+    val commandId: String? = null,
+    val nextSample: Double = 0.0
 ) {
     companion object {
         fun none(documentId: String) = MediaState(

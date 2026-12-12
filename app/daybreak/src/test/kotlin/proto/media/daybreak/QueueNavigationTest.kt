@@ -92,6 +92,32 @@ class QueueNavigationTest {
     }
 
     @Test
+    fun `previous counts the time played since the last reading`() {
+        playingRead(positionSeconds = 2.0, nextSample = 2.0)
+        clock.advanceTo(clock.now + 1_500L)
+
+        client.handle.skipToPrevious()
+
+        assertEquals(MediaCommandDto.SeekTo(0L), sent())
+    }
+
+    @Test
+    fun `previous counts no further than the next reading the page promised`() {
+        playingRead(positionSeconds = 2.0, nextSample = 0.5)
+        clock.advanceTo(clock.now + 1_500L)
+
+        client.handle.skipToPrevious()
+
+        assertEquals(MediaCommandDto.Open(PREVIOUS, 0L), sent())
+    }
+
+    private fun playingRead(positionSeconds: Double, nextSample: Double) {
+        playing(queue = aroundCurrent())
+        val reading = playingVideo(positionSeconds = positionSeconds, mediaUri = CURRENT, canSkipNext = false, canSkipPrevious = false)
+        session.report(RendererEventDto.Read(reading.copy(nextSample = nextSample)))
+    }
+
+    @Test
     fun `previous restarts the track when nothing played before`() {
         playing(queue = upNext())
 

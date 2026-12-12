@@ -16,7 +16,8 @@ internal data class MediaStateReading(
     val artist: String?,
     val album: String?,
     val artworkUrl: String?,
-    val actions: String?
+    val actions: String?,
+    val nextSample: Double = 0.0
 ) {
     fun toState(): MediaState {
         val present = enumOrNull<MediaPresence>(presence) ?: MediaPresence.NONE
@@ -28,7 +29,8 @@ internal data class MediaStateReading(
             durationSeconds = durationSeconds.takeIf { it.isFinite() && it > 0 },
             metadata = PageMediaMetadata(title.orEmpty(), artist.orEmpty(), album.orEmpty(), artworkUrl?.takeIf { it.isNotBlank() }),
             actions = actions.orEmpty().split(',').mapNotNull { MediaAction.fromJs(it.trim()) }.toSet(),
-            documentId = documentId
+            documentId = documentId,
+            nextSample = nextSample
         )
     }
 

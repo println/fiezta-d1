@@ -30,10 +30,10 @@ internal class DocumentBridge(
     @JavascriptInterface
     fun onMediaState(
         documentId: String, presence: String, playback: String, positionSeconds: Double, durationSeconds: Double,
-        title: String?, artist: String?, album: String?, artworkUrl: String?, actions: String?
+        title: String?, artist: String?, album: String?, artworkUrl: String?, actions: String?, nextSample: Double
     ) {
         val reading = MediaStateReading(
-            documentId, presence, playback, positionSeconds, durationSeconds, title, artist, album, artworkUrl, actions
+            documentId, presence, playback, positionSeconds, durationSeconds, title, artist, album, artworkUrl, actions, nextSample
         )
         handler.post { deliverMediaState(reading) }
     }
