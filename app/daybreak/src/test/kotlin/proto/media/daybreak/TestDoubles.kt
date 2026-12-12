@@ -17,7 +17,7 @@ class FakeRenderer(override val id: String = "car") : MediaRenderer {
 
     val commands = mutableListOf<MediaCommandDto>()
 
-    override fun execute(command: MediaCommandDto) {
+    override fun execute(command: MediaCommandDto, commandId: String) {
         commands += command
     }
 }

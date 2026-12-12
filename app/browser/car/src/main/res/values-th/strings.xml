@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">เฉพาะครั้งนี้</string>
     <string name="microphone_prompt_deny">ไม่อนุญาต</string>
     <string name="car_external_link_title">เปิดในโทรศัพท์ไหม</string>
-    <string name="car_fullscreen_mode_plugin">ปลั๊กอิน</string>
+    <string name="car_fullscreen_mode_plugin">หน้าเว็บ</string>
     <string name="car_fullscreen_mode_native">เนทีฟ</string>
     <string name="car_fullscreen_cover_up">เลื่อนภาพขึ้น</string>
     <string name="car_fullscreen_cover_down">เลื่อนภาพลง</string>

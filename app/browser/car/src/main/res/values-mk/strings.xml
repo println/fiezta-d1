@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Само овој пат</string>
     <string name="microphone_prompt_deny">Не дозволувај</string>
     <string name="car_external_link_title">Да се отвори на телефонот?</string>
-    <string name="car_fullscreen_mode_plugin">Приклучок</string>
+    <string name="car_fullscreen_mode_plugin">Страница</string>
     <string name="car_fullscreen_mode_native">Вграден</string>
     <string name="car_fullscreen_cover_up">Помести ја сликата нагоре</string>
     <string name="car_fullscreen_cover_down">Помести ја сликата надолу</string>

@@ -1,4 +1,5 @@
 package proto.media.fiezta.browser.bookmarks
+
 import android.content.Context
 import proto.media.fiezta.browser.settings.BrowserSettings
 import proto.media.hyflex.HyflexBrowser
@@ -69,6 +70,31 @@ object BookmarkUtils {
             return null
         }
         return realm.where(Bookmark::class.java).findAll().firstOrNull { BookmarkUrlMatch.sameUrl(it.url, url) }
+    }
+
+    @JvmStatic
+    fun statusOf(url: String?): BookmarkStatus {
+        val realm = Realm.getDefaultInstance()
+        return try {
+            val bookmark = findByUrl(realm, url)
+            when {
+                bookmark == null -> BookmarkStatus.NONE
+                bookmark.isPreventDelete -> BookmarkStatus.LOCKED
+                else -> BookmarkStatus.SAVED
+            }
+        } finally {
+            realm.close()
+        }
+    }
+
+    @JvmStatic
+    fun titlesAndUrls(): List<Pair<String?, String?>> {
+        val realm = Realm.getDefaultInstance()
+        return try {
+            getBookmarks(realm).map { it.title to it.url }
+        } finally {
+            realm.close()
+        }
     }
 
     @JvmStatic

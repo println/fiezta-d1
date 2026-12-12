@@ -9,6 +9,8 @@ import proto.media.fiezta.support.plugins.injection.PluginInjector
 import proto.media.fiezta.support.plugins.voice.VoiceDestination
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
+import proto.media.fiezta.browser.BrowserVoice
+import proto.media.fiezta.browser.api.VoiceState
 import timber.log.Timber
 
 class VoiceSearch(
@@ -16,6 +18,7 @@ class VoiceSearch(
     private val hyflex: HyflexBrowser,
     private val pluginInjector: PluginInjector,
     private val plugins: PluginSource,
+    private val voice: BrowserVoice,
     private val searchEngines: () -> SearchEngineSelector
 ) {
 
@@ -46,6 +49,7 @@ class VoiceSearch(
         val script = landing.script
         if (pluginId != null && script != null) {
             pending = Request(++nextId, query, pluginId, script)
+            report(VoiceState.PROCESSING)
             main.postDelayed(timeout, TIMEOUT_MILLIS)
         }
         hyflex.navigation.load(landing.url)
@@ -81,6 +85,11 @@ class VoiceSearch(
         if (pending == null) return
         pending = null
         pluginInjector.clearVoiceSearchContext()
+        report(VoiceState.IDLE)
+    }
+
+    private fun report(state: VoiceState) {
+        main.post { voice.report(state) }
     }
 
     private companion object {

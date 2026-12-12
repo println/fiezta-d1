@@ -51,6 +51,12 @@ class UserAgentPolicyTest {
     private val default = "Mozilla/5.0 (Linux; Android 14; Pixel; wv) AppleWebKit Version/4.0 Chrome/120"
 
     @Test
+    fun clientHintsDeclareChromeInsteadOfWebView() {
+        assertEquals("Google Chrome", UserAgentPolicy.clientHintBrand("Android WebView"))
+        assertEquals("Chromium", UserAgentPolicy.clientHintBrand("Chromium"))
+    }
+
+    @Test
     fun desktopWinsOverEverything() {
         assertEquals(UserAgentPolicy.DESKTOP_USER_AGENT, UserAgentPolicy.userAgentFor(true, true, default))
     }
@@ -137,30 +143,5 @@ class RecoveryPolicyTest {
         assertTrue(policy.allowsRenderProcessRecovery(listOf(0L, 10_000L), 20_000L))
         assertFalse(policy.allowsRenderProcessRecovery(listOf(0L, 10_000L, 15_000L), 20_000L))
         assertTrue(policy.allowsRenderProcessRecovery(listOf(0L, 10_000L, 15_000L), 80_000L))
-    }
-}
-
-class WindowPolicyTest {
-
-    @Test
-    fun sameTabOpensOnlyWithUserGesture() {
-        assertEquals(WindowAction.OPEN_IN_SAME_TAB, WindowPolicy.decide(WindowMode.SAME_TAB, true))
-        assertEquals(WindowAction.DENY, WindowPolicy.decide(WindowMode.SAME_TAB, false))
-    }
-
-    @Test
-    fun denyAlwaysDenies() {
-        assertEquals(WindowAction.DENY, WindowPolicy.decide(WindowMode.DENY, true))
-    }
-
-    @Test
-    fun newTabFallsBackToSameTabForNow() {
-        assertEquals(WindowAction.OPEN_IN_SAME_TAB, WindowPolicy.decide(WindowMode.NEW_TAB, true))
-    }
-
-    @Test
-    fun clientHintsDeclareChromeInsteadOfWebView() {
-        assertEquals("Google Chrome", UserAgentPolicy.clientHintBrand("Android WebView"))
-        assertEquals("Chromium", UserAgentPolicy.clientHintBrand("Chromium"))
     }
 }

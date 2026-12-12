@@ -5,26 +5,22 @@ import { Logcat, prefValue, readPrefs, shell, unescapeXml } from './adb.mjs';
 import { config } from './config.mjs';
 import { pageSession } from './devtools.mjs';
 import { HeadUnit } from './dhu.mjs';
-import { changedFraction, colourfulFraction, squareAround } from './png.mjs';
+import { fieztaIconSpot } from './fiezta-icon.mjs';
 
 const run = promisify(execFile);
 
-const LAUNCHER_FIEZTA_ICON = { x: 477, y: 68 };
 const LAUNCHER_IN_FRONT = /makeForeground for component ComponentInfo\{[^}]*applauncher\.GhAppLauncherService\}/;
 const LAUNCHER_CAME_OR_WENT = /make(Fore|Back)ground for component ComponentInfo\{[^}]*applauncher\.GhAppLauncherService\}/;
-const ICON_HALF_SIDE = 36;
-const ICON_IS_DRAWN_FROM = 0.4;
-const ICON_IS_STILL_UNDER = 0.02;
-const STILL_FRAMES_BEFORE_THE_TAP = 2;
 const FIEZTA_CAR_COMPONENT = `${config.packageName}/proto.media.fiezta.app.features.domain.car.app.CarService`;
 const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^}]+)\}/;
 
 const TAGS = [
-  'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'CarBrowserHolder', 'Daybreak', 'VoiceSearch',
-  'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM'
+  'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'FieztaBrowsers', 'Daybreak', 'VoiceSearch',
+  'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM',
+  'WebViewCarFragment', 'CarPageZoom', 'BrowserState', 'BrowserMedia', 'CarQuickMenu', 'HyflexCommands'
 ];
 const CAR_ROOT_BROWSED = /PlayerService: Children of car_root/;
-const PLAY_REACHED_THE_APP = /PlayerMediaClient: Player command play|PlayerKeys: Player key KEYCODE_MEDIA_PLAY action=0/;
+const PLAY_REACHED_THE_APP = /PlayerMediaClient: (\[[^\]]+\] )?player command play|PlayerKeys: (\[[^\]]+\] )?player key KEYCODE_MEDIA_PLAY action=0/i;
 
 export class CarSession {
   constructor(unit, log) {
@@ -32,7 +28,7 @@ export class CarSession {
     this.log = log;
   }
 
-  static async start() {
+  static async start({ autoFullscreenOn = [] } = {}) {
     await stopStrayHeadUnits();
     const log = new Logcat(TAGS);
     const session = new CarSession(await HeadUnit.start(), log);
@@ -40,7 +36,9 @@ export class CarSession {
     await session.openLauncher();
     await session.unit.quit();
     await shell(`am force-stop ${config.packageName}`);
+    await shell(`run-as ${config.packageName} sh -c 'rm -f shared_prefs/*.xml'`);
     await startFromKnownVideo();
+    await writePrefs('site_data', autoFullscreenOn.map((domain) => `    <boolean name="${domain}/pref.autofullscreen" value="true" />`));
     await session.reconnect();
     return session;
   }
@@ -87,34 +85,15 @@ export class CarSession {
     return mark;
   }
 
-  async iconUnderTheTap() {
-    return squareAround(await this.unit.screen(), LAUNCHER_FIEZTA_ICON, ICON_HALF_SIDE);
-  }
-
-  async launcherIsReadyForTheTap(timeout = 15_000) {
-    const deadline = Date.now() + timeout;
-    let previous = await this.iconUnderTheTap();
-    let stillFrames = 0;
-    while (Date.now() < deadline) {
-      await sleep(500);
-      const icon = await this.iconUnderTheTap();
-      const drawnAndStill = colourfulFraction(icon) >= ICON_IS_DRAWN_FROM && changedFraction(previous, icon) < ICON_IS_STILL_UNDER;
-      stillFrames = drawnAndStill ? stillFrames + 1 : 0;
-      if (stillFrames >= STILL_FRAMES_BEFORE_THE_TAP) return true;
-      previous = icon;
-    }
-    return false;
-  }
-
   async openCarScreen(attempts = 5) {
-    await this.openLauncher();
-    const ready = await this.launcherIsReadyForTheTap();
+    const icon = await fieztaIconSpot(this);
+    const ready = Boolean(icon);
     const mark = this.log.mark();
-    if (ready) this.unit.tap(LAUNCHER_FIEZTA_ICON.x, LAUNCHER_FIEZTA_ICON.y);
+    if (ready) this.unit.tap(icon.x, icon.y);
     const opened = ready && await this.waitForForeground((component) => component === FIEZTA_CAR_COMPONENT, mark, 15_000)
       .catch(() => null);
     if (!opened) {
-      if (attempts <= 1) throw new Error('the Fiezta icon of the launcher never brought the car screen up');
+      if (attempts <= 1) throw new Error('the Fiezta icon never brought the car screen up');
       return this.openCarScreen(attempts - 1);
     }
     return mark;
@@ -131,6 +110,12 @@ export class CarSession {
       everything.stop();
     }
     return mark;
+  }
+
+  wheel(key, gesture = 'tap') {
+    const tap = `input keyevent KEYCODE_${key}`;
+    const hold = `input keyevent --longpress KEYCODE_${key}`;
+    return shell({ tap, hold, 'tap+hold': `${tap}; ${hold}` }[gesture]);
   }
 
   async page() {
@@ -210,6 +195,13 @@ export class CarSession {
     return dump.includes(`pkg=${config.packageName}`);
   }
 
+  async browserState() {
+    const mark = this.log.mark();
+    await shell(`am broadcast -a ${config.packageName}.DUMP_BROWSER_STATE -p ${config.packageName}`);
+    const line = await this.log.waitFor(/BrowserState: \{/, { from: mark, timeout: 5_000 });
+    return JSON.parse(line.slice(line.indexOf('{')));
+  }
+
   linesSince(mark, pattern) {
     return this.log.since(mark).filter((line) => pattern.test(line));
   }
@@ -223,6 +215,12 @@ export class CarSession {
   }
 }
 
+async function writePrefs(file, entries) {
+  const xml = ["<?xml version='1.0' encoding='utf-8' standalone='yes' ?>", '<map>', ...entries, '</map>'].join('\n');
+  const encoded = Buffer.from(xml).toString('base64');
+  await shell(`run-as ${config.packageName} sh -c 'echo ${encoded} | base64 -d > shared_prefs/${file}.xml'`);
+}
+
 async function startFromKnownVideo() {
   const slot = {
     uri: config.videoUrl,
@@ -231,14 +229,7 @@ async function startFromKnownVideo() {
     durationMillis: 0
   };
   const escaped = JSON.stringify(slot).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  const xml = [
-    "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>",
-    '<map>',
-    `    <string name="slot">${escaped}</string>`,
-    '</map>'
-  ].join('\n');
-  const encoded = Buffer.from(xml).toString('base64');
-  await shell(`run-as ${config.packageName} sh -c 'echo ${encoded} | base64 -d > shared_prefs/media.xml'`);
+  await writePrefs('media', [`    <string name="slot">${escaped}</string>`]);
 }
 
 async function stopStrayHeadUnits() {

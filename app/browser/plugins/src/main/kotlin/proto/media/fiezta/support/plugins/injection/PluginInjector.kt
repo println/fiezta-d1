@@ -87,10 +87,10 @@ class PluginInjector(
 
     fun handles(event: CarEvent): Boolean = event.jsName in handlers
 
-    fun dispatch(event: CarEvent, argument: String? = null): Boolean {
+    fun dispatch(event: CarEvent, argument: String? = null, commandId: String? = null): Boolean {
         if (event.jsName !in handlers) return false
-        val jsArgument = argument?.let { ", " + JsString.quote(it) } ?: ""
-        evaluate("fiezta.dispatch('${event.jsName}'$jsArgument);")
+        log.debug("[$commandId] event sent: ${event.jsName}")
+        evaluate("fiezta.dispatch('${event.jsName}', ${argument?.let(JsString::quote) ?: "undefined"}, ${commandId?.let(JsString::quote) ?: "undefined"});")
         return true
     }
 

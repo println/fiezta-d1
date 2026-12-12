@@ -91,7 +91,7 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
         countdown.animate().scaleX(0f).setDuration(deadlineMillis).setInterpolator(LinearInterpolator()).start()
     }
 
-    override fun handle(event: CarEvent) {
+    override fun handle(event: CarEvent, commandId: String) {
         restartDeadline()
         onEvent(event)
     }

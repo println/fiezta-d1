@@ -56,6 +56,15 @@ class ScreenTransitionGuardTest {
     }
 
     @Test
+    fun aNewTrackLongAfterTheAttachIsNotSentBackToTheOldPosition() {
+        guard.armIfPlaying(true, 6.5)
+        now = ScreenTransitionGuard.DISCARD_WINDOW_MILLIS + 1
+
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(EMPTIED, 0.0, 6.5))
+        assertEquals(ScreenTransitionAction.None, guard.onEvent(LOADED_METADATA, 0.0, 6.5))
+    }
+
+    @Test
     fun seekedAtSavedPositionJustPlays() {
         guard.armIfPlaying(true, 140.7)
         guard.onEvent(EMPTIED, 0.0, 0.0)

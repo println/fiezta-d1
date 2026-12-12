@@ -19,7 +19,8 @@ import timber.log.Timber
 class UpdateNotice(private val activity: Activity) {
 
     fun checkInBackground() {
-        if (!UpdateNoticePreference.isEnabled(activity)) return
+        if (!UpdateNoticePreference.isEnabled(activity)) return Timber.tag(TAG).d("update check off")
+        Timber.tag(TAG).d("update check started")
         LatestReleaseSource.fetch(::onLatestRelease)
     }
 
@@ -33,6 +34,7 @@ class UpdateNotice(private val activity: Activity) {
             Timber.tag(TAG).d("up to date with ${release.tag}")
             return
         }
+        Timber.tag(TAG).i("update found: ${release.tag}, running ${BuildConfig.VERSION_NAME}")
         activity.runOnUiThread { show(release) }
     }
 

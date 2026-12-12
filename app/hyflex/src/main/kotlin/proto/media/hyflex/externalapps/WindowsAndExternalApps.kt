@@ -8,16 +8,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.navigation.NavigationFailure
-import proto.media.hyflex.navigation.WindowAction
-import proto.media.hyflex.navigation.WindowMode
-import proto.media.hyflex.navigation.WindowPolicy
 import timber.log.Timber
 
 internal class WindowsAndExternalApps(
     private val context: Context,
     private val handler: Handler,
     private val externalHandler: ExternalSchemeHandler,
-    private val windowMode: () -> WindowMode,
     private val allowsExternalApps: Boolean,
     private val listeners: List<NavigationListener>,
     private val openInPage: (String) -> Unit
@@ -43,8 +39,8 @@ internal class WindowsAndExternalApps(
     }
 
     fun createWindow(isUserGesture: Boolean, resultMsg: Message): Boolean {
-        if (WindowPolicy.decide(windowMode(), isUserGesture) == WindowAction.DENY) {
-            Timber.tag(TAG).d("popup denied, mode=${windowMode()} userGesture=$isUserGesture")
+        if (!isUserGesture) {
+            Timber.tag(TAG).d("popup denied, no user gesture")
             return false
         }
         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false

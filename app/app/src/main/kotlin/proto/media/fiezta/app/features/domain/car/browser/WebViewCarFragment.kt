@@ -4,12 +4,13 @@ import android.view.KeyEvent
 import proto.media.fiezta.BuildConfig
 import proto.media.fiezta.R
 import proto.media.fiezta.browser.FieztaBrowser
+import proto.media.fiezta.browser.FieztaBrowsers
 import proto.media.fiezta.browser.car.CarBrowserFragment
 
 class WebViewCarFragment : CarBrowserFragment() {
 
     override val fieztaBrowser: FieztaBrowser
-        get() = CarBrowserHolder.obtain(context!!)
+        get() = FieztaBrowsers.car.obtain(context!!)
 
     override val appInfo: String
         get() = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}"

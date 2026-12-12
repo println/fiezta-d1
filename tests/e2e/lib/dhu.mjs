@@ -59,7 +59,7 @@ export class HeadUnit {
     this.send(`mic play ${wavPath}`);
   }
 
-  async screen(timeout = 5_000) {
+  async screen(timeout = 15_000) {
     const path = join(tmpdir(), `fiezta-head-unit-${this.process.pid}.png`);
     await rm(path, { force: true });
     this.send(`screenshot ${path}`);

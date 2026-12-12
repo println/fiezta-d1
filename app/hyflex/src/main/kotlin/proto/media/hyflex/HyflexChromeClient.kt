@@ -2,9 +2,7 @@ package proto.media.hyflex
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.media.MediaPlayer
 import android.os.Message
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
@@ -14,7 +12,6 @@ import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
-import android.widget.VideoView
 import timber.log.Timber
 
 internal interface ChromeHooks {
@@ -22,10 +19,10 @@ internal interface ChromeHooks {
     fun onIconReceived(url: String?, icon: Bitmap)
     fun onTitleReceived(url: String?, title: String)
     fun onCreateWindow(view: WebView, isUserGesture: Boolean, resultMsg: Message): Boolean
+    fun onFullscreenChanged(fullscreen: Boolean)
 }
 
-open class HyflexChromeClient : WebChromeClient(),
-    MediaPlayer.OnPreparedListener, MediaPlayer.OnCompletionListener, MediaPlayer.OnErrorListener {
+open class HyflexChromeClient : WebChromeClient() {
 
     internal var hooks: ChromeHooks? = null
 
@@ -39,7 +36,6 @@ open class HyflexChromeClient : WebChromeClient(),
     private var videoViewContainer: FrameLayout? = null
     private var videoViewCallback: CustomViewCallback? = null
     private var toggledFullscreenCallback: ToggledFullscreenCallback? = null
-    private var videoStretchingEnabled = false
 
     var protectedContentAllowed: () -> Boolean = { true }
 
@@ -55,13 +51,6 @@ open class HyflexChromeClient : WebChromeClient(),
     }
 
     fun unbindViews() = bindViews(null, null, null, null)
-
-    fun setVideoStretchingEnabled(videoStretchingEnabled: Boolean) {
-        this.videoStretchingEnabled = videoStretchingEnabled
-        handleVideoStretching()
-    }
-
-    fun getVideoTouchListener(): View.OnTouchListener? = videoTouchListener
 
     fun setVideoTouchListener(videoTouchListener: View.OnTouchListener?) {
         this.videoTouchListener = videoTouchListener
@@ -94,23 +83,9 @@ open class HyflexChromeClient : WebChromeClient(),
     override fun onShowCustomView(view: View, callback: CustomViewCallback) {
         Timber.tag(javaClass.name).d("onShowCustomView() called with: view = [$view], callback = [$callback]")
         if (view is FrameLayout) {
-            val frameLayout = view
-            val focusedChild = frameLayout.focusedChild
-            if (focusedChild != null) {
-                focusedChild.requestFocus()
-                focusedChild.setOnKeyListener(View.OnKeyListener { _, keyCode, event ->
-                    if (event.action == KeyEvent.ACTION_DOWN) {
-                        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-                            webView?.goBack()
-                            return@OnKeyListener true
-                        }
-                    }
-                    false
-                })
-            }
-
+            val focusedChild = view.focusedChild
             this.isVideoFullscreen = true
-            this.videoViewContainer = frameLayout
+            this.videoViewContainer = view
             this.videoViewCallback = callback
 
             activityNonVideoView?.visibility = View.INVISIBLE
@@ -121,34 +96,9 @@ open class HyflexChromeClient : WebChromeClient(),
                 focusedChild.setBackgroundColor(Color.BLACK)
                 videoTouchListener?.let { focusedChild.setOnTouchListener(it) }
             }
-
-            if (focusedChild is VideoView) {
-                focusedChild.setOnPreparedListener(this)
-                focusedChild.setOnCompletionListener(this)
-                focusedChild.setOnErrorListener(this)
-            } else if (webView?.settings?.javaScriptEnabled == true) {
-                handleVideoStretching()
-            }
-
+            hooks?.onFullscreenChanged(true)
             toggledFullscreenCallback?.toggledFullscreen(true)
         }
-    }
-
-    private fun handleVideoStretching() {
-        var js = "_ytrp_html5_video = document.getElementsByTagName('video')[0];"
-        js += if (videoStretchingEnabled && isVideoFullscreen()) {
-            "if (_ytrp_html5_video !== undefined) {" +
-                "var originalWidth = _ytrp_html5_video.style.width; var originalHeight = _ytrp_html5_video.style.height; var originalTop = _ytrp_html5_video.style.top;" +
-                "_ytrp_html5_video.style.objectFit='fill';" +
-                " _ytrp_html5_video.style.height=window.innerHeight+'px';" +
-                "_ytrp_html5_video.style.width=window.innerWidth+'px';" +
-                "_ytrp_html5_video.style.top=0;"
-        } else {
-            "if (_ytrp_html5_video !== undefined) {" +
-                "var originalWidth = _ytrp_html5_video.style.width; var originalHeight = _ytrp_html5_video.style.height; var originalTop = _ytrp_html5_video.style.top;"
-        }
-        js += "}"
-        webView?.evaluateJavascript(js, null)
     }
 
     override fun onShowCustomView(view: View, requestedOrientation: Int, callback: CustomViewCallback) {
@@ -174,6 +124,7 @@ open class HyflexChromeClient : WebChromeClient(),
 
         callback?.onCustomViewHidden()
 
+        hooks?.onFullscreenChanged(false)
         toggledFullscreenCallback?.toggledFullscreen(false)
     }
 
@@ -186,27 +137,6 @@ open class HyflexChromeClient : WebChromeClient(),
             loadingView
         } else {
             super.getVideoLoadingProgressView()
-        }
-    }
-
-    override fun onPrepared(mp: MediaPlayer) {
-        loadingView?.visibility = View.GONE
-    }
-
-    override fun onCompletion(mp: MediaPlayer) {
-        onHideCustomView()
-    }
-
-    override fun onError(mp: MediaPlayer, what: Int, extra: Int): Boolean {
-        return false // returning false makes onCompletion() get called
-    }
-
-    fun onBackPressed(): Boolean {
-        return if (isVideoFullscreen) {
-            onHideCustomView()
-            true
-        } else {
-            false
         }
     }
 

@@ -111,8 +111,6 @@ class NavigationTracker {
         )
     }
 
-    fun involvesMainFrame(url: String?): Boolean = url != null && current?.involves(url) == true
-
     private fun replaceCurrent() {
         val previous = current ?: return
         if (!previous.isTerminal) remember(previous.aborted())

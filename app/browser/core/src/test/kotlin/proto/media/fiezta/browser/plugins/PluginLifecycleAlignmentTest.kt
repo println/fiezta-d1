@@ -5,7 +5,7 @@ import org.junit.Test
 import proto.media.fiezta.support.plugins.model.PageStage
 import proto.media.fiezta.support.plugins.model.PageVisibility
 import proto.media.hyflex.pagescripts.DocumentStage
-import proto.media.hyflex.rendering.RenderMode
+import proto.media.hyflex.api.Presence
 
 class PluginLifecycleAlignmentTest {
 
@@ -22,14 +22,9 @@ class PluginLifecycleAlignmentTest {
     }
 
     @Test
-    fun everyRenderModeMapsToThePageVisibilityWithTheSameJsName() {
-        for (mode in RenderMode.values()) {
-            assertEquals(mode.jsName, mode.toPageVisibility().jsName)
-        }
-    }
-
-    @Test
-    fun everyPageVisibilityIsReachableFromARenderMode() {
-        assertEquals(PageVisibility.values().toSet(), RenderMode.values().map { it.toPageVisibility() }.toSet())
+    fun onlyTheBackgroundPresenceHidesThePage() {
+        assertEquals(PageVisibility.BACKGROUND, Presence.BACKGROUND.toPageVisibility())
+        assertEquals(PageVisibility.FOREGROUND, Presence.ON_SCREEN.toPageVisibility())
+        assertEquals(PageVisibility.FOREGROUND, Presence.FOREGROUND.toPageVisibility())
     }
 }

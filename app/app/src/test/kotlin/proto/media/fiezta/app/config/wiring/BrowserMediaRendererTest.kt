@@ -22,14 +22,14 @@ class BrowserMediaRendererTest {
     private class RecordingPlayback : MediaPlayback {
         val sent = mutableListOf<String>()
         var listener: BrowserMediaListener? = null
-        override fun play() { sent += "play" }
-        override fun pause() { sent += "pause" }
-        override fun stop() { sent += "stop" }
-        override fun next() { sent += "next" }
-        override fun previous() { sent += "previous" }
-        override fun seekTo(positionMillis: Long) { sent += "seekTo $positionMillis" }
-        override fun seekBy(seconds: Int) { sent += "seekBy $seconds" }
-        override fun open(uri: String, positionMillis: Long) { sent += "open $uri $positionMillis" }
+        override fun play(commandId: String) { sent += "play" }
+        override fun pause(commandId: String) { sent += "pause" }
+        override fun stop(commandId: String) { sent += "stop" }
+        override fun next(commandId: String) { sent += "next" }
+        override fun previous(commandId: String) { sent += "previous" }
+        override fun seekTo(positionMillis: Long, commandId: String) { sent += "seekTo $positionMillis" }
+        override fun seekBy(seconds: Int, commandId: String) { sent += "seekBy $seconds" }
+        override fun open(uri: String, positionMillis: Long, commandId: String) { sent += "open $uri $positionMillis" }
         override fun addListener(listener: BrowserMediaListener) { this.listener = listener }
         override fun removeListener(listener: BrowserMediaListener) { this.listener = null }
         override var queue = BrowserMediaQueue.EMPTY
@@ -71,7 +71,7 @@ class BrowserMediaRendererTest {
     fun `a command with no browser obtains one and runs on it`() {
         val (renderer, _) = rendererWith()
 
-        renderer.execute(MediaCommandDto.Play)
+        renderer.execute(MediaCommandDto.Play, "test")
 
         assertEquals(1, obtained)
         assertEquals(listOf("play"), playback.sent)
@@ -82,8 +82,8 @@ class BrowserMediaRendererTest {
         val (renderer, _) = rendererWith()
         renderer.attach(playback)
 
-        renderer.execute(MediaCommandDto.FastForward)
-        renderer.execute(MediaCommandDto.Rewind)
+        renderer.execute(MediaCommandDto.FastForward, "test")
+        renderer.execute(MediaCommandDto.Rewind, "test")
 
         assertEquals(listOf("seekBy 10", "seekBy -10"), playback.sent)
     }

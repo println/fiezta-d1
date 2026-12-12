@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import proto.media.daybreak.config.MediaDefaults
 import proto.media.daybreak.dto.MediaCommandDto
 import proto.media.daybreak.dto.MediaQueueDto
 import proto.media.daybreak.dto.MediaSnapshotDto
@@ -24,6 +25,37 @@ class SlotTest {
     private fun MediaSession.plays(title: String, positionSeconds: Double, durationSeconds: Double = 212.0, uri: String = "https://media.example/$title") {
         report(RendererEventDto.AvailabilityChanged(RendererAvailability.READY))
         report(RendererEventDto.Read(playingVideo(title = title, positionSeconds = positionSeconds, durationSeconds = durationSeconds, mediaUri = uri)))
+    }
+
+    @Test
+    fun `a play that does not start opens the slot at its position`() {
+        val renderer = FakeRenderer()
+        val server = server()
+        val session = server.register(renderer)
+        session.plays("Melzinho", positionSeconds = 31.0)
+        session.report(RendererEventDto.Read(playingVideo(title = "Melzinho", positionSeconds = 31.0, playing = false, mediaUri = "https://media.example/Melzinho")))
+        renderer.commands.clear()
+
+        server.connect(RecordingClient()).play()
+        clock.advanceTo(MediaDefaults.COMMAND_TIMEOUT_MILLIS + 1)
+
+        assertEquals(listOf(MediaCommandDto.Play, MediaCommandDto.Open("https://media.example/Melzinho", 31_000L)), renderer.commands)
+    }
+
+    @Test
+    fun `a play that starts does not open the slot`() {
+        val renderer = FakeRenderer()
+        val server = server()
+        val session = server.register(renderer)
+        session.plays("Melzinho", positionSeconds = 31.0)
+        session.report(RendererEventDto.Read(playingVideo(title = "Melzinho", positionSeconds = 31.0, playing = false, mediaUri = "https://media.example/Melzinho")))
+        renderer.commands.clear()
+
+        server.connect(RecordingClient()).play()
+        session.report(RendererEventDto.Read(playingVideo(title = "Melzinho", positionSeconds = 31.0, mediaUri = "https://media.example/Melzinho")))
+        clock.advanceTo(MediaDefaults.COMMAND_TIMEOUT_MILLIS + 1)
+
+        assertEquals(listOf(MediaCommandDto.Play), renderer.commands)
     }
 
     @Test

@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Solo questa volta</string>
     <string name="microphone_prompt_deny">Non consentire</string>
     <string name="car_external_link_title">Aprire sul telefono?</string>
-    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_plugin">Pagina</string>
     <string name="car_fullscreen_mode_native">Nativo</string>
     <string name="car_fullscreen_cover_up">Sposta l\'immagine in alto</string>
     <string name="car_fullscreen_cover_down">Sposta l\'immagine in basso</string>

@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Само този път</string>
     <string name="microphone_prompt_deny">Не разрешавай</string>
     <string name="car_external_link_title">Отваряне на телефона?</string>
-    <string name="car_fullscreen_mode_plugin">Плъгин</string>
+    <string name="car_fullscreen_mode_plugin">Страница</string>
     <string name="car_fullscreen_mode_native">Вграден</string>
     <string name="car_fullscreen_cover_up">Преместване на картината нагоре</string>
     <string name="car_fullscreen_cover_down">Преместване на картината надолу</string>

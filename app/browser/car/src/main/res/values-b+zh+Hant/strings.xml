@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">僅限這一次</string>
     <string name="microphone_prompt_deny">不允許</string>
     <string name="car_external_link_title">在手機上開啟？</string>
-    <string name="car_fullscreen_mode_plugin">外掛程式</string>
+    <string name="car_fullscreen_mode_plugin">頁面</string>
     <string name="car_fullscreen_mode_native">原生</string>
     <string name="car_fullscreen_cover_up">將畫面上移</string>
     <string name="car_fullscreen_cover_down">將畫面下移</string>

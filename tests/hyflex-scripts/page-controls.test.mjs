@@ -110,3 +110,39 @@ test('requestFullScreen reports when there is no playable video', () => {
   page().requestFullScreen();
   assert.deepEqual(calls, [['unavailable']]);
 });
+
+test('media commands answer who handled them', () => {
+  assert.equal(window.__hyflexMedia.nextTrack(), 'none');
+  element('clip').src = 'https://example.com/clip.mp4';
+  window.HTMLMediaElement.prototype.pause = () => {};
+  assert.equal(window.__hyflexMedia.pause(), 'element');
+  assert.equal(window.__hyflexMedia.resumeIfInterrupted(), 'not interrupted');
+
+  const withSession = new JSDOM('<!doctype html>', { url: 'https://example.com/', runScripts: 'outside-only' }).window;
+  let played = 0;
+  withSession.__hyflexMediaHandlers = { play: () => played++ };
+  withSession.eval(source);
+  assert.equal(withSession.__hyflexMedia.play(), 'session');
+  assert.equal(played, 1);
+});
+
+test('seekTo moves the elected media even when the page has a seekto handler', () => {
+  const withSession = new JSDOM('<!doctype html><video id="clip" src="https://example.com/clip.mp4"></video>',
+    { url: 'https://example.com/', runScripts: 'outside-only' }).window;
+  const sought = [];
+  withSession.__hyflexMediaHandlers = { seekto: (details) => sought.push(details.seekTime) };
+  withSession.eval(source);
+  Object.defineProperty(withSession.document.getElementById('clip'), 'seekable', { value: { length: 1, start: () => 0, end: () => 600 } });
+  assert.equal(withSession.__hyflexMedia.seekTo(134), 'applied');
+  assert.equal(withSession.document.getElementById('clip').currentTime, 134);
+  assert.deepEqual(sought, []);
+});
+
+test('seekTo falls back to the seekto handler when there is no media', () => {
+  const withSession = new JSDOM('<!doctype html>', { url: 'https://example.com/', runScripts: 'outside-only' }).window;
+  const sought = [];
+  withSession.__hyflexMediaHandlers = { seekto: (details) => sought.push(details.seekTime) };
+  withSession.eval(source);
+  assert.equal(withSession.__hyflexMedia.seekTo(134), 'session');
+  assert.deepEqual(sought, [134]);
+});

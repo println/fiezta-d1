@@ -55,7 +55,7 @@
     <string name="microphone_prompt_allow_once">Kun denne gang</string>
     <string name="microphone_prompt_deny">Tillad ikke</string>
     <string name="car_external_link_title">Åbn på telefonen?</string>
-    <string name="car_fullscreen_mode_plugin">Plugin</string>
+    <string name="car_fullscreen_mode_plugin">Side</string>
     <string name="car_fullscreen_mode_native">Indbygget</string>
     <string name="car_fullscreen_cover_up">Flyt billedet op</string>
     <string name="car_fullscreen_cover_down">Flyt billedet ned</string>

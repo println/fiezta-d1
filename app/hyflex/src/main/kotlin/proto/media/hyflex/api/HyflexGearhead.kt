@@ -23,6 +23,8 @@ internal interface HyflexGearhead {
 
     fun hostWithoutScreen(view: WebView): Context? = null
 
+    fun onScreenHidden() = Unit
+
     fun beforeAttachToScreen(view: WebView, container: ViewGroup, attach: () -> Unit) = attach()
 
     fun onAttachedToScreen(view: WebView, container: ViewGroup, playback: PlaybackSnapshot) = Unit

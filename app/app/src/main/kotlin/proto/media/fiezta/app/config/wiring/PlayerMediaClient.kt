@@ -46,45 +46,45 @@ class PlayerMediaClient(
         if (state.playback == MediaStateDto.Playback.PLAYING) main.postDelayed(positionSync, POSITION_SYNC_INTERVAL_MS)
     }
 
-    override fun onPlay() = command("play") { play() }
+    override fun onPlay(commandId: String) = command("play", commandId) { play(commandId) }
 
-    override fun onPause() = command("pause") { pause() }
+    override fun onPause(commandId: String) = command("pause", commandId) { pause(commandId) }
 
-    override fun onStop() = command("stop") { stop() }
+    override fun onStop(commandId: String) = command("stop", commandId) { stop(commandId) }
 
-    override fun onSkipToNext() = command("skipToNext") { skipToNext() }
+    override fun onSkipToNext(commandId: String) = command("skipToNext", commandId) { skipToNext(commandId) }
 
-    override fun onSkipToPrevious() = command("skipToPrevious") { skipToPrevious() }
+    override fun onSkipToPrevious(commandId: String) = command("skipToPrevious", commandId) { skipToPrevious(commandId) }
 
-    override fun onSeekTo(positionMillis: Long) = command("seekTo $positionMillis") { seekTo(positionMillis) }
+    override fun onSeekTo(positionMillis: Long, commandId: String) = command("seekTo $positionMillis", commandId) { seekTo(positionMillis, commandId) }
 
-    override fun onFastForward() = command("fastForward") { fastForward() }
+    override fun onFastForward(commandId: String) = command("fastForward", commandId) { fastForward(commandId) }
 
-    override fun onRewind() = command("rewind") { rewind() }
+    override fun onRewind(commandId: String) = command("rewind", commandId) { rewind(commandId) }
 
-    override fun onSkipToQueueItem(id: Long) = command("skipToQueueItem $id") { skipToQueueItem(id) }
+    override fun onSkipToQueueItem(id: Long, commandId: String) = command("skipToQueueItem $id", commandId) { skipToQueueItem(id, commandId) }
 
-    override fun onPlayFromSearch(query: String) {
-        Timber.tag(TAG).d("Player search \"$query\" straight to the car browser")
+    override fun onPlayFromSearch(query: String, commandId: String) {
+        Timber.tag(TAG).d("[$commandId] player search \"$query\" straight to the car browser")
         search(query)
     }
 
-    override fun onPlayFromLibrary(id: String) {
+    override fun onPlayFromLibrary(id: String, commandId: String) {
         when (val pick = LibraryMapping.pickOf(id)) {
-            Pick.NowPlaying -> command("play now playing") { play() }
-            is Pick.QueueItem -> command("skipToQueueItem ${pick.id}") { skipToQueueItem(pick.id) }
-            is Pick.HistoryItem -> command("open ${pick.uri}") { open(pick.uri) }
-            null -> Timber.tag(TAG).d("Unknown library item $id")
+            Pick.NowPlaying -> command("play now playing", commandId) { play(commandId) }
+            is Pick.QueueItem -> command("skipToQueueItem ${pick.id}", commandId) { skipToQueueItem(pick.id, commandId) }
+            is Pick.HistoryItem -> command("open ${pick.uri}", commandId) { open(pick.uri, commandId) }
+            null -> Timber.tag(TAG).d("[$commandId] unknown library item $id")
         }
     }
 
-    override fun onOpenApp() {
-        Timber.tag(TAG).d("Player asked to open the car screen")
+    override fun onOpenApp(commandId: String) {
+        Timber.tag(TAG).d("[$commandId] player asked to open the car screen")
         CarScreenLauncher.open(context)
     }
 
-    private fun command(name: String, send: ClientHandle.() -> Unit) {
-        Timber.tag(TAG).d("Player command $name, renderer ${handle.state.renderer.availability}")
+    private fun command(name: String, commandId: String, send: ClientHandle.() -> Unit) {
+        Timber.tag(TAG).d("[$commandId] player command $name, renderer ${handle.state.renderer.availability}")
         handle.send()
     }
 

@@ -9,6 +9,8 @@ import android.widget.Switch
 import proto.media.fiezta.browser.car.R
 import proto.media.fiezta.browser.settings.site.SettingsStorage
 import proto.media.hyflex.HyflexBrowser
+import proto.media.fiezta.browser.PageConfig
+import proto.media.fiezta.browser.api.PageDevice
 import proto.media.fiezta.browser.settings.car.CarBrowserSettings
 import proto.media.fiezta.browser.settings.car.ToolbarPosition
 import proto.media.fiezta.browser.settings.car.ZoomStep
@@ -18,6 +20,7 @@ import timber.log.Timber
 class CarSettingsPanel(
     private val panelView: View,
     private val browser: HyflexBrowser,
+    private val config: PageConfig,
     private val currentHost: () -> String?,
     private val callbacks: Callbacks
 ) {
@@ -136,28 +139,26 @@ class CarSettingsPanel(
         val host = currentHost() ?: return
         val enabled = desktopSwitch.isChecked
         Timber.tag(TAG).d("desktop site for $host -> $enabled")
-        SettingsStorage.setDesktopOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_desktop_on else R.string.car_settings_desktop_off
         showCarToast(panelView, context.getString(message))
-        browser.navigation.reload()
+        config.setDevice(if (enabled) PageDevice.DESKTOP else PageDevice.MOBILE)
     }
 
     private fun toggleAdBlock() {
         val host = currentHost() ?: return
         val enabled = adBlockSwitch.isChecked
         Timber.tag(TAG).d("ad block for $host -> $enabled")
-        SettingsStorage.setAdBlockOverride(context, host, enabled)
         val message = if (enabled) R.string.car_settings_adblock_on else R.string.car_settings_adblock_off
         showCarToast(panelView, context.getString(message))
-        browser.navigation.reload()
+        config.setAdblock(enabled)
     }
 
     private fun refreshHostSwitches() {
         val host = currentHost()
         desktopSwitch.isEnabled = host != null
         adBlockSwitch.isEnabled = host != null
-        desktopSwitch.isChecked = host != null && SettingsStorage.isDesktopEnabledForHost(context, host)
-        adBlockSwitch.isChecked = host != null && SettingsStorage.isAdBlockEnabledForHost(context, host)
+        desktopSwitch.isChecked = host != null && config.device == PageDevice.DESKTOP
+        adBlockSwitch.isChecked = host != null && config.adblock
     }
 
     private fun refreshToolbarPositionRadios() {
