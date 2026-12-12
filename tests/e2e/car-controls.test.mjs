@@ -80,6 +80,7 @@ test('CR-31: a press of the wheel keys walks the videos of a YouTube list', asyn
 });
 
 const QUICK_ITEMS = ['BACK', 'HOME', 'PLAY_PAUSE', 'FULL_SCREEN'];
+const VIDEO = { x: 400, y: 240 };
 
 async function runQuickItem(car, item) {
   const mark = car.log.mark();
@@ -93,8 +94,11 @@ async function runQuickItem(car, item) {
   await car.log.waitFor(new RegExp(`CarQuickMenu: quick menu chose ${item}`), { from: mark, timeout: 10_000 });
 }
 
+const HUMAN_PAUSE_MILLIS = 10_000;
+
 async function sayCommand(car, name, text, mediaCommand) {
   const wav = await spokenWav(name, text);
+  await sleep(HUMAN_PAUSE_MILLIS);
   const mark = car.log.mark();
   await car.wheel('MEDIA_PREVIOUS', 'tap+hold');
   await car.log.waitFor(/Voice input from the (car|phone) microphone/, { from: mark, timeout: 10_000 });
@@ -112,6 +116,7 @@ async function screenIn(car, fullscreen) {
   if ((await car.browserState()).fullscreen === fullscreen) return;
   await runQuickItem(car, 'FULL_SCREEN');
   await browserStateIs(car, (s) => s.fullscreen === fullscreen, fullscreen ? 'full screen' : 'out of full screen');
+  if (fullscreen) tapCar(car, VIDEO);
 }
 
 for (const fullscreen of [false, true]) {

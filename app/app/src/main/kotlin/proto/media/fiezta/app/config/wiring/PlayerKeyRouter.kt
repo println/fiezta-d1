@@ -9,9 +9,10 @@ class PlayerKeyRouter(private val currentBrowser: () -> FieztaBrowser?) {
 
     fun onKey(event: KeyEvent, commandId: String): Boolean {
         val browser = currentBrowser()
-        val inForeground = browser?.presence == BrowserPresence.FOREGROUND
-        Timber.tag(TAG).i("[$commandId] player key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} browserInForeground=$inForeground")
-        if (browser == null || !inForeground) return false
+        val presence = browser?.presence
+        val onCarScreen = presence == BrowserPresence.FOREGROUND || presence == BrowserPresence.ON_SCREEN
+        Timber.tag(TAG).i("[$commandId] player key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} browser=$presence")
+        if (browser == null || !onCarScreen) return false
         browser.dispatchKey(event, commandId)
         return true
     }
