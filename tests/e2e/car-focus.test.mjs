@@ -21,7 +21,7 @@ async function chooseFullScreen(car) {
   await car.log.waitFor(/CarQuickMenu: quick menu chose FULL_SCREEN/, { from: mark, timeout: 10_000 });
 }
 
-test('CR-26: the car screen opened from the player without focus goes fullscreen with no touch, shows its controls on a touch, and the quick actions toggle it', async () => {
+test('CR-26: the car screen opened from the player without focus goes fullscreen with no touch, shows its controls on a touch, the quick actions toggle it, and holding next moves it forward', async () => {
   const { car } = scenario;
   await car.playedAtLeast(3);
   tapCar(car, MEDIA_CARD);
@@ -43,19 +43,7 @@ test('CR-26: the car screen opened from the player without focus goes fullscreen
   await browserStateIs(car, (s) => !s.fullscreen, 'out of full screen by the quick actions');
   await chooseFullScreen(car);
   await browserStateIs(car, (s) => s.fullscreen, 'full screen again by the quick actions');
-  await car.openLauncher();
-});
 
-test('CR-26: holding next in full screen moves the video forward and keeps it in full screen', async () => {
-  const { car } = scenario;
-  await car.playedAtLeast(3);
-  tapCar(car, MEDIA_CARD);
-  const icon = await playerFieztaIconSpot(car);
-  assert.ok(icon, 'the Fiezta icon on the player');
-  const mark = car.log.mark();
-  tapCar(car, icon);
-  await car.waitForForeground((c) => c.startsWith('stream.qorvanel.media/'), mark, 15_000);
-  await car.log.waitFor(/auto fullscreen \w+ -> ENTERED/, { from: mark, timeout: 30_000 });
   const before = await car.waitForMedia((m) => m.found && !m.paused, { what: 'the video playing in full screen' });
   const heldAt = Date.now();
   await car.wheel('MEDIA_NEXT', 'hold');
