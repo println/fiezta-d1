@@ -7,7 +7,8 @@ import { bestMatch, decodePng, scaled } from './png.mjs';
 const LAUNCHER_ICON = decodePng(readFileSync(new URL('../fixtures/fiezta-launcher-icon.png', import.meta.url)));
 const BAR_ICON = scaled(LAUNCHER_ICON, 40);
 const PLAYER_ICON = decodePng(readFileSync(new URL('../fixtures/player-fiezta-icon.png', import.meta.url)));
-const PLAYER_CONTROLS_AREA = { left: 20, right: 560, top: 320, bottom: 384, step: 2 };
+const PLAYER_ICON_SPOTS = [{ x: 205, y: 352 }, { x: 743, y: 352 }];
+const PLAYER_SPOT_SLACK = 12;
 const LAUNCHER_AREA = { left: 36, right: 764, top: 40, bottom: 380, step: 4 };
 const BAR_AREA = { left: 200, right: 620, top: 420, bottom: 456, step: 2 };
 const MATCHES_BELOW = 30;
@@ -31,8 +32,10 @@ export async function fieztaIconSpot(car) {
 export async function playerFieztaIconSpot(car, timeout = 15_000) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    const match = await matchIn(car, PLAYER_ICON, PLAYER_CONTROLS_AREA);
-    if (match) return { x: match.x, y: match.y };
+    for (const spot of PLAYER_ICON_SPOTS) {
+      const match = await matchIn(car, PLAYER_ICON, around(spot, PLAYER_SPOT_SLACK));
+      if (match) return { x: match.x, y: match.y };
+    }
     await sleep(500);
   }
   return null;
@@ -77,3 +80,5 @@ function rememberedSpot() {
     return null;
   }
 }
+
+const around = ({ x, y }, slack) => ({ left: x - slack, right: x + slack, top: y - slack, bottom: y + slack, step: 1 });
