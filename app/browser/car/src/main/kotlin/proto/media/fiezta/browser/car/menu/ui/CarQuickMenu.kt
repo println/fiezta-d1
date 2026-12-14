@@ -85,7 +85,8 @@ class CarQuickMenu(
     private companion object {
         const val TAG = "CarQuickMenu"
         val ITEM_VIEW_IDS = listOf(
-            R.id.quick_menu_back, R.id.quick_menu_home, R.id.quick_menu_play_pause, R.id.quick_menu_full_screen
+            R.id.quick_menu_back, R.id.quick_menu_home, R.id.quick_menu_play_pause, R.id.quick_menu_full_screen,
+            R.id.quick_menu_settings
         )
     }
 }

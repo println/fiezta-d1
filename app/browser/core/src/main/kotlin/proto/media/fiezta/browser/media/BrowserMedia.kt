@@ -6,6 +6,7 @@ import proto.media.fiezta.browser.CommandIds
 import proto.media.fiezta.browser.media.retry.PlayIntent
 import proto.media.fiezta.browser.media.retry.PlayStep
 import proto.media.hyflex.HyflexBrowser
+import proto.media.hyflex.api.BrowserListener
 import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaPresence
@@ -35,6 +36,8 @@ class BrowserMedia internal constructor(
     private val playIntent = PlayIntent()
     private val handler = Handler(Looper.getMainLooper())
     private var pageSkip: PageSkip? = null
+    private val stallCheck = Runnable(::onPlayIntentStalled)
+    private var lastProgress: Pair<MediaPlayback, Double>? = null
 
     var state: BrowserMediaState? = null
         private set
@@ -57,6 +60,9 @@ class BrowserMedia internal constructor(
                 updateQueue(BrowserMediaQueue.EMPTY)
                 playIntent.onDocumentCommitted(documentId)
             }
+        })
+        hyflex.addListener(object : BrowserListener {
+            override fun onViewDestroyed() = dropPlayIntent("the WebView was destroyed")
         })
         hyflex.scripts.addBridge(MediaQueueBridge.NAME, MediaQueueBridge { updateQueue(MediaQueueJson.parse(it)) })
     }
@@ -101,6 +107,7 @@ class BrowserMedia internal constructor(
         fun open(url: String, positionMillis: Long, commandId: String = CommandIds.next()) {
             dropPageSkip()
             playIntent.cancel()
+            handler.removeCallbacks(stallCheck)
             val forward = when (url.takeIf { positionMillis == 0L }) {
                 queue.entries.getOrNull(queue.cursor + 1)?.url -> true
                 queue.entries.getOrNull(queue.cursor - 1)?.url -> false
@@ -143,18 +150,25 @@ class BrowserMedia internal constructor(
     private fun openAndPlay(url: String, positionMillis: Long, commandId: String) {
         playIntent.start(commandId)
         Timber.tag(TAG).d("[$commandId] play intent started for $url")
+        watchForStall()
         load(url, positionMillis, commandId)
     }
 
     private fun afterDroppingPlayIntent(command: () -> Unit) {
-        playIntent.commandId?.let { Timber.tag(TAG).d("[$it] play intent dropped by a newer command") }
-        playIntent.cancel()
-        dropPageSkip()
+        dropPlayIntent("a newer command")
         command()
+    }
+
+    private fun dropPlayIntent(reason: String) {
+        playIntent.commandId?.let { Timber.tag(TAG).d("[$it] play intent dropped by $reason") }
+        playIntent.cancel()
+        handler.removeCallbacks(stallCheck)
+        dropPageSkip()
     }
 
     private fun load(url: String, positionMillis: Long, commandId: String) {
         Timber.tag(TAG).d("[$commandId] open $url at ${positionMillis}ms")
+        lastProgress = null
         val startAtSeconds = (positionMillis / MILLIS_PER_SECOND).toInt().takeIf { it > 0 }
         resumeTargetSeconds = startAtSeconds
         resumeCommandId = commandId
@@ -170,7 +184,12 @@ class BrowserMedia internal constructor(
         }
         logIfChanged(media)
         confirmPageSkipIfTrackChanged(media)
-        playIntent.commandId?.let { applyPlayStep(playIntent.onMedia(media.documentId, media.presence, media.playback), it, media) }
+        playIntent.commandId?.let {
+            applyPlayStep(playIntent.onMedia(media.documentId, media.presence, media.playback), it, media.playback)
+            val progress = media.playback to media.positionSeconds
+            if (progress != lastProgress) watchForStall()
+            lastProgress = progress
+        }
         if (media.playback == MediaPlayback.PLAYING) resumeTargetSeconds?.let { checkResumed(it, media.positionSeconds) }
         val current = MediaStateMapping.toBrowserState(media, documentUrls.of(media.documentId) ?: hyflex.navigation.url)?.copy(commandId = media.commandId)
         val report = MediaStateMapping.toReport(state, current)
@@ -180,19 +199,35 @@ class BrowserMedia internal constructor(
         }
     }
 
-    private fun applyPlayStep(step: PlayStep, commandId: String, media: MediaState) {
+    private fun watchForStall() {
+        handler.removeCallbacks(stallCheck)
+        if (playIntent.isActive) handler.postDelayed(stallCheck, PLAY_STALL_WINDOW_MILLIS)
+    }
+
+    private fun onPlayIntentStalled() {
+        val commandId = playIntent.commandId ?: return
+        val playback = hyflex.media.state?.playback
+        Timber.tag(TAG).d("[$commandId] play intent: no media event for ${PLAY_STALL_WINDOW_MILLIS}ms, media $playback")
+        applyPlayStep(playIntent.onStalled(), commandId, playback)
+        watchForStall()
+    }
+
+    private fun applyPlayStep(step: PlayStep, commandId: String, playback: MediaPlayback?) {
         when (step) {
             PlayStep.WAIT -> return
-            PlayStep.CONFIRMED -> Timber.tag(TAG).d("[$commandId] play intent confirmed: ${media.playback}")
+            PlayStep.CONFIRMED -> Timber.tag(TAG).d("[$commandId] play intent confirmed: $playback")
             PlayStep.PLAY -> {
-                Timber.tag(TAG).d("[$commandId] play intent: media ${media.playback} without our command, sending play")
+                Timber.tag(TAG).d("[$commandId] play intent: media $playback without our command, sending play")
                 hyflex.media.play(commandId)
             }
             PlayStep.RELOAD -> {
                 Timber.tag(TAG).d("[$commandId] play intent: play did not start the media, reloading the page")
                 hyflex.navigation.reload()
             }
-            PlayStep.GIVE_UP -> Timber.tag(TAG).w("[$commandId] play intent given up: media still ${media.playback}")
+            PlayStep.GIVE_UP -> {
+                Timber.tag(TAG).w("[$commandId] play intent given up: media still $playback, pausing so the player stops showing it as playing")
+                hyflex.media.pause(commandId)
+            }
         }
     }
 
@@ -229,5 +264,6 @@ class BrowserMedia internal constructor(
         const val RESUME_TOLERANCE_SECONDS = 5
         const val LOG_POSITION_STEP_SECONDS = 30
         const val PAGE_SKIP_WINDOW_MILLIS = 4_000L
+        const val PLAY_STALL_WINDOW_MILLIS = 20_000L
     }
 }

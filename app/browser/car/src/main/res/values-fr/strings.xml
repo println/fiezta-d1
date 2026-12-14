@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Pause</string>
     <string name="car_voice_command_play">Lecture</string>
     <string name="car_voice_command_prompt">Dites la commande</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Autorisez les notifications de Fiezta sur le téléphone</string>
     <string name="car_external_link_open">Ouvrir</string>
     <string name="car_voice_command_exit_full_screen">Quitter le plein écran</string>

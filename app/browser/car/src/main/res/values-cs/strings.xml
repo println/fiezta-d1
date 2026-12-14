@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Pozastavit</string>
     <string name="car_voice_command_play">Přehrát</string>
     <string name="car_voice_command_prompt">Řekněte příkaz</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Povolte v telefonu oznámení Fiezta</string>
     <string name="car_external_link_open">Otevřít</string>
     <string name="car_voice_command_exit_full_screen">Ukončit celou obrazovku</string>

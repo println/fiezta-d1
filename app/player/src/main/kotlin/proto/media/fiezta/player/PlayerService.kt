@@ -201,6 +201,27 @@ class PlayerService : MediaBrowserServiceCompat() {
 
     private val hookedKeys = mutableSetOf<HookedKey>()
     private val skipKeyGesture = SkipKeyGesture()
+    private val heldSeek = object : Runnable {
+        override fun run() {
+            val command = skipKeyGesture.onStillHeld() ?: return
+            val commandId = CommandIds.next()
+            Timber.tag(TAG).d("[$commandId] skip key still held -> $command")
+            runSkipCommand(command, commandId)
+        }
+    }
+
+    private fun runSkipCommand(command: SkipKeyGesture.Command, commandId: String) {
+        when (command) {
+            SkipKeyGesture.Command.SKIP_TO_NEXT -> command(KeyEvent.KEYCODE_MEDIA_NEXT, commandId) { onSkipToNext(it) }
+            SkipKeyGesture.Command.SKIP_TO_PREVIOUS -> command(KeyEvent.KEYCODE_MEDIA_PREVIOUS, commandId) { onSkipToPrevious(it) }
+            SkipKeyGesture.Command.FAST_FORWARD -> command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, commandId) { onFastForward(it) }
+            SkipKeyGesture.Command.REWIND -> command(KeyEvent.KEYCODE_MEDIA_REWIND, commandId) { onRewind(it) }
+        }
+        main.removeCallbacks(heldSeek)
+        if (command == SkipKeyGesture.Command.FAST_FORWARD || command == SkipKeyGesture.Command.REWIND) {
+            main.postDelayed(heldSeek, HELD_SEEK_INTERVAL_MS)
+        }
+    }
 
     private fun hooksHandle(event: KeyEvent, commandId: String): Boolean {
         Timber.tag(TAG).d("[$commandId] key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} longPress=${event.isLongPress}")
@@ -252,13 +273,8 @@ class PlayerService : MediaBrowserServiceCompat() {
                 else -> null
             }
             Timber.tag(TAG).d("[$commandId] skip key ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} -> $command")
-            when (command) {
-                SkipKeyGesture.Command.SKIP_TO_NEXT -> command(KeyEvent.KEYCODE_MEDIA_NEXT, commandId) { onSkipToNext(it) }
-                SkipKeyGesture.Command.SKIP_TO_PREVIOUS -> command(KeyEvent.KEYCODE_MEDIA_PREVIOUS, commandId) { onSkipToPrevious(it) }
-                SkipKeyGesture.Command.FAST_FORWARD -> command(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, commandId) { onFastForward(it) }
-                SkipKeyGesture.Command.REWIND -> command(KeyEvent.KEYCODE_MEDIA_REWIND, commandId) { onRewind(it) }
-                null -> Unit
-            }
+            if (event.action == KeyEvent.ACTION_UP) main.removeCallbacks(heldSeek)
+            command?.let { runSkipCommand(it, commandId) }
             return true
         }
 
@@ -351,6 +367,7 @@ class PlayerService : MediaBrowserServiceCompat() {
         }
 
         private const val TAG = "PlayerService"
+        private const val HELD_SEEK_INTERVAL_MS = 400L
         private const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
         private const val EMPTY_ROOT_ID = "root"
         private const val CAR_ROOT_ID = "car_root"

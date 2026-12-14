@@ -5,7 +5,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -26,8 +25,6 @@ class FullscreenControls(private val view: View, private val host: Host) {
         fun videoArea(): Box?
         fun obstacles(): List<Box>
         fun onExit()
-        fun onAutoFullscreenChanged(enabled: Boolean)
-        fun onFullscreenModeChanged(native: Boolean)
         fun onCoverPositionChanged(position: Int)
         fun onAspectRatioSelected(aspectRatio: AspectRatio)
         fun onInteraction()
@@ -36,14 +33,9 @@ class FullscreenControls(private val view: View, private val host: Host) {
     }
 
     private val context = view.context
-    private val autoButton: CheckBox = view.findViewById(R.id.auto_fullscreen_button)
     private val aspectRatioGroup: RadioGroup = view.findViewById(R.id.aspect_ratio_group)
     private val bar: View = view.findViewById(R.id.fullscreen_controls_bar)
     private val strip: ViewGroup = view.findViewById(R.id.fullscreen_controls_strip)
-    private val pluginOption: CheckBox = view.findViewById(R.id.auto_mode_plugin)
-    private val nativeOption: CheckBox = view.findViewById(R.id.auto_mode_native)
-    private val autoBackground = autoButton.background
-    private val nativeAutoBackground = context.getDrawable(R.drawable.car_fullscreen_menu_option_native_background)
     private var coverPosition = 0
     private var stripShift = 0
     private val hideRunnable = Runnable { hide(animated = true) }
@@ -64,15 +56,9 @@ class FullscreenControls(private val view: View, private val host: Host) {
             }
         }
         onTap(R.id.exit_fullscreen_button) { host.onExit() }
-        onTap(R.id.auto_fullscreen_button) {
-            host.onAutoFullscreenChanged(autoButton.isChecked)
-            if (autoButton.isChecked) showStrip(R.id.auto_fullscreen_button, AUTO_OPTIONS) else hideStrip()
-        }
-        onTap(R.id.auto_mode_plugin) { chooseFullscreenMode(native = false) }
-        onTap(R.id.auto_mode_native) { chooseFullscreenMode(native = true) }
         onTap(R.id.cover_position_up) { moveCover(COVER_STEP) }
         onTap(R.id.cover_position_down) { moveCover(-COVER_STEP) }
-        (ASPECT_RATIO_OPTIONS.map { it.first } + R.id.exit_fullscreen_button + R.id.auto_fullscreen_button + AUTO_OPTIONS).forEach {
+        (ASPECT_RATIO_OPTIONS.map { it.first } + R.id.exit_fullscreen_button).forEach {
             enlargeTopIcon(view.findViewById(it))
         }
         view.findViewById<View>(R.id.fullscreen_controls_handle).setOnTouchListener { _, event -> onHandleTouch(event) }
@@ -82,14 +68,9 @@ class FullscreenControls(private val view: View, private val host: Host) {
         aspectRatioGroup.check(ASPECT_RATIO_OPTIONS.first { it.second == aspectRatio }.first)
     }
 
-    fun setAutoFullscreenChecked(checked: Boolean) {
-        autoButton.isChecked = checked
-    }
-
     fun setNativeFullscreen(native: Boolean) {
-        pluginOption.isChecked = !native
-        nativeOption.isChecked = native
-        autoButton.background = if (native) nativeAutoBackground else autoBackground
+        val background = if (native) R.drawable.car_fullscreen_menu_option_native_background else R.drawable.car_fullscreen_menu_option_background
+        ASPECT_RATIO_OPTIONS.forEach { (optionId, _) -> view.findViewById<View>(optionId).setBackgroundResource(background) }
     }
 
     fun setCoverPosition(position: Int) {
@@ -98,6 +79,7 @@ class FullscreenControls(private val view: View, private val host: Host) {
 
     fun show() {
         if (!host.isVideoFullscreen) return
+        Timber.tag(TAG).d("controls shown: wasInPlace=$isInPlace")
         view.visibility = View.VISIBLE
         view.removeCallbacks(hideRunnable)
         view.clearAnimation()
@@ -168,12 +150,6 @@ class FullscreenControls(private val view: View, private val host: Host) {
         view.layoutParams = params
     }
 
-    private fun chooseFullscreenMode(native: Boolean) {
-        Timber.tag(TAG).d("fullscreen mode native=$native")
-        setNativeFullscreen(native)
-        host.onFullscreenModeChanged(native)
-    }
-
     private fun moveCover(step: Int) {
         coverPosition = MediaPosition.clamp(coverPosition + step)
         Timber.tag(TAG).d("cover position $coverPosition")
@@ -182,7 +158,7 @@ class FullscreenControls(private val view: View, private val host: Host) {
 
     private fun showStrip(anchorId: Int, options: List<Int>) {
         hideStrip()
-        (AUTO_OPTIONS + COVER_OPTIONS).forEach {
+        COVER_OPTIONS.forEach {
             view.findViewById<View>(it).visibility = if (it in options) View.VISIBLE else View.GONE
         }
         strip.visibility = View.VISIBLE
@@ -336,7 +312,6 @@ class FullscreenControls(private val view: View, private val host: Host) {
         const val FALLBACK_HEIGHT_PX = 500
         const val COVER_STEP = 10
         const val TAG = "FullscreenControls"
-        val AUTO_OPTIONS = listOf(R.id.auto_mode_plugin, R.id.auto_mode_native)
         val COVER_OPTIONS = listOf(R.id.cover_position_up, R.id.cover_position_down)
         val ASPECT_RATIO_OPTIONS = listOf(
             R.id.aspect_ratio_contain to AspectRatio.CONTAIN,

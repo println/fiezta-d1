@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Pause</string>
     <string name="car_voice_command_play">Afspil</string>
     <string name="car_voice_command_prompt">Sig kommandoen</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Tillad notifikationer fra Fiezta på telefonen</string>
     <string name="car_external_link_open">Åbn</string>
     <string name="car_voice_command_exit_full_screen">Afslut fuld skærm</string>

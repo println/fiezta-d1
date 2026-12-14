@@ -62,6 +62,7 @@ import proto.media.fiezta.browser.car.voice.PendingCommand
 import proto.media.fiezta.browser.car.voice.VoiceCommand
 import proto.media.fiezta.browser.car.voice.carVoiceCommands
 import proto.media.fiezta.browser.car.voice.ui.VoiceOverlay
+import proto.media.fiezta.browser.keys.KeyHandler
 import proto.media.fiezta.browser.keys.KeyHandlerChain
 import proto.media.fiezta.browser.keys.KeyPressHandler
 import proto.media.fiezta.browser.media.BrowserMediaListener
@@ -175,14 +176,14 @@ abstract class CarBrowserFragment : Fragment(),
         }
     }
     private val autoFullscreenPresence = object : BrowserStateListener {
-        override fun onPresenceChanged(presence: BrowserPresence) = autoFullscreen.onPresence(presence == BrowserPresence.FOREGROUND)
+        override fun onPresenceChanged(presence: BrowserPresence) = autoFullscreen.onPresence(presence.isOnCarScreen())
     }
 
     private fun listenToPlaybackAdvance() {
         stopListeningToPlaybackAdvance()
         autoFullscreenSource = browser.also { it.media.addListener(autoFullscreenMedia) }
         autoFullscreenBrowser = fieztaBrowser.also { it.addListener(autoFullscreenPresence) }
-        autoFullscreen.onPresence(fieztaBrowser.presence == BrowserPresence.FOREGROUND)
+        autoFullscreen.onPresence(fieztaBrowser.presence.isOnCarScreen())
     }
 
     private fun stopListeningToPlaybackAdvance() {
@@ -195,11 +196,13 @@ abstract class CarBrowserFragment : Fragment(),
     protected lateinit var quickMenu: CarQuickMenu
     private lateinit var pendingCommandView: TextView
     private val pendingCommand = PendingCommand()
-    private lateinit var focusPrompt: CarDialog
     private val onWindowFocusChanged = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
         Timber.tag(CAR_BROWSER_LOG_TAG).d("car window focus: $hasFocus, pendingCommand=${pendingCommand.isHeld}, autoFullscreen=${autoFullscreen.state}")
-        if (!hasFocus) return@OnWindowFocusChangeListener
-        focusPrompt.hide()
+        if (!hasFocus) {
+            autoFullscreen.onFocusLost()
+            return@OnWindowFocusChangeListener
+        }
+        setPageFocusable(true)
         onHideKeyboardFromJS()
         runPendingCommand()
     }
@@ -323,6 +326,7 @@ abstract class CarBrowserFragment : Fragment(),
         settingsNavigator = CarSettingsNavigator(
             settingsPanel, view.findViewById(R.id.settings_panel_outside), settingsScreen, settingsScreenBody,
             settingsScreenTitle, LayoutInflater.from(context), mirroredToDriver = { toolbarLayout.mirroredSide == ScreenSide.RIGHT },
+            events = { events },
             onPanelClosedWhenIdle = { toolbarLayout.scheduleAutoHide() }
         )
         carSettingsPanel = CarSettingsPanel(
@@ -332,14 +336,15 @@ abstract class CarBrowserFragment : Fragment(),
                 override fun toggleFullScreen() = this@CarBrowserFragment.toggleFullScreen()
                 override fun isFavorite(url: String?): Boolean = BookmarkUtils.statusOf(url) != BookmarkStatus.NONE
                 override fun toggleFavorite(anchor: View, onChanged: () -> Unit) = toggleBookmark(anchor, onChanged)
+                override fun onAutoFullscreenChanged(enabled: Boolean) {
+                    SettingsStorage.setAutoFullscreenEnabled(carContext, currentHost(), enabled)
+                    autoFullscreen.onSettingChanged()
+                }
             }
         )
 
         view.findViewById<ImageButton>(R.id.settings_button).setOnClickListener {
-            settingsNavigator.togglePanel()
-            if (settingsNavigator.isPanelOpen()) {
-                carSettingsPanel.refresh()
-            }
+            if (settingsNavigator.isPanelOpen()) settingsNavigator.closeAll() else openSettingsPanel()
         }
         view.findViewById<ImageButton>(R.id.settings_panel_close).setOnClickListener { settingsNavigator.closeAll() }
         view.findViewById<ImageButton>(R.id.settings_screen_close).setOnClickListener { settingsNavigator.closeAll() }
@@ -362,18 +367,13 @@ abstract class CarBrowserFragment : Fragment(),
         fieztaBrowser.onCarShortcut = { event -> if (event == CarEvent.SHORTCUT1) quickMenu.open() else openVoiceCommand() }
         fieztaBrowser.nativeFullscreenByDefault = { SettingsStorage.isNativeFullscreenForHost(carContext, currentHost()) }
         fieztaBrowser.focusPageForFullscreen = ::focusPageForFullscreen
-        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), events) { item -> item.command?.let(::runCommand) }
+        quickMenu = CarQuickMenu(view.findViewById(R.id.quick_menu), events) { item -> item.command?.let(::runCommand) ?: openSettingsPanel() }
+        keyHandlers.add(userKey)
         keyHandlers.add(wheelGestures)
         keyHandlers.add(quickMenu)
         keyHandlers.add(voiceCommandKey)
         pendingCommandView = view.findViewById(R.id.car_pending_command)
-        focusPrompt = view.findViewById(R.id.focus_prompt)
-        view.findViewById<View>(R.id.focus_prompt_ok).setOnClickListener {
-            Timber.tag(CAR_BROWSER_LOG_TAG).d("focus prompt ok tapped, hasWindowFocus=${view.hasWindowFocus()}")
-            focusPrompt.hide()
-        }
         view.viewTreeObserver.addOnWindowFocusChangeListener(onWindowFocusChanged)
-        promptForFocusOnFirstDraw(view)
         confirmPrompt = CarConfirmPrompt(view.findViewById(R.id.confirm_prompt), events) { webView.requestFocus() }
         view.findViewById<ImageButton>(R.id.refresh_button).setOnClickListener { browser.navigation.reload() }
         val voiceButton = view.findViewById<ImageButton>(R.id.voice_button)
@@ -435,6 +435,7 @@ abstract class CarBrowserFragment : Fragment(),
             webView.setBackgroundColor(Color.BLACK)
         }
         webView.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_DOWN) autoFullscreen.onUserAction()
             if (event.action == MotionEvent.ACTION_DOWN && toolbarLayout.canAutoHideNow() && toolbarLayout.isShown()) {
                 toolbarLayout.hide()
             }
@@ -469,6 +470,7 @@ abstract class CarBrowserFragment : Fragment(),
     private fun onFullscreenToggled(fullscreen: Boolean) {
         Timber.tag(CAR_BROWSER_LOG_TAG).d("[${fullscreenCommandId()}] fullscreen=$fullscreen: source=${fullscreenSource()}")
         if (fullscreen) {
+            setPageFocusable(true)
             carScreen.hideAppHeader()
             carScreen.hideConnectivityLevel()
         }
@@ -488,7 +490,6 @@ abstract class CarBrowserFragment : Fragment(),
 
     private fun showControlsForThisSite() {
         aspectRatio?.reapply()
-        fullscreenControls.setAutoFullscreenChecked(isAutoFullscreenOnHere())
         fullscreenControls.setNativeFullscreen(SettingsStorage.isNativeFullscreenForHost(carContext, currentHost()))
         fullscreenControls.setCoverPosition(SettingsStorage.coverPosition(carContext, currentHost()))
         if (autoFullscreen.state == AutoFullscreenState.REQUESTED) showCarToast(toolbar, getString(R.string.car_fullscreen_auto_entered))
@@ -513,6 +514,11 @@ abstract class CarBrowserFragment : Fragment(),
         get() = fieztaBrowser.carEvents
 
     private val wheelGestures = WheelKeyHandler({ events }, { fieztaBrowser.lastKeyCommandId })
+
+    private val userKey = KeyHandler { event ->
+        if (event.action == KeyEvent.ACTION_DOWN) autoFullscreen.onUserAction()
+        false
+    }
 
     private val voiceCommandKey = object : KeyPressHandler() {
         override fun onKeyPress(keyCode: Int): Boolean {
@@ -688,17 +694,11 @@ abstract class CarBrowserFragment : Fragment(),
     private fun runCommand(command: VoiceCommand) {
         settingsNavigator.closeAll()
         pendingCommand.hold(command)
-        val needsWindowFocus = command == VoiceCommand.FULL_SCREEN
-        val hasWindowFocus = view?.hasWindowFocus() == true
-        Timber.tag(CAR_BROWSER_LOG_TAG).d("command $command held, needsWindowFocus=$needsWindowFocus hasWindowFocus=$hasWindowFocus")
+        Timber.tag(CAR_BROWSER_LOG_TAG).d("command $command held, hasWindowFocus=${view?.hasWindowFocus() == true}")
         pendingCommandView.text = getString(R.string.car_command_applying, getString(labelOf(command)))
         pendingCommandView.visibility = View.VISIBLE
         pendingCommandView.bringToFront()
-        if (!needsWindowFocus || hasWindowFocus) {
-            pendingCommandView.postDelayed(::runPendingCommand, APPLYING_NOTICE_MILLIS)
-        } else {
-            showFocusPrompt("command $command waits for focus")
-        }
+        pendingCommandView.postDelayed(::runPendingCommand, APPLYING_NOTICE_MILLIS)
     }
 
     private fun runPendingCommand() {
@@ -720,30 +720,6 @@ abstract class CarBrowserFragment : Fragment(),
             }
             VoiceCommand.EXIT_FULL_SCREEN -> events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
         }
-    }
-
-    private fun promptForFocusOnFirstDraw(view: View) {
-        val observer = view.viewTreeObserver
-        val listener = object : ViewTreeObserver.OnDrawListener {
-            private var drawn = false
-
-            override fun onDraw() {
-                if (drawn) return
-                drawn = true
-                view.post {
-                    if (observer.isAlive) observer.removeOnDrawListener(this)
-                    if (!view.hasWindowFocus()) showFocusPrompt("first draw without window focus")
-                }
-            }
-        }
-        observer.addOnDrawListener(listener)
-    }
-
-    private fun showFocusPrompt(reason: String) {
-        if (focusPrompt.isOpen || view?.hasWindowFocus() == true) return
-        Timber.tag(CAR_BROWSER_LOG_TAG).d("focus prompt shown: $reason")
-        focusPrompt.show()
-        focusPrompt.bringToFront()
     }
 
     private fun hidePendingCommand() {
@@ -769,6 +745,7 @@ abstract class CarBrowserFragment : Fragment(),
 
     private fun toggleFullScreen() {
         fullScreenToggleFromPanel = true
+        autoFullscreen.onUserAction()
         toolbar.removeCallbacks(panelToggleExpiryRunnable)
         toolbar.postDelayed(panelToggleExpiryRunnable, PANEL_TOGGLE_FEEDBACK_TIMEOUT_MILLIS)
         events.publish(CarEvent.MEDIA_TOGGLE_FULLSCREEN)
@@ -809,6 +786,7 @@ abstract class CarBrowserFragment : Fragment(),
 
     private fun onFullscreenVideoTouch(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
+            autoFullscreen.onUserAction()
             swallowingVideoTouch = !fullscreenControls.isInPlace
             fullscreenControls.closeOptions()
             keepFullscreenControlsVisible()
@@ -827,8 +805,22 @@ abstract class CarBrowserFragment : Fragment(),
     }
 
     private fun focusPageForFullscreen(): Boolean {
-        return webView.requestFocus() && webView.hasWindowFocus()
+        if (!webView.hasWindowFocus()) {
+            setPageFocusable(false)
+            Timber.tag(CAR_BROWSER_LOG_TAG).d("page focus for fullscreen: no window focus, page made unfocusable")
+            return true
+        }
+        val focused = webView.requestFocus()
+        Timber.tag(CAR_BROWSER_LOG_TAG).d("page focus for fullscreen: view=$focused, window=${webView.hasWindowFocus()}")
+        return focused
     }
+
+    private fun setPageFocusable(focusable: Boolean) {
+        webView.isFocusable = focusable
+        webView.isFocusableInTouchMode = focusable
+    }
+
+    private fun BrowserPresence.isOnCarScreen() = this == BrowserPresence.FOREGROUND || this == BrowserPresence.ON_SCREEN
 
     private fun requestAutoFullscreen() {
         val commandId = CommandIds.next()
@@ -844,6 +836,11 @@ abstract class CarBrowserFragment : Fragment(),
         autoFullscreen.state == AutoFullscreenState.REQUESTED -> "auto"
         fullScreenToggleFromPanel -> "panel"
         else -> "page or user"
+    }
+
+    private fun openSettingsPanel() {
+        settingsNavigator.openPanel()
+        carSettingsPanel.refresh()
     }
 
     private fun isAutoFullscreenOnHere(): Boolean =
@@ -947,13 +944,11 @@ abstract class CarBrowserFragment : Fragment(),
             return boxOf(videoArea)
         }
         override fun obstacles(): List<Box> = (toolbarLayout.obstacles() + settingsScreen).mapNotNull(::boxIfVisible)
-        override fun onExit() = events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
-        override fun onAutoFullscreenChanged(enabled: Boolean) {
-            SettingsStorage.setAutoFullscreenEnabled(carContext, currentHost(), enabled)
-            autoFullscreen.onSettingChanged()
+        override fun onExit() {
+            autoFullscreen.onUserAction()
+            events.publish(CarEvent.MEDIA_EXIT_FULLSCREEN)
         }
         override fun onAspectRatioSelected(aspectRatio: AspectRatio) = setAspectRatio(aspectRatio)
-        override fun onFullscreenModeChanged(native: Boolean) = SettingsStorage.setNativeFullscreen(carContext, currentHost(), native)
         override fun onCoverPositionChanged(position: Int) {
             SettingsStorage.setCoverPosition(carContext, currentHost(), position)
             aspectRatio?.reapply()

@@ -5,7 +5,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -30,7 +29,7 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
     private val titleView: TextView
     private val content: FrameLayout
     private val deadlineMillis: Long
-    private val closeWhenIdle = Runnable { onClose() }
+    private val timer: CarCountdown
     private var ready = false
 
     init {
@@ -53,6 +52,7 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
             styled.recycle()
         }
         countdown.visibility = if (deadlineMillis > 0) View.VISIBLE else View.GONE
+        timer = CarCountdown(countdown, deadlineMillis) { onClose() }
         closeButton.setOnClickListener { onClose() }
         panel.clipToOutline = true
         setBackgroundResource(R.color.editOverlayScrim)
@@ -83,12 +83,7 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
 
     fun restartDeadline() {
         if (deadlineMillis <= 0 || !isOpen) return
-        removeCallbacks(closeWhenIdle)
-        postDelayed(closeWhenIdle, deadlineMillis)
-        countdown.animate().cancel()
-        countdown.post { countdown.pivotX = countdown.width.toFloat() }
-        countdown.scaleX = 1f
-        countdown.animate().scaleX(0f).setDuration(deadlineMillis).setInterpolator(LinearInterpolator()).start()
+        timer.restart()
     }
 
     override fun handle(event: CarEvent, commandId: String) {
@@ -118,8 +113,7 @@ class CarDialog(context: Context, attrs: AttributeSet?) : FrameLayout(context, a
     }
 
     private fun closed() {
-        removeCallbacks(closeWhenIdle)
-        countdown.animate().cancel()
+        timer.cancel()
         events?.release(this)
     }
 

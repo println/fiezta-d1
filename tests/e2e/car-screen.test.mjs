@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BACKGROUND_SCREEN, browserStateIs, useCar } from './lib/scenario.mjs';
+import { BACKGROUND_SCREEN, browserStateIs, tapCar, useCar } from './lib/scenario.mjs';
+
+const VIDEO = { x: 400, y: 240 };
 
 const scenario = useCar({ autoFullscreenOn: ['youtube.com'] });
 
@@ -27,4 +29,17 @@ test('CR-31: the car screen goes fullscreen by itself once it is in front and th
   await page.evaluate('document.exitFullscreen()', { userGesture: true });
   page.close();
   await browserStateIs(car, (s) => !s.fullscreen, 'the browser out of fullscreen');
+});
+
+test('CR-26: fullscreen lost to another screen comes back when the car screen returns, even after a touch on the video', async () => {
+  const { car } = scenario;
+  const entered = await car.openCarScreen();
+  await car.log.waitFor(/auto fullscreen \w+ -> ENTERED/, { from: entered, timeout: 30_000 });
+  tapCar(car, VIDEO);
+  await car.openLauncher();
+  await browserStateIs(car, (s) => !s.fullscreen, 'the browser out of fullscreen behind the launcher');
+  const back = await car.openCarScreen();
+  await car.log.waitFor(/auto fullscreen \w+ -> ENTERED/, { from: back, timeout: 30_000 });
+  await browserStateIs(car, (s) => s.fullscreen && s.presence === 'FOREGROUND', 'the browser fullscreen again');
+  await car.openLauncher();
 });

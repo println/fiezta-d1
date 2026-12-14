@@ -8,6 +8,10 @@
     <string name="car_search_url" translatable="false">URL</string>
     <string name="car_search_hint_url">Type URL</string>
     <string name="car_settings_favorite">Favorite</string>
+    <string name="car_settings_desktop">Desktop</string>
+    <string name="car_settings_ads">Ads</string>
+    <string name="car_settings_fullscreen_automatic">Auto</string>
+    <string name="car_settings_browser">Browser</string>
     <string name="car_settings_zoom_label">%1$d%%</string>
     <string name="fullscreen">FullScreen</string>
     <string name="car_settings_zoom_in">Zoom in</string>
@@ -35,15 +39,12 @@
     <string name="aspect_ratio_fill">Fill</string>
     <string name="car_voice_search_error">Couldn\'t hear that</string>
     <string name="car_command_applying">Applying: %1$s…</string>
-    <string name="car_focus_prompt_title">Touch the screen to continue</string>
-    <string name="car_focus_prompt_ok">OK</string>
     <string name="car_voice_command_pause">Pause</string>
     <string name="car_voice_search_network">No internet connection</string>
     <string name="aspect_ratio_contain">Contain</string>
     <string name="car_voice_command_play">Play</string>
     <string name="car_voice_command_prompt">Say the command</string>
     <string name="car_settings_fullscreen_on">Full screen on</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="aspect_ratio_cover">Cover</string>
     <string name="car_external_link_notifications_off">Allow Fiezta notifications on the phone</string>
     <string name="car_external_link_open">Open</string>

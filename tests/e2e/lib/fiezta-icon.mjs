@@ -6,6 +6,8 @@ import { bestMatch, decodePng, scaled } from './png.mjs';
 
 const LAUNCHER_ICON = decodePng(readFileSync(new URL('../fixtures/fiezta-launcher-icon.png', import.meta.url)));
 const BAR_ICON = scaled(LAUNCHER_ICON, 40);
+const PLAYER_ICON = decodePng(readFileSync(new URL('../fixtures/player-fiezta-icon.png', import.meta.url)));
+const PLAYER_CONTROLS_AREA = { left: 20, right: 560, top: 320, bottom: 384, step: 2 };
 const LAUNCHER_AREA = { left: 36, right: 764, top: 40, bottom: 380, step: 4 };
 const BAR_AREA = { left: 200, right: 620, top: 420, bottom: 456, step: 2 };
 const MATCHES_BELOW = 30;
@@ -24,6 +26,16 @@ export async function fieztaIconSpot(car) {
   const settled = found && await settlesAt(car, found);
   if (settled) writeFileSync(SPOT_FILE, JSON.stringify(settled));
   return settled;
+}
+
+export async function playerFieztaIconSpot(car, timeout = 15_000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const match = await matchIn(car, PLAYER_ICON, PLAYER_CONTROLS_AREA);
+    if (match) return { x: match.x, y: match.y };
+    await sleep(500);
+  }
+  return null;
 }
 
 async function search(car) {

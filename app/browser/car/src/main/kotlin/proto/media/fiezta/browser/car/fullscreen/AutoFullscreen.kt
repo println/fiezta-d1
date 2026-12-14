@@ -19,10 +19,12 @@ class AutoFullscreen(
     private var foreground = false
     private var advancing = false
     private var fullscreen = false
+    private var userActed = false
     private var requestNumber = 0
 
     fun onPresence(foreground: Boolean) {
         this.foreground = foreground
+        if (!foreground) userActed = false
         evaluate("foreground=$foreground")
     }
 
@@ -33,9 +35,24 @@ class AutoFullscreen(
 
     fun onDisplay(fullscreen: Boolean) {
         this.fullscreen = fullscreen
-        if (fullscreen) failures = AutoFullscreenFailures() else playbackAdvance.declineCurrentTrack()
+        val byUser = userActed
+        userActed = false
+        if (fullscreen) {
+            failures = AutoFullscreenFailures()
+            playbackAdvance.clearDecline()
+        } else if (byUser) {
+            playbackAdvance.declineCurrentTrack()
+        }
         if (!fullscreen) advancing = false
-        evaluate("fullscreen=$fullscreen")
+        evaluate("fullscreen=$fullscreen, byUser=$byUser")
+    }
+
+    fun onUserAction() {
+        userActed = true
+    }
+
+    fun onFocusLost() {
+        userActed = false
     }
 
     fun onUnavailable() {

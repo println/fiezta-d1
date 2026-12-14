@@ -8,9 +8,9 @@ class QuickMenuTest {
     private val menu = QuickMenu()
 
     @Test
-    fun theMenuOffersBackHomePlayPauseAndFullScreenInThatOrder() {
+    fun theMenuOffersBackHomePlayPauseFullScreenAndSettingsInThatOrder() {
         assertEquals(
-            listOf(QuickMenuItem.BACK, QuickMenuItem.HOME, QuickMenuItem.PLAY_PAUSE, QuickMenuItem.FULL_SCREEN),
+            listOf(QuickMenuItem.BACK, QuickMenuItem.HOME, QuickMenuItem.PLAY_PAUSE, QuickMenuItem.FULL_SCREEN, QuickMenuItem.SETTINGS),
             menu.items
         )
     }
@@ -28,7 +28,7 @@ class QuickMenuTest {
         assertEquals(QuickMenuItem.HOME, menu.selectedItem)
         menu.move(forward = false)
         menu.move(forward = false)
-        assertEquals(QuickMenuItem.FULL_SCREEN, menu.selectedItem)
+        assertEquals(QuickMenuItem.SETTINGS, menu.selectedItem)
         menu.move(forward = true)
         assertEquals(QuickMenuItem.BACK, menu.selectedItem)
     }

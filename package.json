@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test --test-force-exit tests/plugins/*.test.mjs tests/hyflex-scripts/*.test.mjs",
-    "e2e": "node --test --test-concurrency=1 --test-force-exit tests/e2e/*.test.mjs",
+    "e2e": "node --test --test-concurrency=1 --test-force-exit tests/e2e/car-*.test.mjs tests/e2e/playback.test.mjs tests/e2e/queue.test.mjs",
+    "e2e:voice": "node --test --test-concurrency=1 --test-force-exit tests/e2e/voice.test.mjs",
     "hyflex": "node --test --test-concurrency=1 --test-force-exit tests/hyflex/*.test.mjs"
   },
   "devDependencies": {

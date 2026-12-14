@@ -34,7 +34,7 @@ class BrowserEventHandler(private val browser: FieztaBrowser) : CarEventHandler 
 
     private fun enterFullscreen(native: Boolean, commandId: String) {
         if (!focusPageForFullscreen()) {
-            Timber.tag(TAG).d("[$commandId] enter fullscreen skipped: page has no window focus")
+            Timber.tag(TAG).d("[$commandId] enter fullscreen skipped: page cannot take focus")
             return
         }
         val byDefault = nativeFullscreenByDefault()

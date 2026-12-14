@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Duraklat</string>
     <string name="car_voice_command_play">Oynat</string>
     <string name="car_voice_command_prompt">Komutu söyleyin</string>
-    <string name="car_fullscreen_auto">Otomatik</string>
     <string name="car_external_link_notifications_off">Telefonda Fiezta bildirimlerine izin verin</string>
     <string name="car_external_link_open">Aç</string>
     <string name="car_voice_command_exit_full_screen">Tam ekrandan çık</string>

@@ -83,4 +83,21 @@ class PlayIntentTest {
         intent.cancel()
         assertEquals(PlayStep.WAIT, media(MediaPlayback.PAUSED))
     }
+
+    @Test
+    fun aLoadThatStallsClimbsTheSameLadder() {
+        assertEquals(PlayStep.WAIT, media(MediaPlayback.LOADING))
+        assertEquals(PlayStep.PLAY, intent.onStalled())
+        assertEquals(PlayStep.RELOAD, intent.onStalled())
+        intent.onDocumentCommitted("doc-3")
+        assertEquals(PlayStep.PLAY, intent.onStalled())
+        assertEquals(PlayStep.GIVE_UP, intent.onStalled())
+        assertFalse(intent.isActive)
+    }
+
+    @Test
+    fun aStallAfterTheIntentEndedDoesNothing() {
+        media(MediaPlayback.PLAYING)
+        assertEquals(PlayStep.WAIT, intent.onStalled())
+    }
 }
