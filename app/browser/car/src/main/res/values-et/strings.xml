@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Peata</string>
     <string name="car_voice_command_play">Esita</string>
     <string name="car_voice_command_prompt">Ütle käsk</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Luba telefonis Fiezta märguanded</string>
     <string name="car_external_link_open">Ava</string>
     <string name="car_voice_command_exit_full_screen">Välju täisekraanist</string>

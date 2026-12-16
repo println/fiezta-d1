@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">หยุดชั่วคราว</string>
     <string name="car_voice_command_play">เล่น</string>
     <string name="car_voice_command_prompt">พูดคำสั่ง</string>
-    <string name="car_fullscreen_auto">อัตโนมัติ</string>
     <string name="car_external_link_notifications_off">อนุญาตการแจ้งเตือนของ Fiezta ในโทรศัพท์</string>
     <string name="car_external_link_open">เปิด</string>
     <string name="car_voice_command_exit_full_screen">ออกจากเต็มหน้าจอ</string>

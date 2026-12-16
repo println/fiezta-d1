@@ -150,8 +150,8 @@ test('each wheel key gives feedback of what it did', async () => {
   assert.deepEqual(page.feedbacks, [
     ['youtube:nextVideo', 'Next video'],
     ['youtube:restartingVideo', 'Restarting video'],
-    ['youtube:seekingForward', 'Forward 10 seconds'],
-    ['youtube:seekingBackward', 'Back 10 seconds']
+    ['youtube:seekingForward', 'Moving forward'],
+    ['youtube:seekingBackward', 'Moving back']
   ]);
   page.close();
 });

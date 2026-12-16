@@ -40,6 +40,12 @@
             style="@style/CarQuickMenuItem"
             android:drawableTop="@drawable/ic_car_fullscreen"
             android:contentDescription="@string/car_quick_menu_full_screen" />
+
+        <TextView
+            android:id="@+id/quick_menu_settings"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_settings"
+            android:contentDescription="@string/settings" />
     </GridLayout>
 
 </proto.media.fiezta.browser.car.dialog.ui.CarDialog>

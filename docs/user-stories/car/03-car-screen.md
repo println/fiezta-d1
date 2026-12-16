@@ -249,11 +249,18 @@ the wheel is taken to be on the left, which is exactly the layout from before th
 > full screen like any other video. Telling kinds of media apart is left for later.
 
 > **Given** automatic full screen is on
-> **When** full screen is left while the car screen is open, by me or by the page (Exit, the
-> settings panel, the car's back key, the player's own button)
-> **Then** it stays out for that video, until the page is reloaded or the next video plays.
-> **And** closing the car screen does not count: opening it again puts the video back in full
-> screen.
+> **When** I leave full screen while the car screen is open (Exit, the settings panel, the car's
+> back key, a touch on the player's own button)
+> **Then** it stays out for that video, until the page is reloaded, the next video plays, or I
+> put it back in full screen myself.
+> **And** a full screen left with nothing from me does not count, on any site: another screen
+> taking the car (map, call, launcher), closing the car screen, or the page leaving by itself.
+> Coming back to the car screen puts the video back in full screen.
+
+> **Given** media plays and the car screen opens without focus, such as from the Fiezta icon on
+> the car's player
+> **Then** it still goes full screen by itself, with no touch on the screen and no notice asking
+> for one.
 
 > **Given** automatic full screen is on and the video is in full screen
 > **When** the media ends
@@ -414,13 +421,13 @@ the app has to wait a moment after a press before going to the next or previous 
 > **As a** driver
 > **I want** a steering wheel gesture to open a small menu of quick actions that I walk with the
 > wheel keys
-> **So that** I reach back, home, play/pause and full screen without speaking and without touching the screen.
+> **So that** I reach back, home, play/pause, full screen and the settings without speaking and without touching the screen.
 
 > **Given** the Fiezta D1 browser is open on the car screen and in focus, whether a video is
 > playing, paused or nothing is open
 > **When** on the steering wheel I press `>|` and then press and hold it
 > **Then** the Quick actions modal, over the page, the same size and style as the Voice command modal of CR-29 but in the blue of
-> the active buttons, shows, in rows of four, the items back, home, play/pause and full screen, as icons — with
+> the active buttons, shows, in rows of four, the items back, home, play/pause and full screen, as icons, with settings in the row below — with
 > more items it grows taller, never wider; back goes back like the car's Back key and play/pause
 > plays or pauses what is on the page. The Voice command modal keeps the purple
 > and its close button, which can be tapped.
@@ -434,8 +441,7 @@ the app has to wait a moment after a press before going to the next or previous 
 > **And** when it closes, playback goes on as it was, unless the item changed it.
 > **And** a chosen item, like a spoken command of CR-29, shows "Aplicando: <item>…" at the top of
 > the screen and runs a moment later; full screen is a toggle — it enters full screen, or leaves
-> it when the video is already in full screen — and waits for the car window to have focus, which
-> the page needs to accept it, for up to 3 seconds, and is dropped after that.
+> it when the video is already in full screen — and works even when the car window has no focus.
 > **And** like CR-29, it is a command of the car browser, not of the site, and out of focus the
 > keys work as in any music app.
 

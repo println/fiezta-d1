@@ -104,8 +104,8 @@ touched and nothing starts when I open it: it does not show up in the player.
 
 > **Given** the same
 > **When** I hold next (or previous)
-> **Then** the media moves 10 seconds forward (or back), once per hold, and stays on the same
-> item.
+> **Then** the media keeps moving forward (or back) while the key is held, stops when it is
+> released, and stays on the same item.
 
 How the player, the WebView and the media server fit together is in
 [the media server](02-media-server.md).

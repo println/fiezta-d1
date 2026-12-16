@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Pauză</string>
     <string name="car_voice_command_play">Redare</string>
     <string name="car_voice_command_prompt">Spune comanda</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Permite notificările Fiezta pe telefon</string>
     <string name="car_external_link_open">Deschide</string>
     <string name="car_voice_command_exit_full_screen">Ieși din ecranul complet</string>

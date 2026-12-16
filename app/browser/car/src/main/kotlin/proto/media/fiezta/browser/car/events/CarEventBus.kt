@@ -30,6 +30,14 @@ class CarEventBus(
         browser.handle(routed, commandId)
     }
 
+    fun publishHeldSeek(forward: Boolean, commandId: String) {
+        if (focus.isNotEmpty() || !isPlaying()) {
+            Timber.tag(TAG).d("[$commandId] held seek dropped: owner=${focus.lastOrNull()?.javaClass?.simpleName}, playing=${isPlaying()}")
+            return
+        }
+        publish(CarEvent.COMMIT, forward, commandId)
+    }
+
     private companion object {
         const val TAG = "CarEventBus"
     }

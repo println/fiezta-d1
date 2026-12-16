@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { spokenWav } from './lib/voice.mjs';
 import { config } from './lib/config.mjs';
-import { CAR_SETTINGS, CAR_TOOLBAR, CLOSE_SETTINGS, ZOOM_IN, ZOOM_RESET, browserStateIs, carScreenInFront, navigateTo, tapCar, useCar } from './lib/scenario.mjs';
+import { CAR_SETTINGS, CAR_TOOLBAR, CLOSE_SETTINGS, FULLSCREEN_TILE, browserStateIs, carScreenInFront, navigateTo, tapCar, useCar } from './lib/scenario.mjs';
 
 const scenario = useCar();
 
@@ -26,27 +26,6 @@ test('CR-32: a page field opens the car keyboard, takes its text and closes it',
   page.close();
 });
 
-test('CR-33: the zoom buttons of the car settings zoom the page', async () => {
-  const { car } = scenario;
-  await carScreenInFront(car);
-  const state = await browserStateIs(car, (s) => s.zoom === 100, 'the page at 100%');
-  if (state.fullscreen) {
-    const page = await car.page();
-    await page.evaluate('document.exitFullscreen()', { userGesture: true });
-    page.close();
-    await browserStateIs(car, (s) => !s.fullscreen, 'the browser out of fullscreen');
-  }
-  tapCar(car, CAR_TOOLBAR);
-  await sleep(1_000);
-  tapCar(car, CAR_SETTINGS);
-  await sleep(1_000);
-  tapCar(car, ZOOM_IN);
-  await browserStateIs(car, (s) => s.zoom === 110, 'the page at 110%');
-  tapCar(car, ZOOM_RESET);
-  await browserStateIs(car, (s) => s.zoom === 100, 'the page back at 100%');
-  tapCar(car, CLOSE_SETTINGS);
-  await car.openLauncher();
-});
 
 async function onPage(car, expression) {
   const page = await car.page();
@@ -79,7 +58,7 @@ test('CR-31: a press of the wheel keys walks the videos of a YouTube list', asyn
   await car.waitForMedia((m) => m.found && new URL(m.url).pathname === '/watch', { timeout: 30_000, what: 'the selected video opened' });
 });
 
-const QUICK_ITEMS = ['BACK', 'HOME', 'PLAY_PAUSE', 'FULL_SCREEN'];
+const QUICK_ITEMS = ['BACK', 'HOME', 'PLAY_PAUSE', 'FULL_SCREEN', 'SETTINGS'];
 const VIDEO = { x: 400, y: 240 };
 
 async function runQuickItem(car, item) {
@@ -142,3 +121,52 @@ for (const fullscreen of [false, true]) {
     assert.equal((await car.browserState()).fullscreen, fullscreen, 'the screen mode stayed');
   });
 }
+
+async function leaveFullscreen(car) {
+  if (!(await car.browserState()).fullscreen) return;
+  const page = await car.page();
+  await page.evaluate('document.exitFullscreen()', { userGesture: true });
+  page.close();
+  await browserStateIs(car, (s) => !s.fullscreen, 'the browser out of fullscreen');
+}
+
+async function walkSettingsTo(car, key, tile) {
+  const mark = car.log.mark();
+  await car.wheel(key);
+  await car.log.waitFor(new RegExp(`CarSettingsSelection: selected (car_settings_)?${tile}`), { from: mark, timeout: 10_000 });
+}
+
+const TILES_BEFORE_ZOOM_IN = ['fullscreen_auto_button', 'fullscreen_page_button', 'fullscreen_native_button', 'favorite_button',
+  'home_button', 'desktop_button', 'adblock_button', 'zoom_out_button', 'zoom_reset_button', 'zoom_in_button'];
+
+test('CR-33: the wheel walks the car settings opened from the quick actions, and its zoom buttons zoom the page', async () => {
+  const { car } = scenario;
+  await carScreenInFront(car);
+  await leaveFullscreen(car);
+  await browserStateIs(car, (s) => s.zoom === 100, 'the page at 100%');
+  await runQuickItem(car, 'SETTINGS');
+  await walkSettingsTo(car, 'MEDIA_NEXT', 'fullscreen_button');
+  for (const tile of TILES_BEFORE_ZOOM_IN) await walkSettingsTo(car, 'MEDIA_NEXT', tile);
+  await car.wheel('MEDIA_NEXT', 'hold');
+  await browserStateIs(car, (s) => s.zoom === 110, 'the page at 110%');
+  await walkSettingsTo(car, 'MEDIA_PREVIOUS', 'zoom_reset_button');
+  await car.wheel('MEDIA_NEXT', 'hold');
+  await browserStateIs(car, (s) => s.zoom === 100, 'the page back at 100%');
+  for (const tile of [...TILES_BEFORE_ZOOM_IN.slice(0, 8).reverse(), 'fullscreen_button', 'settings_panel_close']) await walkSettingsTo(car, 'MEDIA_PREVIOUS', tile);
+  const mark = car.log.mark();
+  await car.wheel('MEDIA_NEXT', 'hold');
+  await car.log.waitFor(/CarSettingsSelection: wheel pressed settings_panel_close/, { from: mark, timeout: 10_000 });
+});
+
+test('CR-33: a tap on full screen in the car settings puts the video in full screen', async () => {
+  const { car } = scenario;
+  await screenIn(car, false);
+  tapCar(car, CAR_TOOLBAR);
+  await sleep(1_000);
+  tapCar(car, CAR_SETTINGS);
+  await sleep(1_000);
+  tapCar(car, FULLSCREEN_TILE);
+  await browserStateIs(car, (s) => s.fullscreen, 'the browser in full screen');
+  await leaveFullscreen(car);
+  await car.openLauncher();
+});

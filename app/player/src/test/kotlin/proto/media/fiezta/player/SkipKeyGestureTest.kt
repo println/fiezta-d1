@@ -30,6 +30,22 @@ class SkipKeyGestureTest {
     }
 
     @Test
+    fun `a key still held keeps seeking until it is released`() {
+        gesture.onDown(forward = true, repeated = false)
+        gesture.onDown(forward = true, repeated = true)
+        assertEquals(Command.FAST_FORWARD, gesture.onStillHeld())
+        assertEquals(Command.FAST_FORWARD, gesture.onStillHeld())
+        gesture.onUp(forward = true)
+        assertNull(gesture.onStillHeld())
+    }
+
+    @Test
+    fun `a tap is not a hold`() {
+        gesture.onDown(forward = false, repeated = false)
+        assertNull(gesture.onStillHeld())
+    }
+
+    @Test
     fun `holding previous rewinds`() {
         gesture.onDown(forward = false, repeated = false)
         assertEquals(Command.REWIND, gesture.onDown(forward = false, repeated = true))

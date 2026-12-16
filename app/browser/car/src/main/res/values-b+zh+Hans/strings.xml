@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">暂停</string>
     <string name="car_voice_command_play">播放</string>
     <string name="car_voice_command_prompt">说出命令</string>
-    <string name="car_fullscreen_auto">自动</string>
     <string name="car_external_link_notifications_off">允许 Fiezta 在手机上发送通知</string>
     <string name="car_external_link_open">打开</string>
     <string name="car_voice_command_exit_full_screen">退出全屏</string>

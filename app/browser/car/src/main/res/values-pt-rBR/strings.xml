@@ -6,7 +6,11 @@
     <string name="close">Fechar</string>
     <string name="voice_search">Procurar por voz</string>
     <string name="car_search_hint_url">Digite uma URL</string>
-    <string name="car_settings_favorite">Favorito</string>
+    <string name="car_settings_favorite">Favoritar</string>
+    <string name="car_settings_desktop">Computador</string>
+    <string name="car_settings_ads">Anúncios</string>
+    <string name="car_settings_fullscreen_automatic">Auto</string>
+    <string name="car_settings_browser">Navegador</string>
     <string name="car_settings_zoom_label">%1$d%%</string>
     <string name="fullscreen">Tela cheia</string>
     <string name="car_settings_zoom_in">Aumentar zoom</string>
@@ -54,8 +58,6 @@
     <string name="aspect_ratio_fill">Preencher</string>
     <string name="car_voice_search_error">Não consegui ouvir</string>
     <string name="car_command_applying">Aplicando: %1$s…</string>
-    <string name="car_focus_prompt_title">Toque na tela para continuar</string>
-    <string name="car_focus_prompt_ok">OK</string>
     <string name="car_voice_command_pause">Pausar</string>
     <string name="car_voice_search_network">Sem conexão com a internet</string>
     <string-array name="voice_command_home">
@@ -104,5 +106,4 @@
     <string name="car_settings_toolbar_position">Barra: %1$s</string>
     <string name="car_fullscreen_auto_entered">tela cheia automática</string>
     <string name="car_fullscreen_drag_handle">Arraste os controles</string>
-    <string name="car_fullscreen_auto">Auto</string>
 </resources>

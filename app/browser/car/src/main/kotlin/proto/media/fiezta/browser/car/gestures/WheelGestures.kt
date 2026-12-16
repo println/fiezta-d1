@@ -8,6 +8,8 @@ class WheelGestures(private val output: Output) {
         fun publish(event: CarEvent, forward: Boolean)
         fun waitForSecondPress()
         fun cancelWait()
+        fun startHeldSeek(forward: Boolean)
+        fun stopHeldSeek()
     }
 
     private class Press(val forward: Boolean, val second: Boolean) {
@@ -22,6 +24,7 @@ class WheelGestures(private val output: Output) {
     }
 
     fun onUp() {
+        output.stopHeldSeek()
         val released = press ?: return
         press = null
         if (released.held) return
@@ -60,6 +63,7 @@ class WheelGestures(private val output: Output) {
             output.publish(CarEvent.shortcut(held.forward), held.forward)
         } else {
             output.publish(CarEvent.COMMIT, held.forward)
+            output.startHeldSeek(held.forward)
         }
     }
 }

@@ -25,12 +25,6 @@
             android:drawableTop="@drawable/ic_exit_fullscreen"
             android:text="@string/car_fullscreen_exit" />
 
-        <CheckBox
-            android:id="@+id/auto_fullscreen_button"
-            style="@style/CarFullscreenMenuOption"
-            android:layout_marginStart="10dp"
-            android:drawableTop="@drawable/ic_car_fullscreen"
-            android:text="@string/car_fullscreen_auto" />
 
         <RadioGroup
             android:id="@+id/aspect_ratio_group"
@@ -84,20 +78,6 @@
         android:orientation="horizontal"
         android:padding="6dp"
         android:visibility="gone">
-
-        <CheckBox
-            android:id="@+id/auto_mode_plugin"
-            style="@style/CarFullscreenMenuOption"
-            android:drawableTop="@drawable/ic_car_fullscreen_plugin"
-            android:text="@string/car_fullscreen_mode_plugin" />
-
-        <CheckBox
-            android:id="@+id/auto_mode_native"
-            style="@style/CarFullscreenMenuOption"
-            android:layout_marginStart="10dp"
-            android:background="@drawable/car_fullscreen_menu_option_native_background"
-            android:drawableTop="@drawable/ic_car_fullscreen_native"
-            android:text="@string/car_fullscreen_mode_native" />
 
         <ImageButton
             android:id="@+id/cover_position_up"

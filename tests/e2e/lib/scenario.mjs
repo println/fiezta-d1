@@ -8,9 +8,8 @@ export const OPENED_THE_CAR_SCREEN = /CarScreenLauncher: Requested the car scree
 
 export const CAR_TOOLBAR = { x: 400, y: 200 };
 export const CAR_SETTINGS = { x: 38, y: 358 };
-export const ZOOM_IN = { x: 362, y: 225 };
-export const ZOOM_RESET = { x: 257, y: 225 };
-export const CLOSE_SETTINGS = { x: 391, y: 48 };
+export const CLOSE_SETTINGS = { x: 458, y: 56 };
+export const FULLSCREEN_TILE = { x: 146, y: 140 };
 
 export function useCar({ playing = true, autoFullscreenOn = [] } = {}) {
   const scenario = {};

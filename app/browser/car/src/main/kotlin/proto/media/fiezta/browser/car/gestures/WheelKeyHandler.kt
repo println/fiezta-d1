@@ -12,6 +12,7 @@ class WheelKeyHandler(private val bus: () -> CarEventBus, private val keyCommand
 
     private val handler = Handler(Looper.getMainLooper())
     private val secondPressExpiry: Runnable = Runnable { gestures.onWaitExpired() }
+    private var heldSeek: Runnable? = null
     private val gestures: WheelGestures = WheelGestures(object : WheelGestures.Output {
         override fun publish(event: CarEvent, forward: Boolean) = bus().publish(event, forward, commandId())
 
@@ -20,6 +21,21 @@ class WheelKeyHandler(private val bus: () -> CarEventBus, private val keyCommand
         }
 
         override fun cancelWait() = handler.removeCallbacks(secondPressExpiry)
+
+        override fun startHeldSeek(forward: Boolean) {
+            stopHeldSeek()
+            heldSeek = object : Runnable {
+                override fun run() {
+                    bus().publishHeldSeek(forward, CommandIds.next())
+                    handler.postDelayed(this, HELD_SEEK_INTERVAL_MS)
+                }
+            }.also { handler.postDelayed(it, HELD_SEEK_INTERVAL_MS) }
+        }
+
+        override fun stopHeldSeek() {
+            heldSeek?.let(handler::removeCallbacks)
+            heldSeek = null
+        }
     })
     private var playPauseHeld = false
 
@@ -53,5 +69,6 @@ class WheelKeyHandler(private val bus: () -> CarEventBus, private val keyCommand
 
     private companion object {
         const val SECOND_PRESS_WINDOW_MS = 250L
+        const val HELD_SEEK_INTERVAL_MS = 400L
     }
 }

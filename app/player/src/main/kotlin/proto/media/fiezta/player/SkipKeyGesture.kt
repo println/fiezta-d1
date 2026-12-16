@@ -6,17 +6,23 @@ class SkipKeyGesture {
 
     private var pressed = false
     private var held = false
+    private var forward = true
 
     fun onDown(forward: Boolean, repeated: Boolean): Command? {
         if (!repeated) {
             pressed = true
             held = false
+            this.forward = forward
             return null
         }
         if (!pressed || held) return null
         held = true
-        return if (forward) Command.FAST_FORWARD else Command.REWIND
+        return seek()
     }
+
+    fun onStillHeld(): Command? = if (pressed && held) seek() else null
+
+    private fun seek() = if (forward) Command.FAST_FORWARD else Command.REWIND
 
     fun onUp(forward: Boolean): Command? {
         if (!pressed) return null

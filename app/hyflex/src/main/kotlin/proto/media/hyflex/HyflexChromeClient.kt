@@ -83,7 +83,7 @@ open class HyflexChromeClient : WebChromeClient() {
     override fun onShowCustomView(view: View, callback: CustomViewCallback) {
         Timber.tag(javaClass.name).d("onShowCustomView() called with: view = [$view], callback = [$callback]")
         if (view is FrameLayout) {
-            val focusedChild = view.focusedChild
+            val focusedChild = view.focusedChild ?: view.getChildAt(0)
             this.isVideoFullscreen = true
             this.videoViewContainer = view
             this.videoViewCallback = callback

@@ -17,7 +17,7 @@ const FOREGROUND = /CAR\.CAM\s*: makeForeground for component ComponentInfo\{([^
 const TAGS = [
   'PlayerService', 'PlayerMediaClient', 'BrowserMediaRenderer', 'FieztaBrowsers', 'Daybreak', 'VoiceSearch',
   'CarEventBus', 'PlayerKeys', 'HyflexGearhead', 'CarScreenLauncher', 'CAR.CAM',
-  'WebViewCarFragment', 'CarPageZoom', 'BrowserState', 'BrowserMedia', 'CarQuickMenu', 'HyflexCommands', 'WebViewConsole'
+  'WebViewCarFragment', 'CarPageZoom', 'BrowserState', 'BrowserMedia', 'CarQuickMenu', 'CarSettingsSelection', 'FullscreenControls', 'HyflexCommands', 'WebViewConsole'
 ];
 const CAR_ROOT_BROWSED = /PlayerService: Children of car_root/;
 const PLAY_REACHED_THE_APP = /PlayerMediaClient: (\[[^\]]+\] )?player command play|PlayerKeys: (\[[^\]]+\] )?player key KEYCODE_MEDIA_PLAY action=0/i;

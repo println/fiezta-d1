@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Wstrzymaj</string>
     <string name="car_voice_command_play">Odtwórz</string>
     <string name="car_voice_command_prompt">Powiedz polecenie</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Zezwól na powiadomienia Fiezta w telefonie</string>
     <string name="car_external_link_open">Otwórz</string>
     <string name="car_voice_command_exit_full_screen">Zamknij pełny ekran</string>

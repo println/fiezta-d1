@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Pause</string>
     <string name="car_voice_command_play">Wiedergabe</string>
     <string name="car_voice_command_prompt">Sag den Befehl</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Erlaube Fiezta-Benachrichtigungen auf dem Handy</string>
     <string name="car_external_link_open">Öffnen</string>
     <string name="car_voice_command_exit_full_screen">Vollbild beenden</string>

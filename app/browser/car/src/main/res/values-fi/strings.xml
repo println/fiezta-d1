@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Tauko</string>
     <string name="car_voice_command_play">Toista</string>
     <string name="car_voice_command_prompt">Sano komento</string>
-    <string name="car_fullscreen_auto">Auto</string>
     <string name="car_external_link_notifications_off">Salli Fieztan ilmoitukset puhelimessa</string>
     <string name="car_external_link_open">Avaa</string>
     <string name="car_voice_command_exit_full_screen">Poistu koko näytöstä</string>

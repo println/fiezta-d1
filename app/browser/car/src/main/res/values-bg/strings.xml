@@ -46,7 +46,6 @@
     <string name="car_voice_command_pause">Пауза</string>
     <string name="car_voice_command_play">Пускане</string>
     <string name="car_voice_command_prompt">Кажете командата</string>
-    <string name="car_fullscreen_auto">Авто</string>
     <string name="car_external_link_notifications_off">Разрешете известията на Fiezta на телефона</string>
     <string name="car_external_link_open">Отваряне</string>
     <string name="car_voice_command_exit_full_screen">Изход от цял екран</string>

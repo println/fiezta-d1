@@ -47,6 +47,8 @@ class PlayIntent {
         }
     }
 
+    fun onStalled(): PlayStep = if (isActive) nextAttempt() else PlayStep.WAIT
+
     private fun nextAttempt(): PlayStep {
         attemptInFlight = true
         return when (attempts++) {

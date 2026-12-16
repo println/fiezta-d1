@@ -16,7 +16,17 @@ class WheelGesturesTest {
         override fun waitForSecondPress() = Unit
 
         override fun cancelWait() = Unit
+
+        override fun startHeldSeek(forward: Boolean) {
+            heldSeeks.add(forward)
+        }
+
+        override fun stopHeldSeek() {
+            heldSeekStops++
+        }
     })
+    private val heldSeeks = mutableListOf<Boolean>()
+    private var heldSeekStops = 0
 
     private fun tap(forward: Boolean) {
         gestures.onDown(forward, repeated = false)
@@ -65,5 +75,19 @@ class WheelGesturesTest {
         tap(forward = true)
         hold(forward = false)
         assertEquals(listOf(CarEvent.RIGHT, CarEvent.COMMIT), commands)
+    }
+
+    @Test
+    fun `a hold starts the held seek and the release stops it`() {
+        hold(forward = true)
+        assertEquals(listOf(true), heldSeeks)
+        assertEquals(1, heldSeekStops)
+    }
+
+    @Test
+    fun `a hold on the second press is a shortcut and does not seek`() {
+        tap(forward = false)
+        hold(forward = false)
+        assertEquals(emptyList<Boolean>(), heldSeeks)
     }
 }

@@ -88,15 +88,90 @@ class AutoFullscreenTest {
     }
 
     @Test
-    fun leavingFullscreenDeclinesTheTrack() {
+    fun leavingFullscreenAfterTheUserActsDeclinesTheTrack() {
         auto.onPresence(true)
         advance()
         auto.onDisplay(true)
+        auto.onUserAction()
         auto.onDisplay(false)
         auto.onMedia("a", true, 5_000)
         auto.onMedia("a", true, 6_000)
 
         assertEquals(1, requests)
+    }
+
+    @Test
+    fun puttingTheVideoBackInFullscreenEndsTheDecline() {
+        auto.onPresence(true)
+        advance()
+        auto.onDisplay(true)
+        auto.onUserAction()
+        auto.onDisplay(false)
+        auto.onUserAction()
+        auto.onDisplay(true)
+        auto.onPresence(false)
+        auto.onDisplay(false)
+        auto.onPresence(true)
+        auto.onMedia("a", true, 5_000)
+        auto.onMedia("a", true, 6_000)
+
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun aTouchBeforeAnotherScreenTakesTheCarDoesNotDeclineTheVideo() {
+        auto.onPresence(true)
+        advance()
+        auto.onDisplay(true)
+        auto.onUserAction()
+        auto.onFocusLost()
+        auto.onDisplay(false)
+        auto.onMedia("a", true, 5_000)
+        auto.onMedia("a", true, 6_000)
+
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun fullscreenLostToAnotherScreenComesBackWithTheBrowser() {
+        auto.onPresence(true)
+        advance()
+        auto.onDisplay(true)
+        auto.onPresence(false)
+        auto.onDisplay(false)
+        auto.onPresence(true)
+        auto.onMedia("a", true, 5_000)
+        auto.onMedia("a", true, 6_000)
+
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun aTouchBeforeTheBrowserLosesTheScreenIsNotADecline() {
+        auto.onPresence(true)
+        advance()
+        auto.onDisplay(true)
+        auto.onUserAction()
+        auto.onPresence(false)
+        auto.onDisplay(false)
+        auto.onPresence(true)
+        auto.onMedia("a", true, 5_000)
+        auto.onMedia("a", true, 6_000)
+
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun theUserActionIsConsumedByEnteringFullscreen() {
+        auto.onPresence(true)
+        advance()
+        auto.onUserAction()
+        auto.onDisplay(true)
+        auto.onDisplay(false)
+        auto.onMedia("a", true, 5_000)
+        auto.onMedia("a", true, 6_000)
+
+        assertEquals(2, requests)
     }
 
     @Test
