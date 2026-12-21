@@ -43,7 +43,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import proto.media.hyflex.pagescripts.DocumentBridge
 import proto.media.hyflex.pagescripts.DocumentLifecycle
 import proto.media.hyflex.pagescripts.NativePageEvents
-import proto.media.hyflex.media.PlaybackVerdictObserver
+import proto.media.hyflex.media.playback.PlaybackVerdictObserver
 import proto.media.hyflex.pagescripts.DocumentStage
 import proto.media.hyflex.errorpage.ErrorPageRenderer
 import proto.media.hyflex.errorpage.ErrorPageStyle
@@ -57,7 +57,7 @@ import proto.media.hyflex.api.HyflexProfile
 import proto.media.hyflex.androidauto.AndroidAutoConnectionSignal
 import proto.media.hyflex.androidauto.AndroidAutoHyflexGearhead
 import proto.media.hyflex.androidauto.AndroidCarModeExitSignal
-import proto.media.hyflex.media.AndroidAudioOutputSignal
+import proto.media.hyflex.media.playback.AndroidAudioOutputSignal
 import proto.media.hyflex.api.ObservedCommand
 import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.PlaybackSnapshot
@@ -66,21 +66,21 @@ import proto.media.hyflex.history.HistoryNavigator
 import proto.media.hyflex.webviewsetup.WebViewClientHooks
 import proto.media.hyflex.webviewsetup.WebViewClients
 import proto.media.hyflex.webviewsetup.BrowserSettings
-import proto.media.hyflex.media.MediaElementEvent
-import proto.media.hyflex.media.ApplyResult
-import proto.media.hyflex.media.CommandRuntime
-import proto.media.hyflex.media.MediaChannel
-import proto.media.hyflex.media.MediaCommand
-import proto.media.hyflex.media.MediaCommands
-import proto.media.hyflex.media.Pause
-import proto.media.hyflex.media.Play
-import proto.media.hyflex.media.RetryPolicy
-import proto.media.hyflex.media.SeekTo
-import proto.media.hyflex.media.SkipTrack
-import proto.media.hyflex.media.Fullscreen
-import proto.media.hyflex.media.Stop
-import proto.media.hyflex.media.MediaSessionCommands
-import proto.media.hyflex.media.MediaStateReading
+import proto.media.hyflex.media.playback.MediaElementEvent
+import proto.media.hyflex.media.control.ApplyResult
+import proto.media.hyflex.media.control.CommandRuntime
+import proto.media.hyflex.media.nowplaying.MediaChannel
+import proto.media.hyflex.media.control.MediaCommand
+import proto.media.hyflex.media.control.MediaCommands
+import proto.media.hyflex.media.control.Pause
+import proto.media.hyflex.media.control.Play
+import proto.media.hyflex.media.control.RetryPolicy
+import proto.media.hyflex.media.control.SeekTo
+import proto.media.hyflex.media.control.SkipTrack
+import proto.media.hyflex.media.control.Fullscreen
+import proto.media.hyflex.media.control.Stop
+import proto.media.hyflex.media.control.MediaSessionCommands
+import proto.media.hyflex.media.nowplaying.MediaStateReading
 import proto.media.hyflex.navigation.AddressResolver
 import proto.media.hyflex.navigation.HostName
 import proto.media.hyflex.navigation.NavigationFailure
@@ -696,7 +696,8 @@ class HyflexBrowser(context: Context, profile: HyflexProfile = HyflexProfile.PHO
         val transaction = tracker.onPageStarted(address)
         currentHost = hostOf(address)
         val documentId = lifecycle.begin()
-        publishMediaState(MediaState.none(documentId))
+        Timber.tag(TAG).d("$logPrefix media loading with document ${documentId.take(8)} at $address")
+        publishMediaState(MediaState.loading(documentId))
         verdictObserver.onDocumentCommitted(documentId)
         scripts.onDocumentCommitted()
         view.evaluateJavascript(bootstrapSource.replace(DOCUMENT_ID_PLACEHOLDER, documentId), null)

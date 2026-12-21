@@ -69,6 +69,7 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
 
   const readings = [];
   const queues = [];
+  const tracks = [];
   const searchResults = [];
   const handlerNames = [];
   const toasts = [];
@@ -83,6 +84,7 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
   window.fieztaplugins = {
     onHandlersChanged: (names) => handlerNames.push(names === '' ? [] : names.split(',')),
     showToast: (text) => toasts.push(text),
+    onTrack: (json) => tracks.push(JSON.parse(json)),
     feedback: (name, text) => feedbacks.push([name, text])
   };
 
@@ -104,12 +106,14 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
     load: (...parts) => window.eval(scriptOf(...parts)),
     readings,
     queues,
+    tracks,
     searchResults,
     handlerNames,
     toasts,
     feedbacks,
     lastReading: () => readings[readings.length - 1],
     lastQueue: () => queues[queues.length - 1],
+    lastTrack: () => tracks[tracks.length - 1],
     lastHandlers: () => handlerNames[handlerNames.length - 1] || [],
     addMedia: ({ width = 640, height = 360, paused = false, currentTime = 0, duration = 100 } = {}) => {
       const media = window.document.createElement('video');

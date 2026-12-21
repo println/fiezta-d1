@@ -1,7 +1,8 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.control
 
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PageDisplay
+import proto.media.hyflex.media.nowplaying.MediaChannel
 import timber.log.Timber
 
 class MediaCommands(private val runtime: CommandRuntime, private val channel: MediaChannel) {

@@ -1,11 +1,11 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 import proto.media.hyflex.api.PlaybackVerdict
 import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.ObservedCommand
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import proto.media.hyflex.media.MediaElementEvent.*
+import proto.media.hyflex.media.playback.MediaElementEvent.*
 
 class PlaybackVerdictObserverTest {
 

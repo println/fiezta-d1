@@ -387,7 +387,11 @@ Todo script de eventos roda depois de `assets/plugins/fiezta-runtime.js`, que ex
   plugin → `navigator.mediaSession.metadata` (título, artista e a maior `artwork`) → título da
   página e host, campo a campo: o que o provider deixar vazio vem do site, e só então da
   página. Aceita um `id` opcional (informação 5 do contrato de controle remoto, ver
-  acima); sem ele a identidade da faixa é `url + título + autor`.
+  acima); sem ele a identidade da faixa é `url + título + autor`. O que o provider devolve
+  chega ao browser pela ponte `fieztaplugins` (`onTrack(json)`: `{ url, title, artist, artwork }`,
+  com a `url` do momento da leitura, ou `null`), só quando muda. No `BrowserMedia`
+  (`:browser-core`), essa faixa vence o título, o artista e a capa do Hyflex enquanto a URL da
+  mídia for a mesma em que ela foi lida (`MediaStateFilter`).
 - `fiezta.setQueueProvider(fn)` — `fn()` devolve `{ shape, title, entries, cursor }` (ou `null`,
   equivalente a `shape: 'none'`); ver "O contrato de controle remoto" acima para os três
   formatos. Cada item é `{ title, subtitle, artwork, url }`; a `url` é o que o Daybreak abre

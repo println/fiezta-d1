@@ -11,7 +11,8 @@ data class BrowserMediaState(
     val canSkipPrevious: Boolean,
     val mediaUri: String,
     val commandId: String? = null,
-    val nextSample: Double = 0.0
+    val nextSample: Double = 0.0,
+    val buffering: Boolean = false
 )
 
 fun interface BrowserMediaListener {

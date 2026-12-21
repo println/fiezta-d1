@@ -1,4 +1,4 @@
-package proto.media.hyflex.media.fullscreen
+package proto.media.hyflex.view
 
 import android.content.Context
 import android.util.AttributeSet

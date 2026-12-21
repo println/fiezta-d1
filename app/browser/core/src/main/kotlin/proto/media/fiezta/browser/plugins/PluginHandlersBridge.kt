@@ -8,7 +8,8 @@ import timber.log.Timber
 
 class PluginHandlersBridge(
     private val listener: PluginPageListener,
-    private val message: (text: String) -> Unit
+    private val message: (text: String) -> Unit,
+    private val track: (json: String) -> Unit = {}
 ) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -25,6 +26,11 @@ class PluginHandlersBridge(
     @JavascriptInterface
     fun onEventReceived(name: String, by: String, commandId: String) {
         Timber.tag(TAG).d("[$commandId] event received: $name, handledBy=$by")
+    }
+
+    @JavascriptInterface
+    fun onTrack(json: String) {
+        mainHandler.post { track(json) }
     }
 
     @JavascriptInterface

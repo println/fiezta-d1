@@ -1,10 +1,12 @@
-package proto.media.hyflex
+package proto.media.hyflex.view
 
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import proto.media.hyflex.HyflexBrowser
+import proto.media.hyflex.HyflexChromeClient
 
 open class HyflexView @JvmOverloads constructor(
     context: Context,

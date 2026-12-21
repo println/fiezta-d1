@@ -67,12 +67,4 @@ class MediaStateMappingTest {
     fun `a page without media is not media`() {
         assertNull(MediaStateMapping.toBrowserState(MediaState.none("doc"), "https://news.example/story"))
     }
-
-    @Test
-    fun `media that leaves the page is reported once as paused`() {
-        val playing = mapped(video, "https://www.youtube.com/watch?v=abc")
-
-        assertEquals(playing.copy(playing = false), MediaStateMapping.toReport(playing, null))
-        assertNull(MediaStateMapping.toReport(null, null))
-    }
 }

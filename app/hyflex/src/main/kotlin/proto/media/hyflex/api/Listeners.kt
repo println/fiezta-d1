@@ -2,8 +2,8 @@ package proto.media.hyflex.api
 
 import android.graphics.Bitmap
 import android.view.KeyEvent
-import proto.media.hyflex.media.CommandOutcome
-import proto.media.hyflex.media.MediaElementEvent
+import proto.media.hyflex.media.control.CommandOutcome
+import proto.media.hyflex.media.playback.MediaElementEvent
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind

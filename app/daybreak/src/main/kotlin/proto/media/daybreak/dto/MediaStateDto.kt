@@ -7,7 +7,8 @@ data class MediaStateDto(
     val progress: MediaProgressDto,
     val capabilities: CapabilitiesDto,
     val queue: MediaQueueDto,
-    val history: List<HistoryEntryDto>
+    val history: List<HistoryEntryDto>,
+    val error: String? = null
 ) {
     enum class Playback { NONE, CONNECTING, BUFFERING, PLAYING, PAUSED, STOPPED }
 

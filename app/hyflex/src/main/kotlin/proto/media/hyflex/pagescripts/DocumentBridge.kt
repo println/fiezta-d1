@@ -3,8 +3,8 @@ package proto.media.hyflex.pagescripts
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
-import proto.media.hyflex.media.MediaElementEvent
-import proto.media.hyflex.media.MediaStateReading
+import proto.media.hyflex.media.playback.MediaElementEvent
+import proto.media.hyflex.media.nowplaying.MediaStateReading
 import timber.log.Timber
 
 internal class DocumentBridge(

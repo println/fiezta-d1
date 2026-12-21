@@ -3,7 +3,7 @@ package proto.media.hyflex.androidauto
 import proto.media.hyflex.api.ScreenTransitionAction
 import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.ObservedCommand
-import proto.media.hyflex.media.MediaElementEvent
+import proto.media.hyflex.media.playback.MediaElementEvent
 
 class ScreenTransitionGuard(
     private val clockMillis: () -> Long,

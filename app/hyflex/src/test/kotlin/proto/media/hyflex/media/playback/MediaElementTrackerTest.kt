@@ -1,8 +1,8 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import proto.media.hyflex.media.MediaElementEvent.*
+import proto.media.hyflex.media.playback.MediaElementEvent.*
 
 class MediaElementTrackerTest {
 

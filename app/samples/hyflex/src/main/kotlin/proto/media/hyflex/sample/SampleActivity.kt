@@ -17,7 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.HyflexView
+import proto.media.hyflex.view.HyflexView
 import proto.media.hyflex.api.HyflexPolicy
 import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.NavigationListener
@@ -25,8 +25,8 @@ import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.api.LoadingState
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PlaybackSnapshot
-import proto.media.hyflex.media.MediaElementEvent
-import proto.media.hyflex.media.fullscreen.PageCallbacks
+import proto.media.hyflex.media.playback.MediaElementEvent
+import proto.media.hyflex.pagescripts.PageCallbacks
 import proto.media.hyflex.navigation.NavigationFailure
 import proto.media.hyflex.navigation.NavigationTransaction
 import proto.media.hyflex.navigation.UrlChangeKind

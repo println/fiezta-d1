@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 import proto.media.hyflex.api.PlaybackVerdict
 import proto.media.hyflex.api.AudioOutputState
@@ -6,8 +6,8 @@ import proto.media.hyflex.api.ObservedCommandKind
 import proto.media.hyflex.api.ObservedCommand
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import proto.media.hyflex.media.PlaybackVerdictRules.MAX_INTERRUPTION_MILLIS
-import proto.media.hyflex.media.PlaybackVerdictRules.PAGE_PAUSE_SETTLE_MILLIS
+import proto.media.hyflex.media.playback.PlaybackVerdictRules.MAX_INTERRUPTION_MILLIS
+import proto.media.hyflex.media.playback.PlaybackVerdictRules.PAGE_PAUSE_SETTLE_MILLIS
 
 class PlaybackVerdictRulesTest {
 

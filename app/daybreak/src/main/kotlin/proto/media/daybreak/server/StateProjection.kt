@@ -22,13 +22,16 @@ internal object StateProjection {
         rendererId: String,
         availability: RendererAvailability,
         stopped: Boolean,
+        error: String?,
+        loadFailed: Boolean,
         nowMillis: Long
     ): MediaStateDto {
         val track = MediaTrackDto(
             identity = reading.trackIdentity,
             title = reading.title,
             artist = reading.artist,
-            artworkUrl = reading.artworkUrl
+            artworkUrl = reading.artworkUrl,
+            uri = reading.mediaUri
         )
         val playing = MediaProgressDto(
             positionMillis = (reading.positionSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong(),
@@ -37,7 +40,7 @@ internal object StateProjection {
             updatedAtMillis = nowMillis
         )
         val still = playing.copy(speed = 0f)
-        val seekable = reading.durationSeconds > 0.0 &&
+        val seekable = (reading.durationSeconds > 0.0 || reading.live) &&
             availability != RendererAvailability.ABSENT
         val queueActions = if (queue.entries.isEmpty()) {
             emptySet()
@@ -62,9 +65,13 @@ internal object StateProjection {
             progress = still,
             capabilities = withoutSeek,
             queue = queue,
-            history = history
+            history = history,
+            error = error
         )
 
+        if (loadFailed) {
+            return base.copy(playback = MediaStateDto.Playback.STOPPED)
+        }
         if (availability == RendererAvailability.STARTING) {
             return base.copy(
                 playback = MediaStateDto.Playback.CONNECTING,

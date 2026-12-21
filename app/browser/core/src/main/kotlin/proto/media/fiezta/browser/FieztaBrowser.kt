@@ -12,7 +12,7 @@ import proto.media.fiezta.support.plugins.model.Requirement
 import proto.media.fiezta.support.search.SearchEngineCatalog
 import proto.media.fiezta.support.search.SearchEngineSelector
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.media.fullscreen.PageCallbacks
+import proto.media.hyflex.pagescripts.PageCallbacks
 import proto.media.fiezta.browser.api.BrowserPresence
 import proto.media.fiezta.browser.api.PageExtensions
 import proto.media.fiezta.browser.api.BrowserStateListener
@@ -87,7 +87,7 @@ class FieztaBrowser private constructor(
 
     init {
         SiteDataDefaults.seedOnce(appContext)
-        hyflex.scripts.addBridge(PluginHandlersBridge.NAME, PluginHandlersBridge(pluginInjector) { page.plugins.deliver(it) })
+        hyflex.scripts.addBridge(PluginHandlersBridge.NAME, PluginHandlersBridge(pluginInjector, { page.plugins.deliver(it) }, { media.onPluginTrack(it) }))
         hyflex.addListener(object : BrowserListener {
             override fun onPresenceChanged(presence: Presence) = pluginInjector.onPageVisibilityChanged(presence.toPageVisibility())
         })

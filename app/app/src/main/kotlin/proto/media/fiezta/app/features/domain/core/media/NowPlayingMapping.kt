@@ -18,7 +18,7 @@ object NowPlayingMapping {
         speed = state.progress.speed,
         updatedAtMillis = state.progress.updatedAtMillis,
         actions = state.capabilities.allowed.mapNotNull(::actionOf).toSet(),
-        errorMessage = "",
+        errorMessage = state.error.orEmpty(),
         queue = queueOf(state.queue.window())
     )
 

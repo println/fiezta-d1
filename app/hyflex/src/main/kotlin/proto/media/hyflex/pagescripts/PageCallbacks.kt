@@ -1,4 +1,4 @@
-package proto.media.hyflex.media.fullscreen
+package proto.media.hyflex.pagescripts
 
 import android.os.Handler
 import android.webkit.JavascriptInterface

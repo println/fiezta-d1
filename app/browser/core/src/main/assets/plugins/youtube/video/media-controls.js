@@ -144,8 +144,8 @@
 
   fiezta.setQueueProvider(queueForRuntime);
   fiezta.setMetadataProvider(function() {
-    if (!track || !track.title) { return null; }
-    return { id: track.videoId, title: track.title, artist: track.author, artwork: thumbnailOf(track.videoId, 'hq') };
+    if (!track || !track.title || track.videoId !== new URLSearchParams(location.search).get('v')) { return null; }
+    return { id: track.videoId, title: track.title, artist: track.author, artwork: thumbnailOf(track.videoId, 'hq'), ad: !!(ad && ad.showing) };
   });
 
   fiezta.listen('youtube:trackChanged', function(detail) { track = detail; });
