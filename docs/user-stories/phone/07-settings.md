@@ -2,6 +2,8 @@
 
 ## PH-16 — Legacy CarStream hack for unlocked phones
 
+**Tags:** `phone` `android-auto`
+
 > **As a** phone user with a rooted phone
 > **I want** the legacy CarStream patch
 > **So that** the app is accepted by Android Auto on an unlocked device.
@@ -10,6 +12,8 @@
 it says so and does nothing.
 
 ## PH-17 — See the about screen
+
+**Tags:** `phone`
 
 > **As a** phone user
 > **I want** an about screen
@@ -22,6 +26,8 @@ it says so and does nothing.
 **Today, and it is what I want.** Donating is its own entry in Settings, see PH-20.
 
 ## PH-20 — Donate from Settings
+
+**Tags:** `phone`
 
 > **As a** phone user who likes the app
 > **I want** a donate screen in Settings
@@ -43,9 +49,12 @@ it says so and does nothing.
 > **When** I tap the button
 > **Then** the English donate page opens.
 
-**Partly there.** The button opens the donate page in the default browser, in Portuguese or in English; the page is not published on the site yet.
+**There.** The button opens the donate page of the site in the default browser, in Portuguese or
+in English.
 
 ## PH-21 — Know when a new version is out
+
+**Tags:** `phone`
 
 > **As a** phone user
 > **I want** the app to tell me when a new version is out

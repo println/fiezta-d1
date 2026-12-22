@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="car_favorite_monogram_spacing">12dp</dimen>
+    <dimen name="car_favorite_monogram_size">48dp</dimen>
+    <dimen name="car_settings_jump_key_margin">4dp</dimen>
+</resources>

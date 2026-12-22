@@ -2,6 +2,8 @@
 
 ## PH-1 — Open the app the way Firefox Focus does
 
+**Tags:** `phone` `browser`
+
 > **As a** phone user
 > **I want** the app to open ready for me to type
 > **So that** I can reach a page without any extra tap.
@@ -16,6 +18,8 @@ the first is what was typed, the rest come from the network. Text with a space, 
 and no `:` (except `localhost`), is treated as a search; anything else as an address.
 
 ## PH-3 — Erase the page from the bin button
+
+**Tags:** `phone` `browser`
 
 > **As a** phone user
 > **I want** to wipe the page I am looking at, the way Firefox Focus does
@@ -34,6 +38,8 @@ page and confirms with a message.
 
 ## PH-10 — Back, forward, share and reload
 
+**Tags:** `phone` `browser`
+
 > **As a** phone user
 > **I want** the same page actions Firefox Focus offers
 > **So that** the browser behaves the way I already expect.
@@ -47,6 +53,8 @@ sheet.
 
 ## PH-12 — Open in another browser
 
+**Tags:** `phone` `browser`
+
 > **As a** phone user
 > **I want** to hand the current page to another browser on the phone
 > **So that** I can keep reading where the app is not the right tool.
@@ -56,6 +64,8 @@ sheet.
 > **Then** the phone's app chooser opens with the current URL.
 
 ## PH-18 — Browse without redirect errors
+
+**Tags:** `phone` `browser`
 
 > **As a** phone user
 > **I want** to reach pages the way any ordinary browser does

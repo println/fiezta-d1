@@ -2,6 +2,8 @@
 
 ## PH-4 — See the connection and the blocker at a glance
 
+**Tags:** `phone` `browser`
+
 > **As a** phone user
 > **I want** the address bar to tell me whether the site is http or https, and whether
 > tracker/ad blocking is on for it
@@ -13,6 +15,8 @@ the page failed to load. Tapping it opens the site panel with the host, the conn
 with an explanation, the blocking switch and how much was blocked on this page.
 
 ## PH-6 — See that the site is in desktop mode
+
+**Tags:** `phone` `browser`
 
 > **As a** phone user
 > **I want** an indicator in the address bar when the site is in desktop mode
@@ -27,6 +31,8 @@ saved per host, reloading the page when flipped, and the car reads the same sett
 address bar indicator is missing.
 
 ## PH-7 — Bookmark the page and see that it is bookmarked
+
+**Tags:** `phone` `browser`
 
 > **As a** phone user
 > **I want** to bookmark the open page

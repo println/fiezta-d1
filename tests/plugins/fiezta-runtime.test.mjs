@@ -86,8 +86,8 @@ test('a plugin handler shadows the one the site registered', () => {
   let siteCalls = 0;
   let pluginCalls = 0;
   page.mediaSession.setActionHandler('nexttrack', () => { siteCalls += 1; });
-  page.fiezta.on('nextClick', () => { pluginCalls += 1; });
-  page.fiezta.dispatch('nextClick');
+  page.fiezta.on('right', () => { pluginCalls += 1; });
+  page.fiezta.dispatch('right');
   assert.equal(pluginCalls, 1);
   assert.equal(siteCalls, 0);
   page.close();
@@ -201,7 +201,7 @@ test('site metadata and action handlers with nothing actually playing is not a t
 
 test('the generic plugin registering handlers with nothing playing is not a track', () => {
   const page = startPage({});
-  page.fiezta.on('nextClick', () => {});
+  page.fiezta.on('right', () => {});
   page.fiezta.setAvailable({ next: true, previous: true });
   const reading = page.lastReading();
   assert.equal(reading.isTrack, false);
@@ -222,5 +222,37 @@ test('a channel videos page, full of muted previews, is not a track', () => {
 test('the legacy fiesta name is the same object as fiezta', () => {
   const page = startPage({});
   assert.equal(page.window.fiesta, page.window.fiezta);
+  page.close();
+});
+
+test('the periodic tick publishes a reading with no media events', async () => {
+  const { page } = playingPage();
+  await page.waitFor(() => page.readings.length > 0);
+  assert.equal(page.lastReading().hasMedia, true);
+  page.close();
+});
+
+test('the plugin track reaches the browser with the url it was read on', () => {
+  const { page, media } = playingPage();
+  page.fiezta.setMetadataProvider(() => ({ id: 'B', title: 'Track B', artist: 'Author B', artwork: 'b.jpg' }));
+  page.fireMediaEvent(media, 'playing');
+  assert.deepEqual(page.lastTrack(), { url: page.window.location.href, title: 'Track B', artist: 'Author B', artwork: 'b.jpg', ad: false });
+  page.close();
+});
+
+test('the site metadata alone is not a plugin track', () => {
+  const { page, media } = playingPage();
+  page.setSiteMetadata({ title: 'site title', artist: 'site artist' });
+  page.fireMediaEvent(media, 'playing');
+  assert.deepEqual(page.tracks.filter(Boolean), []);
+  page.close();
+});
+
+test('the plugin track is published only when it changes', () => {
+  const { page, media } = playingPage();
+  page.fiezta.setMetadataProvider(() => ({ title: 'Track B' }));
+  page.fireMediaEvent(media, 'playing');
+  page.fireMediaEvent(media, 'pause');
+  assert.equal(page.tracks.length, 1);
   page.close();
 });

@@ -9,3 +9,20 @@ when the behaviour changes on purpose. Each story says whether it is met today.
 
 Only what the user can observe belongs here. The "how" lives in `CLAUDE.md`, `docs/plugins.md`
 and `docs/plans/`.
+
+## Tags
+
+Each story says, under its title, which parts of the app its wish reaches.
+
+| Tag | Part of the app |
+| --- | --- |
+| `browser` | the browser screen, in the car or on the phone |
+| `site:<id>` | the plugin of a site, such as `site:youtube` |
+| `wheel` | the steering wheel keys |
+| `voice` | the assistant, the microphone and spoken commands |
+| `player` | Fiezta Media, the player in Android Auto |
+| `media-server` | Daybreak, the media server |
+| `android-auto` | what Android Auto itself does: audio focus, the side camera, Waze |
+| `plugins` | the plugin engine |
+| `phone` | the phone screens |
+

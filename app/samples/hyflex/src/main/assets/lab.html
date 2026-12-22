@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyflex lab</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+  button, a { display: block; width: 100%; margin: 8px 0; padding: 12px; font-size: 16px;
+    background: #233; color: #eee; border: 1px solid #466; border-radius: 8px; text-align: left; text-decoration: none; }
+  #where { color: #f2c14e; word-break: break-all; }
+</style>
+</head>
+<body>
+<h3>Same document</h3>
+<p id="where"></p>
+<button onclick="history.pushState({}, '', '/lab/pushed-' + Date.now())">history.pushState</button>
+<button onclick="history.replaceState({}, '', '/lab/replaced-' + Date.now())">history.replaceState</button>
+<button onclick="location.hash = 'h' + Date.now()">location.hash</button>
+<button id="navapi">navigation.navigate + intercept</button>
+<button onclick="history.back()">history.back()</button>
+<h3>New document</h3>
+<a href="https://example.com/">https://example.com/</a>
+<a href="http://example.com/">http://example.com/ (redirect / scheme)</a>
+<a href="https://nonexistent.invalid/">DNS failure</a>
+<a href="https://httpbin.org/status/503">HTTP 503</a>
+<a href="intent://scan/#Intent;scheme=zxing;end">intent:// without fallback</a>
+<script>
+  function show() { document.getElementById('where').textContent = location.href; }
+  show();
+  window.addEventListener('popstate', show);
+  window.addEventListener('hashchange', show);
+  var navApi = document.getElementById('navapi');
+  if (!window.navigation) {
+    navApi.disabled = true;
+    navApi.textContent += ' (unsupported)';
+  } else {
+    navigation.addEventListener('navigate', function(event) {
+      if (!event.canIntercept || !event.destination.url.includes('/lab/navapi-')) return;
+      event.intercept({ handler: function() { show(); return Promise.resolve(); } });
+    });
+    navigation.addEventListener('currententrychange', show);
+    navApi.onclick = function() { navigation.navigate('/lab/navapi-' + Date.now()); };
+  }
+  ['pushState', 'replaceState'].forEach(function(name) {
+    var original = history[name];
+    history[name] = function() { var r = original.apply(this, arguments); show(); return r; };
+  });
+</script>
+</body>
+</html>

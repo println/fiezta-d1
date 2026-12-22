@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Почетна</string>
+    <string name="player_tab_playlist">Плејлиста</string>
+    <string name="player_tab_history">Историја</string>
+    <string name="player_open_app">Отвори Fiezta</string>
+</resources>

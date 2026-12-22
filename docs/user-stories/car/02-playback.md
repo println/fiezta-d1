@@ -2,6 +2,8 @@
 
 ## CR-5 — The video does not stop for the side camera
 
+**Tags:** `android-auto` `player`
+
 > **As a** driver
 > **I want** the video to keep playing when I put the turn signal on and the head unit shows
 > the side camera
@@ -10,6 +12,8 @@
 **Not verified.**
 
 ## CR-6 — The video keeps playing while I navigate in Waze
+
+**Tags:** `android-auto` `player`
 
 > **As a** driver
 > **I want** playback to survive me navigating in Waze

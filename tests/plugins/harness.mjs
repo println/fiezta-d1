@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const assets = join(here, '..', '..', 'app', 'src', 'main', 'assets', 'plugins');
+const assets = join(here, '..', '..', 'app', 'browser', 'core', 'src', 'main', 'assets', 'plugins');
 
 export function readFixture(name) {
   return readFileSync(join(here, 'fixtures', name), 'utf8');
@@ -24,8 +24,9 @@ function installLayout(window) {
   };
 }
 
-function installResizeObserver(window) {
+function installLayoutApis(window) {
   window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  window.requestAnimationFrame = (callback) => { callback(); return 0; };
 }
 
 // jsdom does not implement innerText. This approximation puts a line break between
@@ -63,26 +64,35 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
   const { window } = dom;
   installLayout(window);
   installInnerText(window);
-  installResizeObserver(window);
+  installLayoutApis(window);
   installMediaSession(window);
 
   const readings = [];
   const queues = [];
+  const tracks = [];
   const searchResults = [];
   const handlerNames = [];
   const toasts = [];
   const feedbacks = [];
   window.mediacontrol = {
     onReading: (json) => readings.push(JSON.parse(json)),
-    onQueue: (json) => queues.push(JSON.parse(json)),
     onSearchResult: (found) => searchResults.push(found)
+  };
+  window.fieztaqueue = {
+    onQueue: (json) => queues.push(JSON.parse(json))
   };
   window.fieztaplugins = {
     onHandlersChanged: (names) => handlerNames.push(names === '' ? [] : names.split(',')),
     showToast: (text) => toasts.push(text),
+    onTrack: (json) => tracks.push(JSON.parse(json)),
     feedback: (name, text) => feedbacks.push([name, text])
   };
 
+  window.fieztaI18n = {};
+  for (const id of ['youtube', 'generic']) {
+    const messages = JSON.parse(scriptOf(id, 'locales', 'en', 'messages.json'));
+    window.fieztaI18n[id] = { getMessage: (key) => (messages[key] || {}).message || '' };
+  }
   window.eval(scriptOf('fiezta-page.js'));
   cores.forEach((core) => window.eval(scriptOf(...core)));
   window.eval(scriptOf('fiezta-runtime.js'));
@@ -96,12 +106,14 @@ export function startPage({ fixture, url = 'https://m.youtube.com/', plugin = nu
     load: (...parts) => window.eval(scriptOf(...parts)),
     readings,
     queues,
+    tracks,
     searchResults,
     handlerNames,
     toasts,
     feedbacks,
     lastReading: () => readings[readings.length - 1],
     lastQueue: () => queues[queues.length - 1],
+    lastTrack: () => tracks[tracks.length - 1],
     lastHandlers: () => handlerNames[handlerNames.length - 1] || [],
     addMedia: ({ width = 640, height = 360, paused = false, currentTime = 0, duration = 100 } = {}) => {
       const media = window.document.createElement('video');
