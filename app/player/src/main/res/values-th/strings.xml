@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">หน้าแรก</string>
+    <string name="player_tab_playlist">เพลย์ลิสต์</string>
+    <string name="player_tab_history">ประวัติ</string>
+    <string name="player_open_app">เปิด Fiezta</string>
+</resources>

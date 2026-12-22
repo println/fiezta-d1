@@ -2,7 +2,6 @@ import { inflateSync } from 'node:zlib';
 
 const SIGNATURE_BYTES = 8;
 const CHANNELS_BY_COLOR_TYPE = { 2: 3, 6: 4 };
-const VISIBLE_DIFFERENCE = 48;
 
 export function decodePng(buffer) {
   let offset = SIGNATURE_BYTES;
@@ -56,31 +55,40 @@ function paeth(left, up, upLeft) {
   return toUp <= toUpLeft ? up : upLeft;
 }
 
-export function squareAround(image, centre, halfSide) {
-  const side = halfSide * 2;
-  const pixels = Buffer.alloc(side * side * 3);
+export function scaled(image, side) {
+  const pixels = Buffer.alloc(side * side * image.channels);
   for (let y = 0; y < side; y++) {
     for (let x = 0; x < side; x++) {
-      const from = ((centre.y - halfSide + y) * image.width + centre.x - halfSide + x) * image.channels;
-      image.pixels.copy(pixels, (y * side + x) * 3, from, from + 3);
+      const from = (Math.floor(y * image.height / side) * image.width + Math.floor(x * image.width / side)) * image.channels;
+      image.pixels.copy(pixels, (y * side + x) * image.channels, from, from + image.channels);
     }
   }
-  return pixels;
+  return { width: side, height: side, channels: image.channels, pixels };
 }
 
-export function colourfulFraction(rgb) {
-  let colourful = 0;
-  for (let i = 0; i < rgb.length; i += 3) {
-    if (Math.max(rgb[i], rgb[i + 1], rgb[i + 2]) - Math.min(rgb[i], rgb[i + 1], rgb[i + 2]) > VISIBLE_DIFFERENCE) colourful++;
+function differenceInsideTheCircle(screen, icon, left, top) {
+  const radius = icon.width / 2;
+  let total = 0;
+  let count = 0;
+  for (let y = 0; y < icon.height; y += 2) {
+    for (let x = 0; x < icon.width; x += 2) {
+      if ((x - radius) ** 2 + (y - radius) ** 2 > (radius - 2) ** 2) continue;
+      const a = (y * icon.width + x) * icon.channels;
+      const b = ((top + y) * screen.width + left + x) * screen.channels;
+      total += Math.abs(icon.pixels[a] - screen.pixels[b]) + Math.abs(icon.pixels[a + 1] - screen.pixels[b + 1]) + Math.abs(icon.pixels[a + 2] - screen.pixels[b + 2]);
+      count += 3;
+    }
   }
-  return colourful / (rgb.length / 3);
+  return total / count;
 }
 
-export function changedFraction(first, second) {
-  let changed = 0;
-  for (let i = 0; i < first.length; i += 3) {
-    const difference = Math.abs(first[i] - second[i]) + Math.abs(first[i + 1] - second[i + 1]) + Math.abs(first[i + 2] - second[i + 2]);
-    if (difference > VISIBLE_DIFFERENCE) changed++;
+export function bestMatch(screen, icon, area) {
+  let best = null;
+  for (let y = area.top; y <= area.bottom; y += area.step) {
+    for (let x = area.left; x <= area.right; x += area.step) {
+      const difference = differenceInsideTheCircle(screen, icon, x - icon.width / 2, y - icon.height / 2);
+      if (!best || difference < best.difference) best = { x, y, difference };
+    }
   }
-  return changed / (first.length / 3);
+  return best;
 }

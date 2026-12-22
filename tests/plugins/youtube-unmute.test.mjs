@@ -25,6 +25,16 @@ test('a muted video that starts playing is unmuted', async () => {
   page.close();
 });
 
+test('a muted short that starts playing is unmuted', async () => {
+  const page = startPage({ fixture: 'youtube-shorts.html', url: 'https://www.youtube.com/shorts/abc123', cores: CORES });
+  page.load('youtube', 'unmute-player.tweak.js');
+  const video = page.document.querySelector('video');
+  video.muted = true;
+  play(page, video);
+  await page.waitFor(() => !video.muted, 500);
+  page.close();
+});
+
 test('a video the user left unmuted is left alone', async () => {
   const page = watchPage();
   const video = page.document.querySelector('video');

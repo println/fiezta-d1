@@ -12,7 +12,7 @@ function watchPage({ withPlayerApi = true } = {}) {
     fixture: 'youtube-watch.html',
     url: 'https://www.youtube.com/watch?v=I_izvAbhExY',
     cores: DESKTOP,
-    plugin: ['youtube', 'watch.events.js']
+    plugin: ['youtube', 'video', 'media-controls.js']
   });
   if (withPlayerApi) {
     page.document.getElementById('movie_player').getVideoData = () => VIDEO;
@@ -46,6 +46,16 @@ test('the queue is the current track and the next one the player button names', 
   page.close();
 });
 
+test('each stream item opens its video', async () => {
+  const page = watchPage();
+  await page.waitFor(() => page.queues.length > 0);
+  assert.deepEqual(page.lastQueue().entries.map((entry) => entry.url), [
+    `https://www.youtube.com/watch?v=${VIDEO.video_id}`,
+    'https://www.youtube.com/watch?v=CS9OO0S5w2k'
+  ]);
+  page.close();
+});
+
 test('a disabled next button leaves the queue with the current track alone', async () => {
   const page = watchPage();
   page.document.querySelector('.ytp-next-button').setAttribute('aria-disabled', 'true');
@@ -65,14 +75,6 @@ test('with no player button the next comes from the related list of the mobile p
   page.close();
 });
 
-test('picking the next item in the queue clicks the next button', async () => {
-  const page = watchPage();
-  const clicks = [];
-  page.document.querySelector('.ytp-next-button').addEventListener('click', () => clicks.push('next'));
-  page.fiezta.dispatch('queueItem', '1');
-  assert.deepEqual(clicks, ['next']);
-  page.close();
-});
 
 test('metadata comes from the player api of the page', async () => {
   const page = watchPage();
@@ -96,7 +98,7 @@ test('next clicks the button the page offers', async () => {
   const page = watchPage();
   const clicks = [];
   page.document.querySelector('.ytp-next-button').addEventListener('click', () => clicks.push('next'));
-  page.fiezta.dispatch('nextClick');
+  page.fiezta.dispatch('right');
   assert.deepEqual(clicks, ['next']);
   page.close();
 });
@@ -105,7 +107,7 @@ test('previous restarts the track when the page says there is none', async () =>
   const page = watchPage();
   const media = page.document.querySelector('video');
   media.currentTime = 42;
-  page.fiezta.dispatch('previousClick');
+  page.fiezta.dispatch('left');
   assert.equal(media.currentTime, 0);
   page.close();
 });
@@ -122,7 +124,7 @@ test('the same video under another url and another title is still one track', as
     fixture: 'youtube-watch.html',
     url: 'https://m.youtube.com/watch?v=I_izvAbhExY&list=RDI_izvAbhExY&index=23&pp=8AUB',
     cores: MOBILE,
-    plugin: ['youtube', 'watch.events.js']
+    plugin: ['youtube', 'video', 'media-controls.js']
   });
   localized.document.getElementById('movie_player').getVideoData =
     () => ({ ...VIDEO, title: "Bee Gees - Stayin' Alive (Vídeo oficial)" });
@@ -141,15 +143,24 @@ test('the same video under another url and another title is still one track', as
 
 test('each wheel key gives feedback of what it did', async () => {
   const page = watchPage();
-  page.fiezta.dispatch('nextClick');
-  page.fiezta.dispatch('previousClick');
-  page.fiezta.dispatch('nextLongPress');
-  page.fiezta.dispatch('previousLongPress');
+  page.fiezta.dispatch('right');
+  page.fiezta.dispatch('left');
+  page.fiezta.dispatch('mediaSeekForward');
+  page.fiezta.dispatch('mediaSeekBackward');
   assert.deepEqual(page.feedbacks, [
     ['youtube:nextVideo', 'Next video'],
     ['youtube:restartingVideo', 'Restarting video'],
-    ['youtube:seekingForward', 'Forward 10 seconds'],
-    ['youtube:seekingBackward', 'Back 10 seconds']
+    ['youtube:seekingForward', 'Moving forward'],
+    ['youtube:seekingBackward', 'Moving back']
   ]);
+  page.close();
+});
+
+test('the plugin track is sent with the url of its own video, never with the next one', async () => {
+  const page = watchPage();
+  await page.waitFor(() => page.lastTrack()?.title === VIDEO.title);
+  page.window.history.pushState({}, '', '/watch?v=NEXTVIDEO01');
+  page.fireMediaEvent(page.document.querySelector('video'), 'emptied');
+  await page.waitFor(() => page.lastTrack() === null);
   page.close();
 });

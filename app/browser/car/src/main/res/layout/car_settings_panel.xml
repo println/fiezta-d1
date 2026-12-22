@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<proto.media.fiezta.browser.car.settings.ui.CarSettingsPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_panel"
+    android:layout_width="408dp"
+    android:layout_height="match_parent"
+    android:layout_margin="@dimen/car_settings_panel_margin"
+    android:background="@drawable/car_settings_panel_background"
+    android:clickable="true"
+    android:clipToOutline="true"
+    android:elevation="8dp"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <View
+        android:id="@+id/settings_panel_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:background="@color/car_settings_active" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/car_settings_site_title"
+                    style="@style/CarSettingsColumnTitle" />
+                <ImageButton
+                    android:id="@+id/settings_panel_close"
+                    android:foreground="@drawable/car_settings_selection_border"
+                    style="@style/CarSettingsHeaderButton"
+                    android:contentDescription="@string/close"
+                    android:src="@drawable/ic_car_close" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_fullscreen_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_fullscreen"
+                    android:text="@string/car_quick_menu_full_screen" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_fullscreen_auto_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_fullscreen_auto"
+                    android:text="@string/car_settings_fullscreen_automatic" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_fullscreen_page_button"
+                    style="@style/CarSettingsChoice"
+                    android:drawableTop="@drawable/ic_car_fullscreen_plugin"
+                    android:text="@string/car_fullscreen_mode_plugin" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_fullscreen_native_button"
+                    style="@style/CarSettingsChoice"
+                    android:background="@drawable/car_settings_choice_native_background"
+                    android:drawableTop="@drawable/ic_car_fullscreen_native"
+                    android:text="@string/car_fullscreen_mode_native" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_favorite_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_favorite"
+                    android:text="@string/car_settings_favorite" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_home_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_home"
+                    android:text="@string/car_quick_menu_home" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_desktop_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_desktop"
+                    android:text="@string/car_settings_desktop" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_adblock_button"
+                    style="@style/CarSettingsToggle"
+                    android:drawableTop="@drawable/ic_car_shield_check"
+                    android:text="@string/car_settings_ads" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CarSettingsColumnTitle"
+                    android:text="@string/car_settings_browser" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_zoom_out_button"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_settings_zoom_out"
+                    android:drawableTop="@drawable/ic_car_zoom_out" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_zoom_reset_button"
+                    style="@style/CarSettingsToggle"
+                    android:textSize="24sp" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_zoom_in_button"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_settings_zoom_in"
+                    android:drawableTop="@drawable/ic_car_zoom_in" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/settings_open_go_to_address"
+                    style="@style/CarSettingsLink"
+                    android:contentDescription="@string/car_settings_browse"
+                    android:drawableTop="@drawable/ic_car_travel_explore" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/settings_open_bookmarks"
+                    style="@style/CarSettingsLink"
+                    android:contentDescription="@string/bookmarks"
+                    android:drawableTop="@drawable/ic_car_bookmarks" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_bookmarks_bar_button"
+                    style="@style/CarSettingsToggle"
+                    android:contentDescription="@string/car_settings_bookmarks_bar"
+                    android:drawableTop="@drawable/ic_car_bookmarks_bar" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_position_driver"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_toolbar_position_driver"
+                    android:drawableTop="@drawable/ic_car_steering_wheel" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_position_left"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_toolbar_position_left"
+                    android:drawableTop="@drawable/ic_car_dock_left" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_position_right"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_toolbar_position_right"
+                    android:drawableTop="@drawable/ic_car_dock_right" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/CarSettingsTileRow"
+                android:layout_marginTop="12dp">
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_position_top"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_toolbar_position_top"
+                    android:drawableTop="@drawable/ic_car_toolbar_top" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_position_bottom"
+                    style="@style/CarSettingsChoice"
+                    android:contentDescription="@string/car_toolbar_position_bottom"
+                    android:drawableTop="@drawable/ic_car_dock_bottom" />
+
+                <proto.media.fiezta.browser.car.settings.ui.CarSettingsTile
+                    android:id="@+id/car_settings_toolbar_auto_hide_button"
+                    style="@style/CarSettingsToggle"
+                    android:contentDescription="@string/settings_car_toolbar_auto_hide_title"
+                    android:drawableTop="@drawable/ic_car_toolbar_auto_hide" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+</proto.media.fiezta.browser.car.settings.ui.CarSettingsPanelLayout>

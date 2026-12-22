@@ -27,9 +27,13 @@ Menos toques. Mais estrada.
 
 ### 🎛️ O volante manda
 Play, pause, próxima e anterior direto nos botões do carro. Sem procurar nada na tela.
+Aperte e segure `|<` para falar um comando, ou `>|` para as ações rápidas: voltar, início,
+tocar/pausar, tela cheia. Numa lista do YouTube, `|<` e `>|` andam pelos vídeos e segurar abre um.
 
 ### 🎙️ É só pedir
 "Gemini, toque música synthwave no app Fiezta." Você pede, o Fiezta D1 encontra e toca.
+No microfone do Fiezta, fale do banco: ele ouve pelo microfone do carro. Diga "volta",
+"pausa" ou "tela cheia" e pronto.
 
 ### 🌙 Modo Spotify: tela fechada, som ligado
 O Fiezta D1 toca em segundo plano, no card de mídia do Android Auto, com capa, título e fila.
@@ -54,7 +58,12 @@ você entra logado continua sabendo quem você é.
 Roda do Android 6 ao 16.
 
 ### 🖥️ Tela cheia automática
-O vídeo ocupa a tela do carro sozinho.
+O vídeo ocupa a tela do carro sozinho, pelo player do site ou pelo nativo, escolhido por site. No
+Cover, as setas sobem e descem a imagem para mostrar a parte cortada.
+
+### 📲 Abre no celular
+Um link que precisa de outro app, como uma ligação, um mapa ou o Spotify, pergunta antes e vai para o
+celular, onde um toque na notificação abre.
 
 ### 🧩 Pronto para qualquer site
 Plugins por site ensinam o Fiezta D1 a falar com cada página: o que o volante faz, o que a tela
@@ -119,6 +128,7 @@ reconstruído pensando na estrada.
 | Ajustar o carro pelo celular, ao vivo | **✅** | — |
 | Navegador no celular inspirado no Firefox Focus | **✅** | — |
 | Controle dos dados de cada site | **✅** | — |
+| Histórico de navegação por dia, com busca, no celular | **✅** | — |
 | Sem telemetria (o CarStream vinha com Firebase) | **✅** | — |
 | Busca por voz na tela do app | **✅** | ✅ |
 | Navegador na tela do carro | **✅** | ✅ |

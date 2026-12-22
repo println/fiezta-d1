@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Inicio</string>
+    <string name="player_tab_playlist">Lista de reproducción</string>
+    <string name="player_tab_history">Historial</string>
+    <string name="player_open_app">Abrir Fiezta</string>
+</resources>

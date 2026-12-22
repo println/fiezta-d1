@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyflex form lab</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+  input, div[contenteditable] { display: block; width: 100%; margin: 8px 0; padding: 8px; background: #233; color: #eee; }
+</style>
+</head>
+<body>
+<input id="field">
+<div id="editable" contenteditable="true"></div>
+<script>
+  window.keys = [];
+  window.changes = 0;
+  ['field', 'editable'].forEach(function(id) {
+    var element = document.getElementById(id);
+    element.addEventListener('keydown', function(event) { window.keys.push('keydown ' + event.key); });
+    element.addEventListener('keyup', function(event) { window.keys.push('keyup ' + event.key); });
+    element.addEventListener('change', function() { window.changes++; });
+  });
+</script>
+</body>
+</html>

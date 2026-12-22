@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track A</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+  video { width: 100%; height: 180px; background: #233; }
+</style>
+</head>
+<body>
+<h3>Single-page media</h3>
+<video id="player" preload="auto" playsinline muted></video>
+<script>
+  var params = new URLSearchParams(location.search);
+  var player = document.getElementById('player');
+  var step = Number(params.get('step') || 300);
+  var order = (params.get('order') || 'route,empty,source,metadata,title').split(',');
+
+  function describe(name) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: 'SPA lab' });
+    document.title = name;
+  }
+
+  describe('Track A');
+  player.src = '/clip.mp4';
+  player.loop = true;
+
+  function wait(millis) { return new Promise(function(resolve) { setTimeout(resolve, millis); }); }
+
+  window.changeTrack = async function(name, id) {
+    var actions = {
+      route: function() { history.pushState({}, '', '/spa?v=' + id); },
+      empty: function() { player.removeAttribute('src'); player.load(); },
+      source: function() { player.src = '/clip.mp4'; player.play(); },
+      metadata: function() { navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: 'SPA lab' }); },
+      title: function() { document.title = name; }
+    };
+    for (var i = 0; i < order.length; i++) {
+      actions[order[i]]();
+      await wait(step);
+    }
+  };
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@
 bin/
 gen/
 out/
-app/release
+app/app/release
 
 # Gradle files
 .gradle/
@@ -28,6 +28,7 @@ local.properties
 proguard/
 
 # Log Files
+logs/
 *.log
 
 # Android Studio Navigation editor temp files
@@ -65,14 +66,17 @@ package-lock.json
 
 # Local working notes, not published
 CLAUDE.md
+AGENTS.md
 FRONTEIRA.md
 ARCHITECTURE.md
 PLANO-MIGRACAO.md
 docs/plans/
 docs/bugs/
 docs/issues/
-scripts/
+/scripts/
 .claude/
 insta/
 docs/lessons_learned/
 site/DESIGN.md
+.codex/
+design/

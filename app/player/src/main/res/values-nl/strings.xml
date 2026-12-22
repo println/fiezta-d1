@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_tab_home">Start</string>
+    <string name="player_tab_playlist">Afspeellijst</string>
+    <string name="player_tab_history">Geschiedenis</string>
+    <string name="player_open_app">Fiezta openen</string>
+</resources>

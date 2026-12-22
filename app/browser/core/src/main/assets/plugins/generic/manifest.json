@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "id": "generic",
+  "version": 2,
+  "default_locale": "en",
+  "fallback": true,
+  "voice": { "search": "google" },
+  "features": [
+    { "id": "media-controls", "script": "media-controls.js", "env": "car" }
+  ]
+}

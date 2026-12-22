@@ -28,9 +28,13 @@ people who love to drive. Fewer taps. More road.
 
 ### 🎛️ The wheel is in charge
 Play, pause, next and previous straight from the car's buttons. No hunting on the screen.
+Press then hold `|<` to speak a command, or `>|` for quick actions: back, home, play/pause, full screen.
+On a YouTube list, `|<` and `>|` walk the videos and holding opens one.
 
 ### 🎙️ Just ask
 "Gemini, play synthwave music on the Fiezta app." You ask, Fiezta D1 finds it and plays it.
+On the Fiezta mic, speak from the seat: it listens through the car's microphone. Say "back",
+"pause" or "full screen" and it just does it.
 
 ### 🌙 Spotify mode: screen off, sound on
 Fiezta D1 plays in the background, in the Android Auto media card, with artwork, title and queue.
@@ -55,7 +59,11 @@ tracking domains are blocked by default, per site. Sites you sign into still kno
 Runs on Android 6 to 16.
 
 ### 🖥️ Automatic full screen
-The video takes the whole car screen on its own.
+The video takes the whole car screen on its own, through the site's player or the native one, chosen
+per site. In Cover, the arrows move the picture up and down to show the cropped part.
+
+### 📲 Opens on your phone
+A link that needs another app, like a call, a map or Spotify, asks first and sends it to your phone, where a tap on the notification opens it.
 
 ### 🧩 Ready for any site
 Per-site plugins teach Fiezta D1 how to talk to each page: what the wheel does, what the screen
@@ -120,6 +128,7 @@ rebuilt with the road in mind.
 | Tune the car from the phone, live | **✅** | — |
 | Phone browser inspired by Firefox Focus | **✅** | — |
 | Control over each site's data | **✅** | — |
+| Browsing history by day, with search, on the phone | **✅** | — |
 | No telemetry (CarStream shipped Firebase) | **✅** | — |
 | Voice search on the app screen | **✅** | ✅ |
 | Browser on the car screen | **✅** | ✅ |

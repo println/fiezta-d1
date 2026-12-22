@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/voice_command_prompt"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    app:carCloseButton="true"
+    app:carDeadlineMillis="8000"
+    app:carDialogTheme="voice"
+    app:carDialogTitle="@string/car_voice_command_prompt"
+    app:carFixedHeight="true">
+
+    <com.github.zagum.speechrecognitionview.RecognitionProgressView
+        android:id="@+id/voice_command_speech_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true" />
+
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>

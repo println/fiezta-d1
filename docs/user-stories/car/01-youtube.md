@@ -2,6 +2,8 @@
 
 ## CR-1 — Watch YouTube in the car
 
+**Tags:** `site:youtube`
+
 > **As a** driver
 > **I want** to open YouTube on the car screen
 > **So that** I can watch and listen from the head unit.
@@ -14,6 +16,8 @@
 **There, but with problems.**
 
 ## CR-2 — Drive YouTube from the car's controls
+
+**Tags:** `wheel` `voice` `site:youtube` `player`
 
 > **As a** driver
 > **I want** to control YouTube with the car's own controls
@@ -39,14 +43,13 @@
 What exists today: the four wheel events reach the page through the plugin, and the assistant
 opens the results page for the spoken words and picks the first non-sponsored result.
 
-Two gaps already located:
-
-- **on shorts only the short presses are handled**; there is no long-press seek there, while
-  videos and playlists have all four;
-- **a channel does get opened** — reported from the car. Nothing rules a channel out today: the
-  choice is "the first non-sponsored result", and sponsored is the only thing excluded.
+On shorts the long presses seek like on a video: the plugin handles only the short presses there,
+and the browser seeks by itself. The assistant only picks a `/watch` link, so a channel is never
+opened.
 
 ## CR-3 — Skip ads on their own
+
+**Tags:** `site:youtube`
 
 > **As a** driver
 > **I want** ads to be skipped automatically
@@ -58,15 +61,18 @@ tracker/ad blocking is on for the site, because the plugin declares that require
 
 ## CR-4 — The video plays with audio
 
+**Tags:** `site:youtube`
+
 > **As a** driver
 > **I want** the video to play with sound
 > **So that** I hear what I opened.
 
-**There, but with problems.** The player is unmuted whenever it starts playing — but **only on
-`/watch`**: the plugin's unmute bails out on any other path, so a short that starts muted stays
-muted. Muting while the video plays is the driver's choice and is left alone.
+**There.** The player is unmuted whenever it starts playing, on videos and on shorts. Muting
+while the video plays is the driver's choice and is left alone.
 
 ## CR-21 — YouTube does not stop to ask whether I am still watching
+
+**Tags:** `site:youtube`
 
 > **As a** driver
 > **I want** a long playlist to keep playing

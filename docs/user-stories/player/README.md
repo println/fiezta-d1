@@ -7,8 +7,8 @@ server everything goes through. Ids are `PL-<n>` for the player and `MS-<n>` for
 | --- | --- |
 | PL-1 The player is like Spotify's | [The player](01-player.md) |
 | PL-2 The now playing screen | [The player](01-player.md) |
-| PL-3 The queue screen | [The player](01-player.md) |
-| PL-4 The playlist screen | [The player](01-player.md) |
+| PL-3 The queue screen | [The queue](03-queue.md) |
+| PL-4 The playlist screen | [The queue](03-queue.md) |
 | PL-5 History | [The player](01-player.md) |
 | PL-6 The home screen | [The player](01-player.md) |
 | PL-7 The player only shows media | [The player](01-player.md) |
@@ -20,9 +20,11 @@ server everything goes through. Ids are `PL-<n>` for the player and `MS-<n>` for
 | MS-6 The pieces talk through the server's contract | [The media server](02-media-server.md) |
 | MS-7 The media server is a library of its own | [The media server](02-media-server.md) |
 
-PL-1 to PL-7 are all there and doing what the user wants.
+PL-1 to PL-3 and PL-5 to PL-7 are there.
 
 ## Not met yet
 
-- **MS-4** — on start, the decision to play again is taken on the renderer's side, not by the
-  server.
+- **PL-4** — no playlist reaches the player's playlist screen.
+- **MS-9** — there is no phone renderer yet, so the phone does not show the slot's media.
+
+The tags under each story are listed in [the stories' README](../README.md#tags).

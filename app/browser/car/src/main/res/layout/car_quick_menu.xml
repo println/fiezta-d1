@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<proto.media.fiezta.browser.car.dialog.ui.CarDialog xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/quick_menu"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    app:carDeadlineMillis="8000"
+    app:carDialogTheme="dark"
+    app:carDialogTitle="@string/car_quick_menu_title">
+
+    <GridLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:columnCount="4"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/quick_menu_back"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_undo"
+            android:contentDescription="@string/webview_back" />
+
+        <TextView
+            android:id="@+id/quick_menu_home"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_home"
+            android:contentDescription="@string/car_quick_menu_home" />
+
+        <TextView
+            android:id="@+id/quick_menu_play_pause"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_play_pause"
+            android:contentDescription="@string/car_quick_menu_play_pause" />
+
+        <TextView
+            android:id="@+id/quick_menu_full_screen"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_fullscreen"
+            android:contentDescription="@string/car_quick_menu_full_screen" />
+
+        <TextView
+            android:id="@+id/quick_menu_settings"
+            style="@style/CarQuickMenuItem"
+            android:drawableTop="@drawable/ic_car_settings"
+            android:contentDescription="@string/settings" />
+    </GridLayout>
+
+</proto.media.fiezta.browser.car.dialog.ui.CarDialog>
