@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 enum class MediaElementState { NONE, LOADING, PLAYING, PAUSED, ENDED, EMPTIED }
 

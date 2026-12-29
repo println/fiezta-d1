@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 import proto.media.hyflex.api.PlaybackVerdict
 import proto.media.hyflex.api.AudioOutputState

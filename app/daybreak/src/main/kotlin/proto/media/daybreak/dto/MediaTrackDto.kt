@@ -4,7 +4,8 @@ data class MediaTrackDto(
     val identity: String,
     val title: String,
     val artist: String,
-    val artworkUrl: String
+    val artworkUrl: String,
+    val uri: String = ""
 ) {
     val hasMetadata: Boolean
         get() = title.isNotEmpty()

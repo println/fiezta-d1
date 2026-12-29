@@ -1,4 +1,4 @@
--keep class proto.media.hyflex.media.fullscreen.PageCallbacks {
+-keep class proto.media.hyflex.pagescripts.PageCallbacks {
     public *;
 }
 -keepclassmembers class * {

@@ -44,6 +44,7 @@ class LabServer(private val assets: AssetManager) {
                 path == "/tone.wav" -> respondMedia(it, "audio/wav", tone, rangeStart)
                 path == "/clip.mp4" -> respondMedia(it, "video/mp4", clip, rangeStart)
                 path.startsWith("/form") -> respond(it, 200, "text/html; charset=utf-8", asset("form.html"))
+                path.startsWith("/spa") -> respond(it, 200, "text/html; charset=utf-8", asset("spa-media.html"))
                 path.startsWith("/media") -> respond(it, 200, "text/html; charset=utf-8", asset("media.html"))
                 path.startsWith("/status/") -> respond(it, path.removePrefix("/status/").toInt(), "text/html", ByteArray(0))
                 else -> respond(it, 200, "text/html; charset=utf-8", asset("lab.html"))

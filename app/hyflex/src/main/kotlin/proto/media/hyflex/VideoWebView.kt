@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import proto.media.hyflex.view.HyflexView
 import timber.log.Timber
 
 open class VideoWebView @JvmOverloads constructor(

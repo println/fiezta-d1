@@ -28,6 +28,8 @@ class MediaSession internal constructor(
     private var echo: CommandEcho? = null
     private var pendingSeekMillis: Long? = null
     private var stopped = false
+    private var error: String? = null
+    private var loadFailed = false
     private var playingUri: String? = null
     private var open = true
 
@@ -64,6 +66,7 @@ class MediaSession internal constructor(
                 if (event.reading.playing || event.reading.trackIdentity != reading.trackIdentity) {
                     stopped = false
                 }
+                if (event.reading.playing) clearFailure()
                 reading = event.reading
                 readAtMillis = clock()
                 pendingSeekMillis = null
@@ -75,6 +78,11 @@ class MediaSession internal constructor(
                     log.debug("renderer ${renderer.id} is now ${event.availability}")
                 }
                 availability = event.availability
+            }
+            is RendererEventDto.Failed -> {
+                error = event.message
+                loadFailed = !reading.hasMedia || availability != RendererAvailability.READY
+                log.debug("[$currentCommandId] renderer ${renderer.id} failed (loading=$loadFailed): ${event.message}")
             }
         }
         recordIfPlaying()
@@ -89,9 +97,20 @@ class MediaSession internal constructor(
             log.debug("[$commandId] $command discarded, renderer ${renderer.id} is absent")
             return
         }
-        val routed = QueueNavigation.route(command, queue, positionMillis())
-        if (routed != command) log.debug("[$commandId] $command resolved by the queue as $routed")
+        val routed = backwardOnLive(QueueNavigation.route(command, queue, positionMillis()))
+        if (routed != command) log.debug("[$commandId] $command resolved as $routed")
+        clearFailure()
         execute(routed, commandId)
+    }
+
+    private fun backwardOnLive(command: MediaCommandDto): MediaCommandDto {
+        if (command !is MediaCommandDto.SeekTo || !reading.live) return command
+        return MediaCommandDto.SeekTo(command.positionMillis.coerceAtMost(positionMillis()))
+    }
+
+    private fun clearFailure() {
+        error = null
+        loadFailed = false
     }
 
     private fun execute(command: MediaCommandDto, commandId: String) {
@@ -159,6 +178,8 @@ class MediaSession internal constructor(
             rendererId = renderer.id,
             availability = availability,
             stopped = stopped,
+            error = error,
+            loadFailed = loadFailed,
             nowMillis = clock()
         )
         val seek = pendingSeekMillis ?: return projected

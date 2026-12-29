@@ -179,7 +179,7 @@ class PlayerService : MediaBrowserServiceCompat() {
             .setState(playing.state.compat, playing.positionMillis, playing.speed, playing.updatedAtMillis)
             .setActiveQueueItemId(if (current < 0) MediaSessionCompat.QueueItem.UNKNOWN_ID.toLong() else current.toLong())
             .addCustomAction(OPEN_APP_ID, getString(R.string.player_open_app), R.drawable.ic_player_open_app)
-        if (playing.state == NowPlaying.State.ERROR) {
+        if (playing.errorMessage.isNotEmpty()) {
             builder.setErrorMessage(PlaybackStateCompat.ERROR_CODE_APP_ERROR, playing.errorMessage)
         }
         session.setPlaybackState(builder.build())

@@ -3,7 +3,7 @@ package proto.media.fiezta.browser
 import android.content.Context
 import android.view.ViewGroup
 import proto.media.hyflex.HyflexBrowser
-import proto.media.hyflex.HyflexView
+import proto.media.hyflex.view.HyflexView
 
 class FieztaBrowserView internal constructor(context: Context, private val engine: HyflexBrowser) : HyflexView(context) {
 

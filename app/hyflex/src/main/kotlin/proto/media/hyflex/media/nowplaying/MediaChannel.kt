@@ -1,9 +1,13 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.nowplaying
 
 import proto.media.hyflex.api.MediaListener
+import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaPresence
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PlaybackSnapshot
+import proto.media.hyflex.media.control.CommandOutcome
+import proto.media.hyflex.media.control.MediaCommand
+import proto.media.hyflex.media.playback.MediaElementEvent
 import timber.log.Timber
 
 class MediaChannel(
@@ -67,12 +71,14 @@ class MediaChannel(
     private fun publish(state: MediaState) {
         val previous = published
         published = state
-        val hadMedia = previous != null && previous.presence != MediaPresence.NONE
-        if (previous == state || (state.presence == MediaPresence.NONE && !hadMedia)) return
+        if (previous == state || (state.isEmpty && (previous == null || previous.isEmpty))) return
         val attributed = state.copy(commandId = recentCommandId() ?: newCommandId())
         this.state = attributed
         listeners.forEach { it.onMediaStateChanged(attributed) }
     }
+
+    private val MediaState.isEmpty: Boolean
+        get() = presence == MediaPresence.NONE && playback != MediaPlayback.LOADING
 
     private fun recentCommandId(): String? {
         val (id, at) = lastCommand ?: return null

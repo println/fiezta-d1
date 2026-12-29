@@ -9,6 +9,7 @@
   var lastReadingJson = null;
   var lastReadingPublishedAt = 0;
   var lastQueueJson = null;
+  var lastTrackJson = null;
   var capturedActionHandlers = {};
   var CAPTURED_ACTION_BY_EVENT = {
     nextClick: 'nexttrack', previousClick: 'previoustrack', mediaNext: 'nexttrack', mediaPrevious: 'previoustrack', seekTo: 'seekto'
@@ -189,11 +190,26 @@
     window.fieztaqueue.onQueue(json);
   }
 
+  function pluginTrack() {
+    var provided = metadataProvider && metadataProvider();
+    if (!provided || !provided.title) { return null; }
+    return { url: location.href, title: provided.title, artist: provided.artist || '', artwork: provided.artwork || '', ad: !!provided.ad };
+  }
+
+  function publishTrack() {
+    if (!window.fieztaplugins || !window.fieztaplugins.onTrack) { return; }
+    var json = JSON.stringify(pluginTrack());
+    if (json === lastTrackJson) { return; }
+    lastTrackJson = json;
+    window.fieztaplugins.onTrack(json);
+  }
+
   var lastTimeupdateAt = 0;
 
   function tick() {
     if (Date.now() - lastTimeupdateAt >= 1000) { publishReading(); }
     publishQueue();
+    publishTrack();
   }
 
   window.setInterval(tick, 1000);
@@ -201,6 +217,7 @@
   function onMediaEvent(e) {
     if (!(e.target instanceof HTMLMediaElement)) { return; }
     publishReading();
+    publishTrack();
   }
 
   document.addEventListener('playing', onMediaEvent, true);
@@ -292,6 +309,7 @@
       reportedPrevious = null;
       lastReadingJson = null;
       lastQueueJson = null;
+      lastTrackJson = null;
       capturedActionHandlers = {};
       publishHandlers();
     }

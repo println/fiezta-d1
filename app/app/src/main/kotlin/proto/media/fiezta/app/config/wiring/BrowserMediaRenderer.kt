@@ -48,7 +48,7 @@ class BrowserMediaRenderer(
         detached.removeListener(reader)
         detached.removeQueueListener(queueReader)
         playback = null
-        lastState?.let { report(it.copy(playing = false)) }
+        lastState?.let { report(it.copy(playing = false, buffering = false)) }
         session.report(RendererEventDto.QueueRead(MediaQueueDto.EMPTY))
     }
 
@@ -61,6 +61,9 @@ class BrowserMediaRenderer(
     }
 
     private fun report(state: BrowserMediaState) {
+        if (state.buffering != lastState?.buffering) {
+            session.report(RendererEventDto.AvailabilityChanged(if (state.buffering) RendererAvailability.LOADING else RendererAvailability.READY))
+        }
         lastState = state
         session.report(RendererEventDto.Read(MediaReadingMapping.toReading(state), state.commandId))
     }

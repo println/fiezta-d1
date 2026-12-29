@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.control
 
 object MediaSessionCommands {
 

@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.playback
 
 import android.content.Context
 import android.media.AudioManager

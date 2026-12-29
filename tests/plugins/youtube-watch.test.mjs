@@ -155,3 +155,12 @@ test('each wheel key gives feedback of what it did', async () => {
   ]);
   page.close();
 });
+
+test('the plugin track is sent with the url of its own video, never with the next one', async () => {
+  const page = watchPage();
+  await page.waitFor(() => page.lastTrack()?.title === VIDEO.title);
+  page.window.history.pushState({}, '', '/watch?v=NEXTVIDEO01');
+  page.fireMediaEvent(page.document.querySelector('video'), 'emptied');
+  await page.waitFor(() => page.lastTrack() === null);
+  page.close();
+});

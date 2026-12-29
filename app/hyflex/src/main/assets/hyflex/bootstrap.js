@@ -32,6 +32,7 @@
     }
     reported[stage] = true;
     try { bridge.onStage(documentId, stage, location.href); } catch (e) {}
+    if (stage === 'route') { onTrackChange('route'); }
   }
 
   function trackReadyState() {
@@ -166,7 +167,7 @@
   window.__hyflexMedia = {
     element: electMedia,
     play: function() { return command('play', undefined, function(media) { media.play(); }); },
-    pause: function() { return command('pause', undefined, function(media) { media.pause(); }); },
+    pause: function() { endTransition('pause'); previousTrack = null; return command('pause', undefined, function(media) { media.pause(); }); },
     seekTo: function(seconds) {
       var media = electMedia();
       if (!media) { return command('seekto', { action: 'seekto', seekTime: seconds }); }
@@ -186,7 +187,7 @@
       var media = electMedia();
       return window.__hyflexMedia.seekTo(Math.max(0, (media ? media.currentTime : 0) + seconds));
     },
-    stop: function() { return command('stop', undefined, function(media) { media.pause(); media.currentTime = 0; }); },
+    stop: function() { endTransition('stop'); previousTrack = null; return command('stop', undefined, function(media) { media.pause(); media.currentTime = 0; }); },
     nextTrack: function() { return command('nexttrack'); },
     previousTrack: function() { return command('previoustrack'); },
     markInterrupted: function() {
@@ -222,6 +223,9 @@
   function reportMedia(event) {
     var media = event.target;
     if (!documentId || !bridge || !media || !bridge.onMediaEvent || !/^(VIDEO|AUDIO)$/.test(media.tagName)) { return; }
+    if (event.type === 'emptied') { onTrackChange('emptied'); }
+    if (event.type === 'playing') { endTransition('playing'); }
+    if (event.type === 'timeupdate') { keepTrackIfItPlayedOn(media); }
     if (event.type !== 'timeupdate' || timeUpdateDue()) {
       try { bridge.onMediaEvent(documentId, event.type, media.currentTime || 0); } catch (e) {}
     }
@@ -230,6 +234,55 @@
 
   var ELEMENT_ACTIONS = ['play', 'pause', 'stop', 'seekto', 'seekbackward', 'seekforward'];
   var lastMediaKey = null;
+  var lastPlayback = 'idle';
+  var transition = false;
+  var previousTrack = null;
+  var SAME_TRACK_PLAYED_SECONDS = 1;
+
+  function onTrackChange(cause) {
+    if (cause === 'route') {
+      var media = window.__hyflexActiveMedia;
+      previousTrack = {
+        metadata: navigator.mediaSession && navigator.mediaSession.metadata,
+        title: document.title,
+        media: media,
+        position: media ? media.currentTime : 0
+      };
+      log('debug', 'route changed to ' + location.href + ': the previous track metadata is no longer used');
+    } else {
+      if (previousTrack) { previousTrack.media = null; }
+      if (transition || (lastPlayback !== 'playing' && lastPlayback !== 'buffering')) {
+        publishMediaState();
+        return;
+      }
+      transition = true;
+      log('debug', 'media emptied while ' + lastPlayback + ': buffering until it plays');
+    }
+    publishMediaState();
+  }
+
+  function keepTrackIfItPlayedOn(media) {
+    if (!previousTrack || previousTrack.media !== media || media.paused) { return; }
+    if (media.currentTime - previousTrack.position < SAME_TRACK_PLAYED_SECONDS) { return; }
+    previousTrack = null;
+    log('debug', 'the same media played on after the route change: its metadata is current');
+  }
+
+  function endTransition(cause) {
+    if (!transition) { return; }
+    transition = false;
+    log('debug', 'track change ended by ' + cause);
+  }
+
+  function freshMetadata() {
+    var metadata = navigator.mediaSession && navigator.mediaSession.metadata;
+    if (previousTrack && metadata === previousTrack.metadata) { return {}; }
+    return metadata || {};
+  }
+
+  function freshDocumentTitle() {
+    return previousTrack && document.title === previousTrack.title ? '' : document.title;
+  }
   var lastPositionReport = 0;
   var promisedSampleMillis = 0;
 
@@ -257,19 +310,21 @@
 
   function mediaSnapshot() {
     var media = electMedia();
-    var metadata = (navigator.mediaSession && navigator.mediaSession.metadata) || {};
+    var playback = playbackOf(media);
+    var stale = !!previousTrack;
+    var metadata = freshMetadata();
     var artwork = metadata.artwork && metadata.artwork.length ? absoluteUrl(metadata.artwork[metadata.artwork.length - 1].src) : '';
     var actions = media ? ELEMENT_ACTIONS.slice() : [];
     Object.keys(mediaActionHandlers).forEach(function(action) { if (actions.indexOf(action) < 0) { actions.push(action); } });
     return {
       presence: presenceOf(media),
-      playback: playbackOf(media),
+      playback: transition ? 'buffering' : playback,
       position: media ? media.currentTime || 0 : 0,
-      duration: media && media.duration > 0 ? media.duration : -1,
-      title: metadata.title || document.title || '',
-      artist: metadata.artist || location.host,
+      duration: !transition && media && media.duration > 0 ? media.duration : -1,
+      title: metadata.title || freshDocumentTitle() || '',
+      artist: metadata.artist || (stale ? '' : location.host),
       album: metadata.album || '',
-      artwork: artwork || pageIcon(),
+      artwork: artwork || (stale ? '' : pageIcon()),
       actions: actions.join(',')
     };
   }
@@ -285,6 +340,7 @@
     var nextSampleMillis = !playing ? 0 :
       state.position + TRACK_START_INTERVAL_MILLIS / 1000 < TRACK_START_SECONDS ? TRACK_START_INTERVAL_MILLIS : TIME_UPDATE_INTERVAL_MILLIS;
     lastMediaKey = key;
+    lastPlayback = state.playback;
     lastPositionReport = now;
     promisedSampleMillis = nextSampleMillis;
     try {

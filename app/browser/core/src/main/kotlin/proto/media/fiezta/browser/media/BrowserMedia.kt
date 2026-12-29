@@ -11,7 +11,7 @@ import proto.media.hyflex.api.MediaListener
 import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaPresence
 import proto.media.hyflex.api.MediaState
-import proto.media.hyflex.media.CommandOutcome
+import proto.media.hyflex.media.control.CommandOutcome
 import proto.media.hyflex.api.PageListener
 import proto.media.hyflex.api.PlaybackVerdict
 import proto.media.hyflex.pagescripts.DocumentStage
@@ -27,6 +27,7 @@ class BrowserMedia internal constructor(
     private val listeners = CopyOnWriteArraySet<BrowserMediaListener>()
     private val queueListeners = CopyOnWriteArraySet<BrowserQueueListener>()
     private var heldQueue: BrowserMediaQueue? = null
+    private val filter = MediaStateFilter()
     private var awaitingFirstState = false
     private var resumeTargetSeconds: Int? = null
     private var resumeCommandId: String? = null
@@ -39,8 +40,8 @@ class BrowserMedia internal constructor(
     private val stallCheck = Runnable(::onPlayIntentStalled)
     private var lastProgress: Pair<MediaPlayback, Double>? = null
 
-    var state: BrowserMediaState? = null
-        private set
+    val state: BrowserMediaState?
+        get() = filter.published
 
     var queue: BrowserMediaQueue = BrowserMediaQueue.EMPTY
         private set
@@ -87,24 +88,25 @@ class BrowserMedia internal constructor(
 
     fun play(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.play(commandId) }
 
-    fun pause(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.pause(commandId) }
+    fun pause(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { filter.onPauseRequested(); hyflex.media.pause(commandId) }
 
-    fun stop(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.stop(commandId) }
+    fun stop(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { filter.onPauseRequested(); hyflex.media.stop(commandId) }
 
-    fun next(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.nextTrack(commandId) }
+    fun next(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { requestTrack(); hyflex.media.nextTrack(commandId) }
 
-    fun previous(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.previousTrack(commandId) }
+    fun previous(commandId: String = CommandIds.next()) = afterDroppingPlayIntent { requestTrack(); hyflex.media.previousTrack(commandId) }
 
     fun seekTo(positionMillis: Long, commandId: String = CommandIds.next()) =
         afterDroppingPlayIntent { hyflex.media.seekTo((positionMillis / MILLIS_PER_SECOND).toInt(), commandId) }
 
     fun seekBy(seconds: Int, commandId: String = CommandIds.next()) = afterDroppingPlayIntent { hyflex.media.seekBy(seconds, commandId) }
 
-    fun open(url: String, positionMillis: Long, commandId: String = CommandIds.next()) = afterDroppingPlayIntent { load(url, positionMillis, commandId) }
+    fun open(url: String, positionMillis: Long, commandId: String = CommandIds.next()) = afterDroppingPlayIntent { requestTrack(url); load(url, positionMillis, commandId) }
 
     inner class Reliable internal constructor() {
 
         fun open(url: String, positionMillis: Long, commandId: String = CommandIds.next()) {
+            requestTrack(url)
             dropPageSkip()
             playIntent.cancel()
             handler.removeCallbacks(stallCheck)
@@ -191,12 +193,26 @@ class BrowserMedia internal constructor(
             lastProgress = progress
         }
         if (media.playback == MediaPlayback.PLAYING) resumeTargetSeconds?.let { checkResumed(it, media.positionSeconds) }
-        val current = MediaStateMapping.toBrowserState(media, documentUrls.of(media.documentId) ?: hyflex.navigation.url)?.copy(commandId = media.commandId)
-        val report = MediaStateMapping.toReport(state, current)
-        state = current
-        report?.let { reported ->
-            listeners.forEach { it.onMediaChanged(reported) }
-        }
+        val previous = state
+        val page = MediaStateMapping.toBrowserState(media, documentUrls.of(media.documentId) ?: hyflex.navigation.url)?.copy(commandId = media.commandId)
+        filter.onPage(page)?.let { report(previous, it) }
+    }
+
+    internal fun onPluginTrack(json: String) {
+        val track = PluginTrackJson.parse(json)
+        Timber.tag(TAG).d("plugin track received: ${track?.title} at ${track?.url}, ad=${track?.ad}")
+        val previous = state
+        filter.onPluginTrack(track)?.let { report(previous, it) }
+    }
+
+    private fun requestTrack(url: String? = null) {
+        val previous = state
+        filter.onTrackRequested(url)?.let { report(previous, it) }
+    }
+
+    private fun report(previous: BrowserMediaState?, reported: BrowserMediaState) {
+        if (reported.buffering != previous?.buffering) Timber.tag(TAG).d("buffering=${reported.buffering}, playing=${reported.playing} at ${reported.mediaUri}")
+        listeners.forEach { it.onMediaChanged(reported) }
     }
 
     private fun watchForStall() {

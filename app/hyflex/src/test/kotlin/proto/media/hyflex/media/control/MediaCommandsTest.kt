@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.control
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -9,6 +9,8 @@ import proto.media.hyflex.api.MediaPresence
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.PageDisplay
 import proto.media.hyflex.api.PageMediaMetadata
+import proto.media.hyflex.media.nowplaying.MediaChannel
+import proto.media.hyflex.media.playback.MediaElementEvent
 
 class MediaCommandsTest {
 

@@ -231,3 +231,28 @@ test('the periodic tick publishes a reading with no media events', async () => {
   assert.equal(page.lastReading().hasMedia, true);
   page.close();
 });
+
+test('the plugin track reaches the browser with the url it was read on', () => {
+  const { page, media } = playingPage();
+  page.fiezta.setMetadataProvider(() => ({ id: 'B', title: 'Track B', artist: 'Author B', artwork: 'b.jpg' }));
+  page.fireMediaEvent(media, 'playing');
+  assert.deepEqual(page.lastTrack(), { url: page.window.location.href, title: 'Track B', artist: 'Author B', artwork: 'b.jpg', ad: false });
+  page.close();
+});
+
+test('the site metadata alone is not a plugin track', () => {
+  const { page, media } = playingPage();
+  page.setSiteMetadata({ title: 'site title', artist: 'site artist' });
+  page.fireMediaEvent(media, 'playing');
+  assert.deepEqual(page.tracks.filter(Boolean), []);
+  page.close();
+});
+
+test('the plugin track is published only when it changes', () => {
+  const { page, media } = playingPage();
+  page.fiezta.setMetadataProvider(() => ({ title: 'Track B' }));
+  page.fireMediaEvent(media, 'playing');
+  page.fireMediaEvent(media, 'pause');
+  assert.equal(page.tracks.length, 1);
+  page.close();
+});

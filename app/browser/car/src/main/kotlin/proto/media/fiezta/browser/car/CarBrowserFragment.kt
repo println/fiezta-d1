@@ -84,7 +84,7 @@ import proto.media.hyflex.api.MediaPlayback
 import proto.media.hyflex.api.MediaState
 import proto.media.hyflex.api.NavigationListener
 import proto.media.hyflex.api.PlaybackVerdict
-import proto.media.hyflex.media.fullscreen.PageCallbacks
+import proto.media.hyflex.pagescripts.PageCallbacks
 import proto.media.hyflex.microphone.PageSpeechErrors
 import proto.media.hyflex.microphone.PageSpeechRecognizer
 import proto.media.hyflex.navigation.HostName

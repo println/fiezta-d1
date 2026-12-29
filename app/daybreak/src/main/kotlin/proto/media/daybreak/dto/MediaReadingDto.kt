@@ -15,7 +15,8 @@ data class MediaReadingDto(
     val canSkipPrevious: Boolean,
     val trackId: String = "",
     val mediaUri: String = "",
-    val nextSample: Double = 0.0
+    val nextSample: Double = 0.0,
+    val live: Boolean = false
 ) {
     fun positionMillisAfter(sinceReadMillis: Long): Long {
         val read = (positionSeconds * MediaDefaults.MILLIS_PER_SECOND).toLong()

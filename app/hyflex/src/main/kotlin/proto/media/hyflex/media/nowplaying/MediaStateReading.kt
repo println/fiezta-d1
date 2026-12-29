@@ -1,4 +1,4 @@
-package proto.media.hyflex.media
+package proto.media.hyflex.media.nowplaying
 
 import proto.media.hyflex.api.MediaAction
 import proto.media.hyflex.api.MediaPlayback

@@ -19,10 +19,8 @@ internal object MediaStateMapping {
             canSkipNext = MediaAction.NEXT_TRACK in state.actions,
             canSkipPrevious = MediaAction.PREVIOUS_TRACK in state.actions,
             mediaUri = pageUrl.orEmpty(),
-            nextSample = state.nextSample
+            nextSample = state.nextSample,
+            buffering = state.playback == MediaPlayback.BUFFERING
         )
     }
-
-    fun toReport(previous: BrowserMediaState?, current: BrowserMediaState?): BrowserMediaState? =
-        current ?: previous?.copy(playing = false)
 }

@@ -42,5 +42,7 @@ data class MediaState(
             MediaPresence.NONE, MediaPlayback.IDLE, 0.0, null,
             PageMediaMetadata("", "", "", null), emptySet(), documentId
         )
+
+        fun loading(documentId: String) = none(documentId).copy(playback = MediaPlayback.LOADING)
     }
 }

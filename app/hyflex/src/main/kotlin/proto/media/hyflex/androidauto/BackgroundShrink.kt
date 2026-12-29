@@ -1,6 +1,6 @@
 package proto.media.hyflex.androidauto
 
-import proto.media.hyflex.media.MediaElementEvent
+import proto.media.hyflex.media.playback.MediaElementEvent
 
 internal class BackgroundShrink(private val playedSeconds: Double) {
 

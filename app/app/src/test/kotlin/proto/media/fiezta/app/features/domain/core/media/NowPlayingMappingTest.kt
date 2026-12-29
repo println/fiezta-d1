@@ -37,6 +37,14 @@ class NowPlayingMappingTest {
     }
 
     @Test
+    fun `buffering and the error reach the player`() {
+        val shown = NowPlayingMapping.toNowPlaying(playing.copy(playback = Playback.BUFFERING, error = "load failed"))
+
+        assertEquals(NowPlaying.State.BUFFERING, shown.state)
+        assertEquals("load failed", shown.errorMessage)
+    }
+
+    @Test
     fun `the actions reach the player as they are`() {
         assertEquals(
             setOf(NowPlaying.Action.PAUSE, NowPlaying.Action.SEEK_TO, NowPlaying.Action.SKIP_TO_QUEUE_ITEM),

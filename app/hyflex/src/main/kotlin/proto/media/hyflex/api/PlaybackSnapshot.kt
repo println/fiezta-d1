@@ -1,6 +1,6 @@
 package proto.media.hyflex.api
 
-import proto.media.hyflex.media.MediaElementState
+import proto.media.hyflex.media.playback.MediaElementState
 
 enum class PlaybackVerdict { PLAYING, PAUSED_BY_COMMAND, PAUSED_BY_PAGE, INTERRUPTED, STOPPED }
 
